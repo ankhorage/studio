@@ -10,7 +10,9 @@ export function getRuntimeShellImportRequirements(
       source: '@ankhorage/contracts',
       namedImports: [
         { imported: 'AppManifest', typeOnly: true },
+        { imported: 'BindingValue', typeOnly: true },
         { imported: 'DataSourceDiagnostic', typeOnly: true },
+        { imported: 'isSerializableValue' },
       ],
     },
     {
@@ -242,12 +244,16 @@ const runtimeApiOperationTransport: RuntimeApiOperationTransport = async ({
 };
 
 /** Parse the host's caller-safe response without treating a malformed response as operation data. */
-async function readRuntimeApiOperationResponseAsync(response: Response): Promise<unknown> {
+async function readRuntimeApiOperationResponseAsync(response: Response): Promise<BindingValue> {
   const body = await response.text();
   if (body.length === 0) return null;
 
   try {
-    return JSON.parse(body) as unknown;
+    const value: unknown = JSON.parse(body);
+    if (!isSerializableValue(value)) {
+      throw new Error('Trusted API broker returned a non-serializable response.');
+    }
+    return value;
   } catch {
     throw new Error('Trusted API broker returned an invalid JSON response.');
   }

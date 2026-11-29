@@ -14,6 +14,8 @@ test('generates Studio Runtime composition with the Studio executor and bundled 
   })`);
   expect(source).not.toContain('credentialResolver');
   expect(source).not.toContain('getStoredAuthSession');
+  expect(source).toContain('isSerializableValue(value)');
+  expect(source).toContain('Trusted API broker returned a non-serializable response.');
   expect(source).toContain('const apiCapabilityExecutor = useMemo(');
   expect(source).toContain("args.capability.startsWith('api.')");
   expect(source).toContain('? apiCapabilityExecutor(args)');

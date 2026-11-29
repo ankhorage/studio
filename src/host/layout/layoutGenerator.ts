@@ -7,6 +7,7 @@ import {
   resolveExpoRuntimePlan,
 } from '@ankhorage/expo-runtime/planning';
 import { toPortablePath } from '@ankhorage/utility/node/path';
+import { serializeJavaScriptLiteral } from '@ankhorage/utility/string';
 import path from 'path';
 
 import type { StudioAdminRouteId } from '../../index';
@@ -63,9 +64,9 @@ export interface GeneratedAppFileGenerationOptions {
 function getTrustedExternalApiHostConfigTs(projectId: string): string {
   return `/*** Generated deployment identity for the trusted external API host. */
 export const trustedExternalApiHostScope = {
-  appId: ${JSON.stringify(projectId)},
+  appId: ${serializeJavaScriptLiteral(projectId)},
   environment: 'local',
-  projectId: ${JSON.stringify(projectId)},
+  projectId: ${serializeJavaScriptLiteral(projectId)},
 } as const;
 `;
 }

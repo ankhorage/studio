@@ -156,7 +156,7 @@ describe('GeneratedAppFileGenerator', () => {
     const hostConfig = files.find(
       (file) => file.path === 'src/generated/trustedExternalApiHost.ts',
     );
-    expect(hostConfig?.content).toContain('projectId: "demo"');
+    expect(hostConfig?.content).toContain("projectId: 'demo'");
     expect(hostConfig?.content).not.toContain('request');
   });
 
