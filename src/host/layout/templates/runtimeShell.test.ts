@@ -78,4 +78,13 @@ test('generates standalone Runtime composition without Studio dependencies', () 
   expect(source).not.toContain('export const runtimeComponentRegistry');
   expect(source).not.toContain('credentialResolver');
   expect(source).not.toContain('authAdapter');
+  expect(source).not.toContain('AuthPort');
+  expect(source).not.toContain('getSession');
+  expect(source).not.toContain('auth: undefined');
+  expect(
+    getRuntimeShellImportRequirements(false, '@ankhorage/zora/reader-free', false),
+  ).not.toContainEqual({
+    source: '@ankhorage/runtime',
+    namedImports: [{ imported: 'RuntimeApiOperationTransport', typeOnly: true }],
+  });
 });

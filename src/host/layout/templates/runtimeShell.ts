@@ -26,7 +26,6 @@ export function getRuntimeShellImportRequirements(
         { imported: 'composeRuntimeCapabilityExecutor' },
         { imported: 'createComponentRegistry' },
         { imported: 'createRuntimeApiCapabilityExecutor' },
-        { imported: 'RuntimeApiOperationTransport', typeOnly: true },
         { imported: 'RuntimeRendererConfigProvider' },
       ],
     },
@@ -57,6 +56,10 @@ export function getRuntimeShellImportRequirements(
     },
     ...(authRuntime
       ? [
+          {
+            source: '@ankhorage/runtime',
+            namedImports: [{ imported: 'RuntimeApiOperationTransport', typeOnly: true }],
+          },
           {
             source: '@ankhorage/auth',
             namedImports: [{ imported: 'AuthPort', typeOnly: true }],
@@ -97,6 +100,54 @@ export function getRuntimeShellTsx(args: {
   readonly runtimeModuleDeclarations?: string;
 }): string {
   const { imports, includeStudio, authRuntime, runtimeModuleDeclarations } = args;
+  const runtimeApiOperationTransport = authRuntime
+    ? 'const runtimeApiOperationTransport = createRuntimeApiOperationTransport(authAdapter);'
+    : `const runtimeApiOperationTransport = async () => unavailableRuntimeApiOperation();`;
+  const brokerTransportFunctions = authRuntime
+    ? `
+/*** Create an authenticated broker transport that obtains a fresh AuthPort session for every operation. */
+function createRuntimeApiOperationTransport(
+  auth: Pick<AuthPort, 'getSession'>,
+): RuntimeApiOperationTransport {
+  return async ({ apiId, endpointId, input, operationId }) => {
+    const accessToken = await resolveBrokerAccessTokenAsync(auth);
+    if (accessToken === undefined) return unavailableRuntimeApiOperation();
+    try {
+      const response = await globalThis.fetch(
+        \`/api/runtime/external/\${encodeURIComponent(apiId)}/\${encodeURIComponent(endpointId)}/\${encodeURIComponent(operationId)}\`,
+        {
+          body: JSON.stringify({ input }),
+          headers: { authorization: \`Bearer \${accessToken}\`, 'content-type': 'application/json' },
+          method: 'POST',
+        },
+      );
+      if (!response.ok) return unavailableRuntimeApiOperation();
+
+      return {
+        data: await readRuntimeApiOperationResponseAsync(response),
+        diagnostics: [],
+        ok: true,
+      };
+    } catch {
+      return unavailableRuntimeApiOperation();
+    }
+  };
+}
+
+/*** Read only a valid non-empty AuthPort access token; unavailable sessions keep broker execution fail-closed. */
+async function resolveBrokerAccessTokenAsync(
+  auth: Pick<AuthPort, 'getSession'>,
+): Promise<string | undefined> {
+  try {
+    const session = await auth.getSession();
+    const accessToken = session.ok ? session.data.accessToken.trim() : undefined;
+    return accessToken.length > 0 ? accessToken : undefined;
+  } catch {
+    return undefined;
+  }
+}
+`
+    : '';
   const capabilityExecutor = includeStudio
     ? `useStudioRuntimeCapabilityExecutor({
     setThemeMode: setMode,
@@ -138,7 +189,7 @@ ${runtimeModuleDeclarations?.trim() ?? ''}
 
 ${includeStudio ? 'export { bundledMediaRegistry };\n' : ''}const bundledMediaResolver = createExpoBundledMediaResolver(bundledMediaRegistry);
 ${includeStudio ? 'export ' : ''}const runtimeComponentRegistry = APP_COMPONENT_REGISTRY;
-const runtimeApiOperationTransport = createRuntimeApiOperationTransport(${authRuntime ? 'authAdapter' : 'undefined'});
+${runtimeApiOperationTransport}
 
 /** Resolve the published ZORA event identity only when it satisfies Runtime's capability-ID contract. */
 function resolveZoraRuntimeEventCapability({
@@ -227,48 +278,7 @@ export function GeneratedRuntimeShell({
   );
 }
 
-/*** Create an authenticated broker transport that obtains a fresh AuthPort session for every operation. */
-function createRuntimeApiOperationTransport(
-  auth: ${authRuntime ? "Pick<AuthPort, 'getSession'> | undefined" : 'undefined'},
-): RuntimeApiOperationTransport {
-  return async ({ apiId, endpointId, input, operationId }) => {
-    const accessToken = await resolveBrokerAccessTokenAsync(auth);
-    if (accessToken === undefined) return unavailableRuntimeApiOperation();
-    try {
-      const response = await globalThis.fetch(
-        \`/api/runtime/external/\${encodeURIComponent(apiId)}/\${encodeURIComponent(endpointId)}/\${encodeURIComponent(operationId)}\`,
-        {
-          body: JSON.stringify({ input }),
-          headers: { authorization: \`Bearer \${accessToken}\`, 'content-type': 'application/json' },
-          method: 'POST',
-        },
-      );
-      if (!response.ok) return unavailableRuntimeApiOperation();
-
-      return {
-        data: await readRuntimeApiOperationResponseAsync(response),
-        diagnostics: [],
-        ok: true,
-      };
-    } catch {
-      return unavailableRuntimeApiOperation();
-    }
-  };
-}
-
-/*** Read only a valid non-empty AuthPort access token; unavailable sessions keep broker execution fail-closed. */
-async function resolveBrokerAccessTokenAsync(
-  auth: ${authRuntime ? "Pick<AuthPort, 'getSession'> | undefined" : 'undefined'},
-): Promise<string | undefined> {
-  if (auth === undefined) return undefined;
-  try {
-    const session = await auth.getSession();
-    const accessToken = session.ok ? session.data?.accessToken?.trim() : undefined;
-    return accessToken && accessToken.length > 0 ? accessToken : undefined;
-  } catch {
-    return undefined;
-  }
-}
+${brokerTransportFunctions}
 
 /** Parse the host's caller-safe response without treating a malformed response as operation data. */
 async function readRuntimeApiOperationResponseAsync(response: Response): Promise<BindingValue> {
