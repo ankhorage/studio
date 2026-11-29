@@ -1,9 +1,9 @@
+import type { RegisterTrustedExternalApiBrokerFastifyOptions } from '@ankhorage/api-fastify';
 import {
-  createTrustedExternalBrokerCerbosAuthorizer,
   type CerbosDecisionTransport,
+  createTrustedExternalBrokerCerbosAuthorizer,
   type ResolveVerifiedCerbosCaller,
 } from '@ankhorage/infra-cerbos';
-import type { RegisterTrustedExternalApiBrokerFastifyOptions } from '@ankhorage/api-fastify';
 
 /*** Compose a server-only Cerbos decision boundary into the authenticated external API broker. */
 export function createCerbosTrustedExternalApiBroker(
@@ -18,7 +18,7 @@ export function createCerbosTrustedExternalApiBroker(
   });
   return {
     authenticateCallerAsync: options.authenticateCallerAsync,
-    authorizeAsync: authorizer.authorizeAsync,
+    authorizeAsync: async (input) => await authorizer.authorizeAsync(input),
     executeOperationAsync: options.executeOperationAsync,
     resolveCredentialsAsync: options.resolveCredentialsAsync,
     resolveOperationAsync: options.resolveOperationAsync,

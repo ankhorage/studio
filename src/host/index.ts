@@ -27,6 +27,7 @@ export {
 } from './deploy/ProjectDeployService';
 export { registerProjectApiRoutes } from './http/apiRoutes';
 export { registerProjectAuthRoutes } from './http/authRoutes';
+export { createCerbosTrustedExternalApiBroker } from './http/createCerbosTrustedExternalApiBroker';
 export { registerProjectDeployRoutes } from './http/deployRoutes';
 export { registerProjectMediaRoutes } from './http/mediaRoutes';
 export { registerProjectSecretRoutes } from './http/secretRoutes';
@@ -58,7 +59,6 @@ export type {
 export { ModuleManager } from './orchestrator/moduleManager';
 export { ProjectManager } from './orchestrator/projectManager';
 export { assertProjectId, getAppsRoot, getProjectPath } from './orchestrator/projectPaths';
-export { createCerbosTrustedExternalApiBroker } from './http/createCerbosTrustedExternalApiBroker';
 export { ProjectStore, type ProjectSummary } from './orchestrator/projectStore';
 export {
   type BunSupabaseVaultClient,
