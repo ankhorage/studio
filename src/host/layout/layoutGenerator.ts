@@ -59,6 +59,17 @@ export interface GeneratedAppFileGenerationOptions {
   runtimePlan?: ExpoRuntimePlan;
 }
 
+/*** Generate immutable deployment-owned broker scope metadata without accepting client project selection. */
+function getTrustedExternalApiHostConfigTs(projectId: string): string {
+  return `/*** Generated deployment identity for the trusted external API host. */
+export const trustedExternalApiHostScope = {
+  appId: ${JSON.stringify(projectId)},
+  environment: 'local',
+  projectId: ${JSON.stringify(projectId)},
+} as const;
+`;
+}
+
 /***
  * Build the generated Runtime component registry declaration from the selected published ZORA registry.
  */
@@ -250,7 +261,7 @@ function mergeRuntimeModuleDeclarations(...declarations: readonly string[]): str
  * Follow-up: Move generated-app file orchestration out of the generic host/layout bucket into the projects/template generation owner.
  */
 export class GeneratedAppFileGenerator {
-  static readonly runtimeRevision = '4';
+  static readonly runtimeRevision = '5';
 
   /***
    * Walk the manifest navigators and compose root layouts, nested layouts, screens, auth runtime files and Studio admin routes into the generated project file set.
@@ -275,6 +286,10 @@ export class GeneratedAppFileGenerator {
       files.push({
         path: 'src/generated/runtimeCapabilityExecutor.ts',
         content: getGeneratedRuntimeCapabilityExecutorTs(),
+      });
+      files.push({
+        path: 'src/generated/trustedExternalApiHost.ts',
+        content: getTrustedExternalApiHostConfigTs(manifest.metadata.slug),
       });
     }
     const authLayoutPlan = resolveAuthLayoutPlan({ manifest });
