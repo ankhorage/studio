@@ -149,17 +149,6 @@ describe('GeneratedAppFileGenerator', () => {
     ).toThrow("Project 'demo' is missing canonical deploy.targets generation state.");
   });
 
-  test('emits immutable trusted-host scope metadata for standalone generated apps', () => {
-    const files = new GeneratedAppFileGenerator().generateFiles('/tmp/demo', createManifest(), [], {
-      includeStudio: false,
-    });
-    const hostConfig = files.find(
-      (file) => file.path === 'src/generated/trustedExternalApiHost.ts',
-    );
-    expect(hostConfig?.content).toContain("projectId: 'demo'");
-    expect(hostConfig?.content).not.toContain('request');
-  });
-
   test('generates canonical Studio admin route anchors', () => {
     const files = new GeneratedAppFileGenerator().generateFiles('/tmp/demo', createManifest(), []);
     const paths = files.map((file) => file.path).sort();

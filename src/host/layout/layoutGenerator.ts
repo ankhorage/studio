@@ -7,7 +7,6 @@ import {
   resolveExpoRuntimePlan,
 } from '@ankhorage/expo-runtime/planning';
 import { toPortablePath } from '@ankhorage/utility/node/path';
-import { serializeJavaScriptLiteral } from '@ankhorage/utility/string';
 import path from 'path';
 
 import type { StudioAdminRouteId } from '../../index';
@@ -58,17 +57,6 @@ import { routeNameToHref } from './templates/utils/routes';
 export interface GeneratedAppFileGenerationOptions {
   includeStudio?: boolean;
   runtimePlan?: ExpoRuntimePlan;
-}
-
-/*** Generate immutable deployment-owned broker scope metadata without accepting client project selection. */
-function getTrustedExternalApiHostConfigTs(projectId: string): string {
-  return `/*** Generated deployment identity for the trusted external API host. */
-export const trustedExternalApiHostScope = {
-  appId: ${serializeJavaScriptLiteral(projectId)},
-  environment: 'local',
-  projectId: ${serializeJavaScriptLiteral(projectId)},
-} as const;
-`;
 }
 
 /***
@@ -287,10 +275,6 @@ export class GeneratedAppFileGenerator {
       files.push({
         path: 'src/generated/runtimeCapabilityExecutor.ts',
         content: getGeneratedRuntimeCapabilityExecutorTs(),
-      });
-      files.push({
-        path: 'src/generated/trustedExternalApiHost.ts',
-        content: getTrustedExternalApiHostConfigTs(manifest.metadata.slug),
       });
     }
     const authLayoutPlan = resolveAuthLayoutPlan({ manifest });

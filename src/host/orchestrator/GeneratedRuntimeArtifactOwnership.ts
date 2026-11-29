@@ -5,7 +5,6 @@ import { promises as fs } from 'fs';
 
 const RUNTIME_ARTIFACT_LEDGER_REL_PATH = '.ankh/runtime-artifact-ledger.json';
 const RUNTIME_CAPABILITY_EXECUTOR_PATH = 'src/generated/runtimeCapabilityExecutor.ts';
-const TRUSTED_EXTERNAL_API_HOST_PATH = 'src/generated/trustedExternalApiHost.ts';
 
 interface RuntimeArtifactLedger {
   readonly schemaVersion: 1;
@@ -17,9 +16,7 @@ interface RuntimeArtifactLedger {
 export class GeneratedRuntimeArtifactOwnership {
   /*** Identify the sole Runtime artifact owned by this generator lifecycle. */
   static isGeneratedRuntimeArtifactPath(relativePath: string): boolean {
-    return [RUNTIME_CAPABILITY_EXECUTOR_PATH, TRUSTED_EXTERNAL_API_HOST_PATH].includes(
-      normalizePortablePath(relativePath),
-    );
+    return normalizePortablePath(relativePath) === RUNTIME_CAPABILITY_EXECUTOR_PATH;
   }
 
   /*** Initialize Runtime artifact ownership for a newly generated project. */
