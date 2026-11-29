@@ -58,6 +58,7 @@ export type {
 export { ModuleManager } from './orchestrator/moduleManager';
 export { ProjectManager } from './orchestrator/projectManager';
 export { assertProjectId, getAppsRoot, getProjectPath } from './orchestrator/projectPaths';
+export { createCerbosTrustedExternalApiBroker } from './http/createCerbosTrustedExternalApiBroker';
 export { ProjectStore, type ProjectSummary } from './orchestrator/projectStore';
 export {
   type BunSupabaseVaultClient,
