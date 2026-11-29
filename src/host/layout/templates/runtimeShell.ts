@@ -154,6 +154,9 @@ async function resolveBrokerAccessTokenAsync(
 ${readRuntimeApiOperationResponseAsyncSource()}
 `
     : '';
+  const brokerTransportSection = brokerTransportFunctions
+    ? `\n\n${brokerTransportFunctions.trimEnd()}\n`
+    : '';
   const capabilityExecutor = includeStudio
     ? `useStudioRuntimeCapabilityExecutor({
     setThemeMode: setMode,
@@ -281,9 +284,7 @@ export function GeneratedRuntimeShell({
     </RuntimeRendererConfigProvider>
   );
 }
-
-${brokerTransportFunctions}
-
+${brokerTransportSection}
 /** Fail closed when the trusted host is unavailable or rejects a generated API operation. */
 function unavailableRuntimeApiOperation() {
   return {
