@@ -101,6 +101,10 @@ export function getRuntimeShellTsx(args: {
   readonly runtimeModuleDeclarations?: string;
 }): string {
   const { imports, includeStudio, authRuntime, runtimeModuleDeclarations } = args;
+  const runtimeModuleDeclarationSource = runtimeModuleDeclarations?.trim();
+  const runtimeModuleDeclarationSection = runtimeModuleDeclarationSource
+    ? `${runtimeModuleDeclarationSource}\n\n`
+    : '';
   const runtimeApiOperationTransport = authRuntime
     ? 'const runtimeApiOperationTransport = createRuntimeApiOperationTransport(authAdapter);'
     : 'const runtimeApiOperationTransport = () => Promise.resolve(unavailableRuntimeApiOperation());';
@@ -141,7 +145,7 @@ async function resolveBrokerAccessTokenAsync(
 ): Promise<string | undefined> {
   try {
     const session = await auth.getSession();
-    const accessToken = session.ok ? session.data?.accessToken?.trim() : undefined;
+    const accessToken = session.ok && session.data ? session.data.accessToken.trim() : undefined;
     return accessToken && accessToken.length > 0 ? accessToken : undefined;
   } catch {
     return undefined;
@@ -187,9 +191,7 @@ function useGeneratedRuntimeCapabilityExecutor() {
   return (
     `${imports}
 
-${runtimeModuleDeclarations?.trim() ?? ''}
-
-${includeStudio ? 'export { bundledMediaRegistry };\n' : ''}const bundledMediaResolver = createExpoBundledMediaResolver(bundledMediaRegistry);
+${runtimeModuleDeclarationSection}${includeStudio ? 'export { bundledMediaRegistry };\n' : ''}const bundledMediaResolver = createExpoBundledMediaResolver(bundledMediaRegistry);
 ${includeStudio ? 'export ' : ''}const runtimeComponentRegistry = APP_COMPONENT_REGISTRY;
 ${runtimeApiOperationTransport}
 

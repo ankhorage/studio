@@ -17,6 +17,10 @@ test('generates Studio Runtime composition with the Studio executor and bundled 
   expect(source).not.toContain('getStoredAuthSession');
   expect(source).toContain('authAdapter');
   expect(source).toContain('await auth.getSession()');
+  expect(source).toContain(
+    'session.ok && session.data ? session.data.accessToken.trim() : undefined',
+  );
+  expect(source).not.toContain('session.data?.accessToken?.trim()');
   expect(source).toContain('authorization: `Bearer ${accessToken}`');
   expect(source).toContain(
     'if (accessToken === undefined) return unavailableRuntimeApiOperation();',
@@ -89,4 +93,17 @@ test('generates standalone Runtime composition without Studio dependencies', () 
     source: '@ankhorage/runtime',
     namedImports: [{ imported: 'RuntimeApiOperationTransport', typeOnly: true }],
   });
+});
+
+test('does not emit excess blank lines when no runtime module declarations are required', () => {
+  const source = getRuntimeShellTsx({
+    imports: "import { useMemo } from 'react';",
+    includeStudio: false,
+    authRuntime: true,
+  });
+
+  expect(source).toContain(
+    "import { useMemo } from 'react';\n\nconst bundledMediaResolver = createExpoBundledMediaResolver",
+  );
+  expect(source).not.toContain("import { useMemo } from 'react';\n\n\nconst bundledMediaResolver");
 });
