@@ -16,6 +16,7 @@
         "@ankhorage/deploy": "^0.14.32",
         "@ankhorage/expo-runtime": "^7.7.2",
         "@ankhorage/infra": "^7.3.5",
+        "@ankhorage/infra-cerbos": "^0.2.5",
         "@ankhorage/infra-local": "^0.3.37",
         "@ankhorage/infra-minikube": "^0.4.137",
         "@ankhorage/infra-supabase": "^0.6.1",
@@ -116,6 +117,8 @@
     "@ankhorage/grid-view": ["@ankhorage/grid-view@0.5.0", "", {}, "sha512-xTfDJNBkWmkaVHQd6Oe6YiRSG4f6ZN1gPnl143AVhS7gZU/x7Tesc/WLaDQ66Z6qALhWzoFrNzKN4S3XuZ4QLQ=="],
 
     "@ankhorage/infra": ["@ankhorage/infra@7.3.5", "", { "dependencies": { "@ankhorage/ankh": "^0.13.7", "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^26.13.0", "@ankhorage/utility": "^1.10.1" }, "bin": { "ankhorage-infra": "dist/cli/bin.js" } }, "sha512-5LfZeLkcDtc3zaWNYztCoJHykaq6AoVl6moU5BcDfIrqX3JKfTTC6hve9taFhAJO1wshZVxuX5TxyC+eZtPPnw=="],
+
+    "@ankhorage/infra-cerbos": ["@ankhorage/infra-cerbos@0.2.5", "", { "dependencies": { "@ankhorage/contracts": "^26.13.0" } }, "sha512-FcoCNQRyEf9KjkL1kd89kTITLqfpBuB2lSA6zukOPzmqBdbjGUZrExhkSUKi7MMx5Nk2Rz8ctWZVuZbkvUEKqQ=="],
 
     "@ankhorage/infra-local": ["@ankhorage/infra-local@0.3.37", "", { "dependencies": { "@ankhorage/contracts": "^26.17.0" } }, "sha512-3Cu1NIGqoosZip2a4Dhk1LBDLqLKUB9FPp6s9JEIKZyiRurNoOpN9d8LrqlEKe82Vn2FvQtUa6uQIktjB9BGWg=="],
 

@@ -359,6 +359,7 @@
     "@ankhorage/deploy": "^0.14.32",
     "@ankhorage/expo-runtime": "^7.7.2",
     "@ankhorage/infra": "^7.3.5",
+    "@ankhorage/infra-cerbos": "^0.2.5",
     "@ankhorage/infra-local": "^0.3.37",
     "@ankhorage/infra-minikube": "^0.4.137",
     "@ankhorage/infra-supabase": "^0.6.1",
