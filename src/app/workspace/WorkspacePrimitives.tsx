@@ -1,6 +1,7 @@
 import type { AppCategory } from '@ankhorage/contracts';
 import { Heading, Icon, type IconProps, Text, useZoraTheme } from '@ankhorage/zora/reader-free';
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,

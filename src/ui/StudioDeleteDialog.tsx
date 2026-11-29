@@ -1,5 +1,5 @@
 import { Button, Dialog, View } from '@ankhorage/zora/reader-free';
-import React from 'react';
+import type React from 'react';
 
 export interface StudioDeleteDialogProps {
   readonly label: string;

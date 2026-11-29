@@ -1,6 +1,5 @@
 import type { ProjectMonetizationExecutionResult } from '@ankhorage/deploy/project';
 import { Text } from '@ankhorage/zora/reader-free';
-import React from 'react';
 import { View } from 'react-native';
 
 import { KeyValue } from '../../adminPagePrimitives';

@@ -1,5 +1,5 @@
 import { Button, Card, Text } from '@ankhorage/zora/reader-free';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useStudio } from '../../../core/StudioContext';

@@ -12,7 +12,7 @@ import {
   TextInput,
   useZoraTheme,
 } from '@ankhorage/zora/reader-free';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import {

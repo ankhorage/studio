@@ -19,7 +19,8 @@ import {
 } from '@ankhorage/auth-supabase';
 import { Heading, Text, useZoraTheme } from '@ankhorage/zora/reader-free';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,

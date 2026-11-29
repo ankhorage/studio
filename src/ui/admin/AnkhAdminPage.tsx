@@ -1,5 +1,5 @@
 import { usePathname } from 'expo-router';
-import React from 'react';
+import type React from 'react';
 
 import { useStudio } from '../../core/StudioContext';
 import type { StudioAdminRouteId, StudioContextValue } from '../../index';

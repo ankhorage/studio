@@ -153,7 +153,9 @@ describe('GeneratedAppFileGenerator', () => {
     const files = new GeneratedAppFileGenerator().generateFiles('/tmp/demo', createManifest(), [], {
       includeStudio: false,
     });
-    const hostConfig = files.find((file) => file.path === 'src/generated/trustedExternalApiHost.ts');
+    const hostConfig = files.find(
+      (file) => file.path === 'src/generated/trustedExternalApiHost.ts',
+    );
     expect(hostConfig?.content).toContain('projectId: "demo"');
     expect(hostConfig?.content).not.toContain('request');
   });

@@ -1,6 +1,6 @@
 import { Heading, Text } from '@ankhorage/zora/reader-free';
 import { useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Alert, Linking, View } from 'react-native';
 
 import { ProjectUpdateDashboardPanel } from '../features/project-updates/adapters/inbound/ProjectUpdateDashboardPanel';

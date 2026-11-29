@@ -1,6 +1,6 @@
 import type { ProjectStoreListingAssetLocation } from '@ankhorage/deploy/project';
 import { Button, Card, Dialog, Text, View as ZoraView } from '@ankhorage/zora/reader-free';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { resolveContractsAuthoringStructure } from '../../../../features/authoring-engine/adapters/outbound/resolveContractsAuthoringStructure';

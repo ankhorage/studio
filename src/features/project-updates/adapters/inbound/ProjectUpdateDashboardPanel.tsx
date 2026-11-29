@@ -8,7 +8,6 @@ import {
   Text,
   useZoraTheme,
 } from '@ankhorage/zora/reader-free';
-import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {

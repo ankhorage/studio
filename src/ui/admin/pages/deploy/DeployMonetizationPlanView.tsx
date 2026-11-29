@@ -1,5 +1,4 @@
 import { Button, Text } from '@ankhorage/zora/reader-free';
-import React from 'react';
 import { View } from 'react-native';
 
 import type { ProjectDeployMonetizationInspectionResult } from '../../../../projectDeployMonetizationInspectionResult';

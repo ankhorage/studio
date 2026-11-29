@@ -1,5 +1,4 @@
 import { Card } from '@ankhorage/zora/reader-free';
-import React from 'react';
 import { View } from 'react-native';
 
 import { useStudio } from '../../../core/StudioContext';

@@ -1,5 +1,4 @@
 import { Card, useZoraTheme } from '@ankhorage/zora/reader-free';
-import React from 'react';
 
 import { AuthoringEditor } from '../../../features/authoring-engine/adapters/inbound/AuthoringEditor';
 import { applyThemeAuthoringMutation } from '../../../features/authoring-engine/adapters/outbound/applyThemeAuthoringMutation';
