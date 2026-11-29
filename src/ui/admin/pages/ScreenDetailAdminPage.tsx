@@ -9,7 +9,7 @@ import {
   Text,
 } from '@ankhorage/zora/reader-free';
 import { useRouter } from 'expo-router';
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useStudio } from '../../../core/StudioContext';

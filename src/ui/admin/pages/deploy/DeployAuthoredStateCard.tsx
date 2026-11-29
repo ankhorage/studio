@@ -1,5 +1,4 @@
 import { Card } from '@ankhorage/zora/reader-free';
-import React from 'react';
 
 import { KeyValue } from '../../adminPagePrimitives';
 import type { DeployLoadable, ProjectDeployDashboardState } from './deployDashboardTypes';

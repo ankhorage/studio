@@ -1,6 +1,6 @@
 import type { ProjectStoreListing, StoreListingLocale } from '@ankhorage/deploy/project';
 import { Button, Card, Dialog, Select, Text, View } from '@ankhorage/zora/reader-free';
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { resolveContractsAuthoringStructure } from '../../../../features/authoring-engine/adapters/outbound/resolveContractsAuthoringStructure';
 import {

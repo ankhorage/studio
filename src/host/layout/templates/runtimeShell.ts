@@ -4,7 +4,7 @@ import type { GeneratedImportRequirement } from '../generatedImportComposer';
 export function getRuntimeShellImportRequirements(
   includeStudio: boolean,
   zoraEntrypoint: '@ankhorage/zora' | '@ankhorage/zora/reader-free',
-  useStoredAuthSessionCredentialResolver: boolean,
+  authRuntime: boolean,
 ): GeneratedImportRequirement[] {
   return [
     {
@@ -12,6 +12,9 @@ export function getRuntimeShellImportRequirements(
       namedImports: [
         { imported: 'AppManifest', typeOnly: true },
         { imported: 'DataSourceDiagnostic', typeOnly: true },
+        ...(authRuntime
+          ? [{ imported: 'BindingValue', typeOnly: true }, { imported: 'isSerializableValue' }]
+          : []),
       ],
     },
     {
@@ -52,12 +55,17 @@ export function getRuntimeShellImportRequirements(
         },
       ],
     },
-    ...(useStoredAuthSessionCredentialResolver
+    ...(authRuntime
       ? [
           {
-            source: '@/auth/session',
-            namedImports: [{ imported: 'getStoredAuthSession' }],
+            source: '@ankhorage/runtime',
+            namedImports: [{ imported: 'RuntimeApiOperationTransport', typeOnly: true }],
           },
+          {
+            source: '@ankhorage/auth',
+            namedImports: [{ imported: 'AuthPort', typeOnly: true }],
+          },
+          { source: '@/auth/adapter', namedImports: [{ imported: 'authAdapter' }] },
         ]
       : []),
     ...(includeStudio
@@ -89,19 +97,64 @@ export function getRuntimeShellImportRequirements(
 export function getRuntimeShellTsx(args: {
   readonly imports: string;
   readonly includeStudio: boolean;
+  readonly authRuntime: boolean;
   readonly runtimeModuleDeclarations?: string;
-  readonly useStoredAuthSessionCredentialResolver: boolean;
-  readonly zoraEntrypoint: '@ankhorage/zora' | '@ankhorage/zora/reader-free';
 }): string {
-  const {
-    imports,
-    includeStudio,
-    runtimeModuleDeclarations,
-    useStoredAuthSessionCredentialResolver,
-    zoraEntrypoint,
-  } = args;
-  const runtimeCredentialResolver = useStoredAuthSessionCredentialResolver
-    ? '\n        credentialResolver: resolveRuntimeOperationCredential,'
+  const { imports, includeStudio, authRuntime, runtimeModuleDeclarations } = args;
+  const runtimeModuleDeclarationSource = runtimeModuleDeclarations?.trim();
+  const runtimeModuleDeclarationSection = runtimeModuleDeclarationSource
+    ? `${runtimeModuleDeclarationSource}\n\n`
+    : '';
+  const runtimeApiOperationTransport = authRuntime
+    ? 'const runtimeApiOperationTransport = createRuntimeApiOperationTransport(authAdapter);'
+    : 'const runtimeApiOperationTransport = () => Promise.resolve(unavailableRuntimeApiOperation());';
+  const brokerTransportFunctions = authRuntime
+    ? `/*** Create an authenticated broker transport that obtains a fresh AuthPort session for every operation. */
+function createRuntimeApiOperationTransport(
+  auth: Pick<AuthPort, 'getSession'>,
+): RuntimeApiOperationTransport {
+  return async ({ apiId, endpointId, input, operationId }) => {
+    const accessToken = await resolveBrokerAccessTokenAsync(auth);
+    if (accessToken === undefined) return unavailableRuntimeApiOperation();
+    try {
+      const response = await globalThis.fetch(
+        \`/api/runtime/external/\${encodeURIComponent(apiId)}/\${encodeURIComponent(endpointId)}/\${encodeURIComponent(operationId)}\`,
+        {
+          body: JSON.stringify({ input }),
+          headers: { authorization: \`Bearer \${accessToken}\`, 'content-type': 'application/json' },
+          method: 'POST',
+        },
+      );
+      if (!response.ok) return unavailableRuntimeApiOperation();
+
+      return {
+        data: await readRuntimeApiOperationResponseAsync(response),
+        diagnostics: [],
+        ok: true,
+      };
+    } catch {
+      return unavailableRuntimeApiOperation();
+    }
+  };
+}
+
+/*** Read only a valid non-empty AuthPort access token; unavailable sessions keep broker execution fail-closed. */
+async function resolveBrokerAccessTokenAsync(
+  auth: Pick<AuthPort, 'getSession'>,
+): Promise<string | undefined> {
+  try {
+    const session = await auth.getSession();
+    const accessToken = session.ok && session.data ? session.data.accessToken.trim() : undefined;
+    return accessToken && accessToken.length > 0 ? accessToken : undefined;
+  } catch {
+    return undefined;
+  }
+}
+${readRuntimeApiOperationResponseAsyncSource()}
+`
+    : '';
+  const brokerTransportSection = brokerTransportFunctions
+    ? `\n${brokerTransportFunctions.trimEnd()}\n`
     : '';
   const capabilityExecutor = includeStudio
     ? `useStudioRuntimeCapabilityExecutor({
@@ -137,30 +190,12 @@ function useGeneratedRuntimeCapabilityExecutor() {
   return { executeCapability };
 }
 `;
-  const credentialResolver = useStoredAuthSessionCredentialResolver
-    ? `
-function resolveRuntimeOperationCredential(credential: { readonly kind?: string } | undefined) {
-  if (credential?.kind !== 'bearer' && credential?.kind !== 'oauth2') return undefined;
-
-  const session = getStoredAuthSession();
-  if (!session?.accessToken) return undefined;
-
-  return {
-    headers: {
-      Authorization: \`Bearer \${session.accessToken}\`,
-    },
-  };
-}
-`
-    : '';
-
   return (
     `${imports}
 
-${runtimeModuleDeclarations?.trim() ?? ''}
-
-${includeStudio ? 'export { bundledMediaRegistry };\n' : ''}const bundledMediaResolver = createExpoBundledMediaResolver(bundledMediaRegistry);
+${runtimeModuleDeclarationSection}${includeStudio ? 'export { bundledMediaRegistry };\n' : ''}const bundledMediaResolver = createExpoBundledMediaResolver(bundledMediaRegistry);
 ${includeStudio ? 'export ' : ''}const runtimeComponentRegistry = APP_COMPONENT_REGISTRY;
+${runtimeApiOperationTransport}
 
 /** Resolve the published ZORA event identity only when it satisfies Runtime's capability-ID contract. */
 function resolveZoraRuntimeEventCapability({
@@ -210,11 +245,12 @@ export function GeneratedRuntimeShell({
 }) {${includeStudio ? '\n  const { setMode } = useZoraTheme();' : ''}
   const runtimeCapabilityExecutor = ${capabilityExecutor};
   const executeApplicationCapability = runtimeCapabilityExecutor.executeCapability;
+  // Credentialed operations require a trusted host and must fail closed on the client.
   const apiCapabilityExecutor = useMemo(
     () =>
       createRuntimeApiCapabilityExecutor({
         apis: runtimeManifest.infra.apis ?? {},
-        fetch: runtimeApiFetch,${runtimeCredentialResolver}
+        operationTransport: runtimeApiOperationTransport,
       }),
     [runtimeManifest.infra.apis],
   );
@@ -247,27 +283,41 @@ export function GeneratedRuntimeShell({
     </RuntimeRendererConfigProvider>
   );
 }
-
-async function runtimeApiFetch(
-  url: string,
-  init: {
-    readonly method: string;
-    readonly headers: Readonly<Record<string, string>>;
-    readonly body?: string;
-  },
-) {
-  const response = await fetch(url, {
-    method: init.method,
-    headers: init.headers,
-    body: init.body,
-  });
-
+${brokerTransportSection}
+/** Fail closed when the trusted host is unavailable or rejects a generated API operation. */
+function unavailableRuntimeApiOperation() {
   return {
-    status: response.status,
-    headers: Object.fromEntries(response.headers.entries()),
-    text: () => response.text(),
+    diagnostics: [
+      {
+        code: 'adapter-error' as const,
+        message: 'The API operation is unavailable.',
+        severity: 'error' as const,
+      },
+    ],
+    ok: false as const,
   };
 }
-${credentialResolver}${standaloneExecutor}`.trimEnd() + '\n'
+${standaloneExecutor}`.trimEnd() + '\n'
   );
+}
+
+/*** Generate the broker response parser only when an authenticated broker transport can invoke it. */
+function readRuntimeApiOperationResponseAsyncSource(): string {
+  return `
+/** Parse the host's caller-safe response without treating a malformed response as operation data. */
+async function readRuntimeApiOperationResponseAsync(response: Response): Promise<BindingValue> {
+  const body = await response.text();
+  if (body.length === 0) return null;
+
+  try {
+    const value: unknown = JSON.parse(body);
+    if (!isSerializableValue(value)) {
+      throw new Error('Trusted API broker returned a non-serializable response.');
+    }
+    return value;
+  } catch {
+    throw new Error('Trusted API broker returned an invalid JSON response.');
+  }
+}
+`;
 }

@@ -282,7 +282,9 @@ function assertBarcodeOperation(
 async function assertGeneratedRuntimeSource(projectPath: string): Promise<void> {
   const rootLayout = await readFile(path.join(projectPath, 'src', 'app', '_layout.tsx'), 'utf8');
   expect(rootLayout).toContain('createRuntimeApiCapabilityExecutor');
-  expect(rootLayout).toContain('fetch: runtimeApiFetch');
+  expect(rootLayout).toContain('operationTransport: runtimeApiOperationTransport');
+  expect(rootLayout).toContain('/api/runtime/external/');
+  expect(rootLayout).not.toContain('runtimeApiFetch');
   expect(rootLayout).not.toContain('EXPO_PUBLIC_SUPABASE_URL');
   expect(rootLayout).not.toContain('/rest/v1/');
   expect(rootLayout).not.toContain('nutrition_products');

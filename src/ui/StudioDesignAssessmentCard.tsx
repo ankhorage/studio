@@ -1,5 +1,4 @@
 import { Card, ListItem, ListSection, Text } from '@ankhorage/zora/reader-free';
-import React from 'react';
 
 import { createStudioDesignAssessmentPresentation } from '../features/design-facts/adapters/inbound/createStudioDesignAssessmentPresentation.js';
 import type { StudioDesignAssessment } from '../features/design-facts/adapters/inbound/evaluateStudioDesignAssessment.js';

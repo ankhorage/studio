@@ -250,7 +250,7 @@ function mergeRuntimeModuleDeclarations(...declarations: readonly string[]): str
  * Follow-up: Move generated-app file orchestration out of the generic host/layout bucket into the projects/template generation owner.
  */
 export class GeneratedAppFileGenerator {
-  static readonly runtimeRevision = '3';
+  static readonly runtimeRevision = '5';
 
   /***
    * Walk the manifest navigators and compose root layouts, nested layouts, screens, auth runtime files and Studio admin routes into the generated project file set.
@@ -299,12 +299,11 @@ export class GeneratedAppFileGenerator {
             : `import { ZORA_BASE_COMPONENT_REGISTRY } from '@ankhorage/zora/registry';`,
         ]),
         includeStudio,
+        authRuntime: authLayoutPlan.enabled,
         runtimeModuleDeclarations: mergeRuntimeModuleDeclarations(
           getGeneratedRuntimeRegistryDeclarations(zoraRuntimeImports.componentRegistry),
           ...runtimeLayoutIntegration.moduleDeclarations,
         ),
-        useStoredAuthSessionCredentialResolver: authLayoutPlan.enabled,
-        zoraEntrypoint: zoraRuntimeImports.entrypoint,
       }),
     });
 

@@ -1,5 +1,4 @@
 import { Text } from '@ankhorage/zora/reader-free';
-import React from 'react';
 
 import { AuthoringEditor } from '../../../../features/authoring-engine/adapters/inbound/AuthoringEditor';
 import { applyAuthoringMutationToStructure } from '../../../../features/authoring-engine/application/use-cases/applyAuthoringMutationToStructure';

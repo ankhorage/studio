@@ -27,6 +27,7 @@ export {
 } from './deploy/ProjectDeployService';
 export { registerProjectApiRoutes } from './http/apiRoutes';
 export { registerProjectAuthRoutes } from './http/authRoutes';
+export { createCerbosTrustedExternalApiBroker } from './http/createCerbosTrustedExternalApiBroker';
 export { registerProjectDeployRoutes } from './http/deployRoutes';
 export { registerProjectMediaRoutes } from './http/mediaRoutes';
 export { registerProjectSecretRoutes } from './http/secretRoutes';

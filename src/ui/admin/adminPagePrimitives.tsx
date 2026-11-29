@@ -1,5 +1,5 @@
 import { Card, Heading, Text } from '@ankhorage/zora/reader-free';
-import React from 'react';
+import type React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 /***

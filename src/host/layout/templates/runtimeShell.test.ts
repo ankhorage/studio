@@ -6,15 +6,27 @@ test('generates Studio Runtime composition with the Studio executor and bundled 
   const source = getRuntimeShellTsx({
     imports: '',
     includeStudio: true,
+    authRuntime: true,
     runtimeModuleDeclarations: 'const APP_COMPONENT_REGISTRY = {};',
-    useStoredAuthSessionCredentialResolver: true,
-    zoraEntrypoint: '@ankhorage/zora',
   });
 
   expect(source).toContain(`useStudioRuntimeCapabilityExecutor({
     setThemeMode: setMode,
   })`);
-  expect(source).toContain('credentialResolver: resolveRuntimeOperationCredential');
+  expect(source).not.toContain('credentialResolver');
+  expect(source).not.toContain('getStoredAuthSession');
+  expect(source).toContain('authAdapter');
+  expect(source).toContain('await auth.getSession()');
+  expect(source).toContain(
+    'session.ok && session.data ? session.data.accessToken.trim() : undefined',
+  );
+  expect(source).not.toContain('session.data?.accessToken?.trim()');
+  expect(source).toContain('authorization: `Bearer ${accessToken}`');
+  expect(source).toContain(
+    'if (accessToken === undefined) return unavailableRuntimeApiOperation();',
+  );
+  expect(source).toContain('isSerializableValue(value)');
+  expect(source).toContain('Trusted API broker returned a non-serializable response.');
   expect(source).toContain('const apiCapabilityExecutor = useMemo(');
   expect(source).toContain("args.capability.startsWith('api.')");
   expect(source).toContain('? apiCapabilityExecutor(args)');
@@ -36,6 +48,10 @@ test('generates Studio Runtime composition with the Studio executor and bundled 
   expect(source).toContain("Alert.alert('Action unavailable'");
   expect(source).toContain('<RuntimeRendererConfigProvider value={generatedRuntimeConfig}>');
   expect(source).not.toContain('useGeneratedRuntimeCapabilityExecutor');
+  expect(getRuntimeShellImportRequirements(true, '@ankhorage/zora', true)).toContainEqual({
+    source: '@/auth/adapter',
+    namedImports: [{ imported: 'authAdapter' }],
+  });
   const transpiler = new Bun.Transpiler({ loader: 'tsx' });
   expect(() => transpiler.transformSync(source)).not.toThrow();
 });
@@ -44,9 +60,8 @@ test('generates standalone Runtime composition without Studio dependencies', () 
   const source = getRuntimeShellTsx({
     imports: '',
     includeStudio: false,
+    authRuntime: false,
     runtimeModuleDeclarations: 'const APP_COMPONENT_REGISTRY = {};',
-    useStoredAuthSessionCredentialResolver: false,
-    zoraEntrypoint: '@ankhorage/zora/reader-free',
   });
 
   expect(
@@ -65,5 +80,30 @@ test('generates standalone Runtime composition without Studio dependencies', () 
   expect(source).not.toContain('export { bundledMediaRegistry };');
   expect(source).toContain('const runtimeComponentRegistry = APP_COMPONENT_REGISTRY;');
   expect(source).not.toContain('export const runtimeComponentRegistry');
-  expect(source).not.toContain('credentialResolver: resolveRuntimeOperationCredential');
+  expect(source).not.toContain('credentialResolver');
+  expect(source).not.toContain('authAdapter');
+  expect(source).not.toContain('AuthPort');
+  expect(source).not.toContain('getSession');
+  expect(source).not.toContain('auth: undefined');
+  expect(source).not.toContain('/api/runtime/external/');
+  expect(source).not.toContain('readRuntimeApiOperationResponseAsync');
+  expect(
+    getRuntimeShellImportRequirements(false, '@ankhorage/zora/reader-free', false),
+  ).not.toContainEqual({
+    source: '@ankhorage/runtime',
+    namedImports: [{ imported: 'RuntimeApiOperationTransport', typeOnly: true }],
+  });
+});
+
+test('does not emit excess blank lines when no runtime module declarations are required', () => {
+  const source = getRuntimeShellTsx({
+    imports: "import { useMemo } from 'react';",
+    includeStudio: false,
+    authRuntime: true,
+  });
+
+  expect(source).toContain(
+    "import { useMemo } from 'react';\n\nconst bundledMediaResolver = createExpoBundledMediaResolver",
+  );
+  expect(source).not.toContain("import { useMemo } from 'react';\n\n\nconst bundledMediaResolver");
 });

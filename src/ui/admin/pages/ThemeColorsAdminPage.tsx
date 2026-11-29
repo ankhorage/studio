@@ -1,6 +1,6 @@
 import { parseHexColorOrThrow } from '@ankhorage/color-theory';
 import { Card, TextInput } from '@ankhorage/zora/reader-free';
-import React from 'react';
+import type React from 'react';
 
 import {
   type AuthoringCustomControlProps,
