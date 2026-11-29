@@ -592,7 +592,7 @@ describe('GeneratedAppFileGenerator', () => {
     expect(runtimeShell).toContain('composeRuntimeCapabilityExecutor');
     expect(runtimeShell).toContain('createRuntimeApiCapabilityExecutor');
     expect(runtimeShell).toContain('operationTransport: runtimeApiOperationTransport');
-    expect(runtimeShell).toContain('/api/runtime/external/');
+    expect(runtimeShell).not.toContain('/api/runtime/external/');
     expect(runtimeShell).not.toContain('runtimeApiFetch');
     expect(runtimeShell).not.toContain('credentialResolver');
     expect(runtimeShell).not.toContain('composeZoraPlugins');

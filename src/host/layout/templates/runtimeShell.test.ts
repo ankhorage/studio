@@ -81,6 +81,8 @@ test('generates standalone Runtime composition without Studio dependencies', () 
   expect(source).not.toContain('AuthPort');
   expect(source).not.toContain('getSession');
   expect(source).not.toContain('auth: undefined');
+  expect(source).not.toContain('/api/runtime/external/');
+  expect(source).not.toContain('readRuntimeApiOperationResponseAsync');
   expect(
     getRuntimeShellImportRequirements(false, '@ankhorage/zora/reader-free', false),
   ).not.toContainEqual({

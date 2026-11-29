@@ -11,9 +11,10 @@ export function getRuntimeShellImportRequirements(
       source: '@ankhorage/contracts',
       namedImports: [
         { imported: 'AppManifest', typeOnly: true },
-        { imported: 'BindingValue', typeOnly: true },
         { imported: 'DataSourceDiagnostic', typeOnly: true },
-        { imported: 'isSerializableValue' },
+        ...(authRuntime
+          ? [{ imported: 'BindingValue', typeOnly: true }, { imported: 'isSerializableValue' }]
+          : []),
       ],
     },
     {
@@ -102,7 +103,7 @@ export function getRuntimeShellTsx(args: {
   const { imports, includeStudio, authRuntime, runtimeModuleDeclarations } = args;
   const runtimeApiOperationTransport = authRuntime
     ? 'const runtimeApiOperationTransport = createRuntimeApiOperationTransport(authAdapter);'
-    : `const runtimeApiOperationTransport = async () => unavailableRuntimeApiOperation();`;
+    : 'const runtimeApiOperationTransport = () => Promise.resolve(unavailableRuntimeApiOperation());';
   const brokerTransportFunctions = authRuntime
     ? `
 /*** Create an authenticated broker transport that obtains a fresh AuthPort session for every operation. */
@@ -140,12 +141,13 @@ async function resolveBrokerAccessTokenAsync(
 ): Promise<string | undefined> {
   try {
     const session = await auth.getSession();
-    const accessToken = session.ok ? session.data.accessToken.trim() : undefined;
-    return accessToken.length > 0 ? accessToken : undefined;
+    const accessToken = session.ok ? session.data?.accessToken?.trim() : undefined;
+    return accessToken && accessToken.length > 0 ? accessToken : undefined;
   } catch {
     return undefined;
   }
 }
+${readRuntimeApiOperationResponseAsyncSource()}
 `
     : '';
   const capabilityExecutor = includeStudio
@@ -280,22 +282,6 @@ export function GeneratedRuntimeShell({
 
 ${brokerTransportFunctions}
 
-/** Parse the host's caller-safe response without treating a malformed response as operation data. */
-async function readRuntimeApiOperationResponseAsync(response: Response): Promise<BindingValue> {
-  const body = await response.text();
-  if (body.length === 0) return null;
-
-  try {
-    const value: unknown = JSON.parse(body);
-    if (!isSerializableValue(value)) {
-      throw new Error('Trusted API broker returned a non-serializable response.');
-    }
-    return value;
-  } catch {
-    throw new Error('Trusted API broker returned an invalid JSON response.');
-  }
-}
-
 /** Fail closed when the trusted host is unavailable or rejects a generated API operation. */
 function unavailableRuntimeApiOperation() {
   return {
@@ -311,4 +297,25 @@ function unavailableRuntimeApiOperation() {
 }
 ${standaloneExecutor}`.trimEnd() + '\n'
   );
+}
+
+/*** Generate the broker response parser only when an authenticated broker transport can invoke it. */
+function readRuntimeApiOperationResponseAsyncSource(): string {
+  return `
+/** Parse the host's caller-safe response without treating a malformed response as operation data. */
+async function readRuntimeApiOperationResponseAsync(response: Response): Promise<BindingValue> {
+  const body = await response.text();
+  if (body.length === 0) return null;
+
+  try {
+    const value: unknown = JSON.parse(body);
+    if (!isSerializableValue(value)) {
+      throw new Error('Trusted API broker returned a non-serializable response.');
+    }
+    return value;
+  } catch {
+    throw new Error('Trusted API broker returned an invalid JSON response.');
+  }
+}
+`;
 }
