@@ -109,8 +109,7 @@ export function getRuntimeShellTsx(args: {
     ? 'const runtimeApiOperationTransport = createRuntimeApiOperationTransport(authAdapter);'
     : 'const runtimeApiOperationTransport = () => Promise.resolve(unavailableRuntimeApiOperation());';
   const brokerTransportFunctions = authRuntime
-    ? `
-/*** Create an authenticated broker transport that obtains a fresh AuthPort session for every operation. */
+    ? `/*** Create an authenticated broker transport that obtains a fresh AuthPort session for every operation. */
 function createRuntimeApiOperationTransport(
   auth: Pick<AuthPort, 'getSession'>,
 ): RuntimeApiOperationTransport {
@@ -155,7 +154,7 @@ ${readRuntimeApiOperationResponseAsyncSource()}
 `
     : '';
   const brokerTransportSection = brokerTransportFunctions
-    ? `\n\n${brokerTransportFunctions.trimEnd()}\n`
+    ? `\n${brokerTransportFunctions.trimEnd()}\n`
     : '';
   const capabilityExecutor = includeStudio
     ? `useStudioRuntimeCapabilityExecutor({

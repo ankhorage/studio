@@ -594,6 +594,7 @@ describe('GeneratedAppFileGenerator', () => {
     expect(runtimeShell).toContain('operationTransport: runtimeApiOperationTransport');
     expect(runtimeShell).not.toContain('/api/runtime/external/');
     expect(runtimeShell).not.toContain('\n\n\n/** Fail closed when the trusted host');
+    expect(runtimeShell).not.toContain('\n\n\n/*** Create an authenticated broker transport');
     expect(runtimeShell).not.toContain('runtimeApiFetch');
     expect(runtimeShell).not.toContain('credentialResolver');
     expect(runtimeShell).not.toContain('composeZoraPlugins');
