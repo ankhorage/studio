@@ -35,4 +35,35 @@ describe('createStudioHostServer', () => {
     expect(preflight.statusCode).toBe(204);
     expect(preflight.headers['access-control-allow-origin']).toBe('http://localhost:3000');
   });
+
+  test('registers the trusted external API broker only with host-owned authentication ports', async () => {
+    const projectRoot = '/workspace';
+    const state = { resolved: false };
+    const server = await createStudioHostServer({
+      projectManager: new ProjectManager(projectRoot),
+      orchestrator: new ModuleManager(projectRoot),
+      projectRoot,
+      trustedExternalApiBroker: {
+        authenticateCallerAsync: () => undefined,
+        resolveScopeAsync: () => ({ appId: 'app', environment: 'local', projectId: 'project' }),
+        authorizeAsync: () => true,
+        resolveOperationAsync: () => {
+          state.resolved = true;
+          return undefined;
+        },
+        validateInputAsync: ({ input }) => input,
+        resolveCredentialsAsync: () => undefined,
+        executeOperationAsync: () => ({ publicBody: null, status: 200 }),
+      },
+    });
+    servers.push(server);
+
+    const response = await server.inject({
+      method: 'POST',
+      url: '/api/runtime/external/zefix/company-search/company.search',
+      payload: { input: { name: 'Acme' } },
+    });
+    expect(response.statusCode).toBe(401);
+    expect(state.resolved).toBe(false);
+  });
 });

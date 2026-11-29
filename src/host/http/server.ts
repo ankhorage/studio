@@ -3,7 +3,9 @@ import {
   type FastifyInstance,
   type FastifyReply,
   type FastifyRequest,
+  type RegisterTrustedExternalApiBrokerFastifyOptions,
   registerFastifyCorsAsync,
+  registerTrustedExternalApiBrokerFastifyAsync,
 } from '@ankhorage/api-fastify';
 
 import { isAppCategory, isAppManifest } from '../../contractGuards';
@@ -55,6 +57,8 @@ export async function createStudioHostServer(args: {
   projectRoot: string;
   projectUpdateService?: ReturnType<typeof createStudioProjectUpdateService>;
   fastifyInstance?: FastifyInstance;
+  /** Host-owned broker ports; callers must compose authenticated scope and secrets. */
+  trustedExternalApiBroker?: RegisterTrustedExternalApiBrokerFastifyOptions;
 }) {
   const { projectManager, orchestrator, projectRoot } = args;
   const fastify = args.fastifyInstance ?? createFastifyApiServer({ logger: true });
@@ -81,6 +85,9 @@ export async function createStudioHostServer(args: {
     service: projectUpdateService,
     resolveProjectRootAsync: (projectId) => resolveProjectUpdateRootAsync(projectRoot, projectId),
   });
+  if (args.trustedExternalApiBroker !== undefined) {
+    await registerTrustedExternalApiBrokerFastifyAsync(fastify, args.trustedExternalApiBroker);
+  }
 
   // --- PROJECT ROUTES ---
 
