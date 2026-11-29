@@ -15,12 +15,20 @@
     "lint": "ankhorage-eslint . --max-warnings=0",
     "format": "ankhorage-prettier --write .",
     "format:check": "ankhorage-prettier --check .",
-    "knip:check": "ankhorage-knip"
+    "knip:check": "ankhorage-knip",
+    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0"
   },
   "dependencies": {
+    "@ankhorage/api-fastify": "^0.4.0",
+    "@ankhorage/contracts": "^26.20.0",
     "@ankhorage/expo-runtime": "^7.7.3",
+    "@ankhorage/navigator": "^3.7.3",
+    "@ankhorage/permissions": "^0.2.64",
     "@ankhorage/projects": "^0.7.2",
     "@ankhorage/runtime": "^5.7.3",
+    "@ankhorage/surface": "^9.8.4",
+    "@ankhorage/templates": "^12.7.10",
+    "@ankhorage/zora": "^28.1.1",
     "@expo/metro-runtime": "~57.0.18",
     "expo": "57.0.33",
     "expo-constants": "~57.0.24",
@@ -32,7 +40,7 @@
     "react-native-web": "~0.21.3"
   },
   "devDependencies": {
-    "@ankhorage/devtools": "^2.12.8",
+    "@ankhorage/devtools": "^2.12.10",
     "@types/bun": "^1.4.5",
     "@types/node": "^24.19.2",
     "@types/react": "~19.2.4",

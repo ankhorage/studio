@@ -3,7 +3,12 @@ import { createKnipConfig } from '@ankhorage/devtools/knip';
 export default createKnipConfig({
   entry: ['metro.config.js'],
   ignore: ['metro.empty-module.js'],
-  ignoreDependencies: ['expo-splash-screen', 'expo-updates'],
+  ignoreDependencies: [
+    '@ankhorage/contracts',
+    '@ankhorage/navigator',
+    'expo-splash-screen',
+    'expo-updates',
+  ],
   ignoreFiles: [
     '.prettierrc.js',
     'eslint.config.mjs',

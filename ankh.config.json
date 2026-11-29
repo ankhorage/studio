@@ -16,7 +16,7 @@
   ],
   "activeThemeId": "studio-default",
   "activeThemeMode": "dark",
-  "infra": { "modules": [] },
+  "infra": { "apis": {}, "modules": [] },
   "navigator": {
     "type": "stack",
     "initialRouteName": "index",
@@ -28,7 +28,26 @@
       "name": "Studio Workspace",
       "title": "Studio",
       "description": "Projects and templates workspace.",
-      "root": { "id": "studio-workspace-root", "type": "View" }
+      "root": {
+        "id": "studio-workspace-root",
+        "type": "Screen",
+        "props": { "width": "default", "scroll": true },
+        "children": [
+          {
+            "id": "studio-heading",
+            "type": "Heading",
+            "props": { "text": "Ankhorage Studio", "level": 1, "size": "h1" }
+          },
+          {
+            "id": "studio-description",
+            "type": "Text",
+            "props": {
+              "text": "Create and open projects from the published Templates catalog.",
+              "variant": "lead"
+            }
+          }
+        ]
+      }
     }
   },
   "settings": { "localization": { "defaultLocale": "en", "locales": ["en"] } }

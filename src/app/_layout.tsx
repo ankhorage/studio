@@ -1,11 +1,14 @@
-import { ExpoZoraIconFontProvider } from '@ankhorage/expo-runtime/icon-fonts';
 import { Stack } from 'expo-router';
 
-/*** Compose the generated Studio application navigation shell. */
-export default function RootLayout() {
+import { GeneratedRuntimeShell as NavigatorRootLayoutWrapper } from '@/generated/runtimeShell';
+
+/** Generated from the canonical Navigator plan in ankh.config.json. */
+export default function NavigatorLayout() {
   return (
-    <ExpoZoraIconFontProvider>
-      <Stack screenOptions={{ headerShown: false }} />
-    </ExpoZoraIconFontProvider>
+    <NavigatorRootLayoutWrapper>
+      <Stack initialRouteName="index" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+      </Stack>
+    </NavigatorRootLayoutWrapper>
   );
 }
