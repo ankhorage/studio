@@ -1,0 +1,35 @@
+{
+  "metadata": {
+    "name": "Ankhorage Studio",
+    "slug": "ankhorage-studio",
+    "version": "1.0.0",
+    "category": "developer_tools",
+    "themeId": "studio-default"
+  },
+  "themes": [
+    {
+      "id": "studio-default",
+      "name": "Studio Default",
+      "light": { "primaryColor": "#2563EB", "harmony": "analogous" },
+      "dark": { "primaryColor": "#60A5FA", "harmony": "analogous" }
+    }
+  ],
+  "activeThemeId": "studio-default",
+  "activeThemeMode": "dark",
+  "infra": { "modules": [] },
+  "navigator": {
+    "type": "stack",
+    "initialRouteName": "index",
+    "routes": [{ "name": "index", "path": "/", "screenId": "studio-workspace" }]
+  },
+  "screens": {
+    "studio-workspace": {
+      "id": "studio-workspace",
+      "name": "Studio Workspace",
+      "title": "Studio",
+      "description": "Projects and templates workspace.",
+      "root": { "id": "studio-workspace-root", "type": "View" }
+    }
+  },
+  "settings": { "localization": { "defaultLocale": "en", "locales": ["en"] } }
+}
