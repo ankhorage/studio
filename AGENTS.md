@@ -4,39 +4,9 @@
 
 ## Repository
 
-Package: `@ankhorage/studio`
+Package: `ankhorage-studio`
 
-Title: Ankhorage Studio
-
-Provides the authoring package, project workspace, host, and application capabilities for Ankhorage apps.
-
-Purpose: Give application authors a cohesive workspace for creating, editing, validating, and operating Ankhorage projects through published package and CLI boundaries.
-
-Audience:
-
-- Authors building and operating Ankhorage applications.
-- Hosts that embed or invoke Studio capabilities.
-
-## Scope and boundaries
-
-Responsibilities:
-
-- Provide Studio authoring, project, runtime, host, and administration entrypoints.
-- Expose capabilities for starting Studio and listing, creating, or deleting workspace projects.
-- Compose published Ankhorage packages into the Studio authoring experience.
-
-Boundaries:
-
-- Does not replace the published contracts, runtime, surface, or deployment package boundaries it consumes.
-- Does not require consumers to import sibling repository source files.
-- Does not make repository metadata enforcement decisions.
-
-Architecture role: A Studio-specific authoring application package that composes explicit published package boundaries.
-
-Architectural invariants:
-
-- Cross-package consumption uses declared dependencies and published APIs.
-- Studio capabilities are exposed through explicit package and CLI entrypoints.
+No package description is declared.
 
 ## Task authority and scope
 

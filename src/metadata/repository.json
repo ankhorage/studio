@@ -2,39 +2,36 @@
   "schemaVersion": 1,
   "kind": "application",
   "title": "Ankhorage Studio",
-  "summary": "Provides the authoring package, project workspace, host, and application capabilities for Ankhorage apps.",
-  "purpose": "Give application authors a cohesive workspace for creating, editing, validating, and operating Ankhorage projects through published package and CLI boundaries.",
+  "summary": "Private generated Ankhorage application for creating and working with local project workspaces.",
+  "purpose": "Provide a minimal standalone Studio workspace that composes published Runtime, Navigator, ZORA, Templates, Projects, and API-host packages.",
   "domain": "application authoring",
   "responsibilities": [
-    "Provide Studio authoring, project, runtime, host, and administration entrypoints.",
-    "Expose capabilities for starting Studio and listing, creating, or deleting workspace projects.",
-    "Compose published Ankhorage packages into the Studio authoring experience."
+    "Run the generated Studio application from the repository root.",
+    "List published templates and create, open, save, reload, and materialize local Projects workspaces.",
+    "Compose released Ankhorage packages without publishing a Studio library."
   ],
   "boundaries": [
-    "Does not replace the published contracts, runtime, surface, or deployment package boundaries it consumes.",
-    "Does not require consumers to import sibling repository source files.",
-    "Does not make repository metadata enforcement decisions."
+    "Does not provide a published Studio package or self-consumer application.",
+    "Does not replace the published owner packages that it consumes.",
+    "Persists only fresh local workspace data under .studio-data."
   ],
-  "audience": [
-    "Authors building and operating Ankhorage applications.",
-    "Hosts that embed or invoke Studio capabilities."
-  ],
+  "audience": ["Ankhorage application authors running Studio locally."],
   "useCases": [
-    "Create and manage Studio workspace projects.",
-    "Run the local Studio host and first-party Studio application.",
-    "Author application, runtime, navigation, and administration behavior through published entrypoints."
+    "Start the local Studio API and Expo web application.",
+    "Create a project from the published template catalog.",
+    "Open, save, reload, and materialize a project revision."
   ],
   "architecture": {
-    "role": "A Studio-specific authoring application package that composes explicit published package boundaries.",
+    "role": "A private generated Expo application with a local Projects API host.",
     "invariants": [
-      "Cross-package consumption uses declared dependencies and published APIs.",
-      "Studio capabilities are exposed through explicit package and CLI entrypoints."
+      "Cross-package consumption uses released package APIs.",
+      "Project persistence and materialization are delegated to Projects."
     ]
   },
   "constraints": {
     "limitations": [
-      "Platform-native behavior depends on the configured Expo and React Native peer environment.",
-      "Repository metadata enforcement remains disabled until the organization inventory is verified."
+      "Studio is a local development application and binds its backend to 127.0.0.1:3333.",
+      "Historical Studio library compatibility and migration are intentionally out of scope."
     ]
   }
 }
