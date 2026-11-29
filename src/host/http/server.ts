@@ -3,9 +3,9 @@ import {
   type FastifyInstance,
   type FastifyReply,
   type FastifyRequest,
-  type RegisterTrustedExternalApiBrokerFastifyOptions,
   registerFastifyCorsAsync,
   registerTrustedExternalApiBrokerFastifyAsync,
+  type RegisterTrustedExternalApiBrokerFastifyOptions,
 } from '@ankhorage/api-fastify';
 
 import { isAppCategory, isAppManifest } from '../../contractGuards';
