@@ -6,6 +6,7 @@ test('generates Studio Runtime composition with the Studio executor and bundled 
   const source = getRuntimeShellTsx({
     imports: '',
     includeStudio: true,
+    authRuntime: true,
     runtimeModuleDeclarations: 'const APP_COMPONENT_REGISTRY = {};',
   });
 
@@ -14,6 +15,12 @@ test('generates Studio Runtime composition with the Studio executor and bundled 
   })`);
   expect(source).not.toContain('credentialResolver');
   expect(source).not.toContain('getStoredAuthSession');
+  expect(source).toContain('authAdapter');
+  expect(source).toContain('await auth.getSession()');
+  expect(source).toContain('authorization: `Bearer ${accessToken}`');
+  expect(source).toContain(
+    'if (accessToken === undefined) return unavailableRuntimeApiOperation();',
+  );
   expect(source).toContain('isSerializableValue(value)');
   expect(source).toContain('Trusted API broker returned a non-serializable response.');
   expect(source).toContain('const apiCapabilityExecutor = useMemo(');
@@ -25,7 +32,7 @@ test('generates Studio Runtime composition with the Studio executor and bundled 
   expect(source).toContain('registry: runtimeComponentRegistry');
   expect(source).toContain('resolveEventCapability: resolveZoraRuntimeEventCapability');
   expect(source).toContain('onDiagnostics: reportRuntimeDiagnostics');
-  expect(getRuntimeShellImportRequirements(true, '@ankhorage/zora')).toContainEqual({
+  expect(getRuntimeShellImportRequirements(true, '@ankhorage/zora', true)).toContainEqual({
     source: '@ankhorage/utility/object',
     namedImports: [{ imported: 'readOwnProperty' }],
   });
@@ -37,6 +44,10 @@ test('generates Studio Runtime composition with the Studio executor and bundled 
   expect(source).toContain("Alert.alert('Action unavailable'");
   expect(source).toContain('<RuntimeRendererConfigProvider value={generatedRuntimeConfig}>');
   expect(source).not.toContain('useGeneratedRuntimeCapabilityExecutor');
+  expect(getRuntimeShellImportRequirements(true, '@ankhorage/zora', true)).toContainEqual({
+    source: '@/auth/adapter',
+    namedImports: [{ imported: 'authAdapter' }],
+  });
   const transpiler = new Bun.Transpiler({ loader: 'tsx' });
   expect(() => transpiler.transformSync(source)).not.toThrow();
 });
@@ -45,10 +56,13 @@ test('generates standalone Runtime composition without Studio dependencies', () 
   const source = getRuntimeShellTsx({
     imports: '',
     includeStudio: false,
+    authRuntime: false,
     runtimeModuleDeclarations: 'const APP_COMPONENT_REGISTRY = {};',
   });
 
-  expect(getRuntimeShellImportRequirements(false, '@ankhorage/zora/reader-free')).toContainEqual({
+  expect(
+    getRuntimeShellImportRequirements(false, '@ankhorage/zora/reader-free', false),
+  ).toContainEqual({
     source: '@/generated/runtimeCapabilityExecutor',
     namedImports: [{ imported: 'createGeneratedRuntimeCapabilityExecutor' }],
   });
@@ -63,4 +77,5 @@ test('generates standalone Runtime composition without Studio dependencies', () 
   expect(source).toContain('const runtimeComponentRegistry = APP_COMPONENT_REGISTRY;');
   expect(source).not.toContain('export const runtimeComponentRegistry');
   expect(source).not.toContain('credentialResolver');
+  expect(source).not.toContain('authAdapter');
 });

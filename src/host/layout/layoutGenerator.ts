@@ -289,12 +289,17 @@ export class GeneratedAppFileGenerator {
       path: 'src/generated/runtimeShell.tsx',
       content: getRuntimeShellTsx({
         imports: composeGeneratedImports([
-          ...getRuntimeShellImportRequirements(includeStudio, zoraRuntimeImports.entrypoint),
+          ...getRuntimeShellImportRequirements(
+            includeStudio,
+            zoraRuntimeImports.entrypoint,
+            authLayoutPlan.enabled,
+          ),
           zoraRuntimeImports.componentRegistry === 'ZORA_COMPONENT_REGISTRY'
             ? `import { ZORA_COMPONENT_REGISTRY } from '@ankhorage/zora';`
             : `import { ZORA_BASE_COMPONENT_REGISTRY } from '@ankhorage/zora/registry';`,
         ]),
         includeStudio,
+        authRuntime: authLayoutPlan.enabled,
         runtimeModuleDeclarations: mergeRuntimeModuleDeclarations(
           getGeneratedRuntimeRegistryDeclarations(zoraRuntimeImports.componentRegistry),
           ...runtimeLayoutIntegration.moduleDeclarations,
