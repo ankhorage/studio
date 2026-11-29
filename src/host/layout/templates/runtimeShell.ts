@@ -23,6 +23,7 @@ export function getRuntimeShellImportRequirements(
         { imported: 'composeRuntimeCapabilityExecutor' },
         { imported: 'createComponentRegistry' },
         { imported: 'createRuntimeApiCapabilityExecutor' },
+        { imported: 'RuntimeApiOperationTransport', typeOnly: true },
         { imported: 'RuntimeRendererConfigProvider' },
       ],
     },
@@ -178,7 +179,7 @@ export function GeneratedRuntimeShell({
     () =>
       createRuntimeApiCapabilityExecutor({
         apis: runtimeManifest.infra.apis ?? {},
-        fetch: runtimeApiFetch,
+        operationTransport: runtimeApiOperationTransport,
       }),
     [runtimeManifest.infra.apis],
   );
@@ -212,24 +213,57 @@ export function GeneratedRuntimeShell({
   );
 }
 
-async function runtimeApiFetch(
-  url: string,
-  init: {
-    readonly method: string;
-    readonly headers: Readonly<Record<string, string>>;
-    readonly body?: string;
-  },
-) {
-  const response = await fetch(url, {
-    method: init.method,
-    headers: init.headers,
-    body: init.body,
-  });
+/** Delegate declared API operations to the authenticated trusted host without exposing upstream targets or credentials. */
+const runtimeApiOperationTransport: RuntimeApiOperationTransport = async ({
+  apiId,
+  endpointId,
+  input,
+  operationId,
+}) => {
+  try {
+    const response = await globalThis.fetch(
+      \`/api/runtime/external/\${encodeURIComponent(apiId)}/\${encodeURIComponent(endpointId)}/\${encodeURIComponent(operationId)}\`,
+      {
+        body: JSON.stringify({ input }),
+        headers: { 'content-type': 'application/json' },
+        method: 'POST',
+      },
+    );
+    if (!response.ok) return unavailableRuntimeApiOperation();
 
+    return {
+      data: await readRuntimeApiOperationResponseAsync(response),
+      diagnostics: [],
+      ok: true,
+    };
+  } catch {
+    return unavailableRuntimeApiOperation();
+  }
+};
+
+/** Parse the host's caller-safe response without treating a malformed response as operation data. */
+async function readRuntimeApiOperationResponseAsync(response: Response): Promise<unknown> {
+  const body = await response.text();
+  if (body.length === 0) return null;
+
+  try {
+    return JSON.parse(body) as unknown;
+  } catch {
+    throw new Error('Trusted API broker returned an invalid JSON response.');
+  }
+}
+
+/** Fail closed when the trusted host is unavailable or rejects a generated API operation. */
+function unavailableRuntimeApiOperation() {
   return {
-    status: response.status,
-    headers: Object.fromEntries(response.headers.entries()),
-    text: () => response.text(),
+    diagnostics: [
+      {
+        code: 'adapter-error' as const,
+        message: 'The API operation is unavailable.',
+        severity: 'error' as const,
+      },
+    ],
+    ok: false as const,
   };
 }
 ${standaloneExecutor}`.trimEnd() + '\n'
