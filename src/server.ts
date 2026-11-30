@@ -21,7 +21,10 @@ async function startStudioApiAsync(): Promise<void> {
 
   const repository = await createProjectRepositoryFileSystemAsync({ directory: dataDirectory });
   const server = createFastifyApiServer({ logger: true });
-  await registerFastifyCorsAsync(server, { origin: true });
+  await registerFastifyCorsAsync(server, {
+    origin: ['http://localhost:8081', 'http://127.0.0.1:8081'],
+    methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
+  });
 
   server.get('/templates', () =>
     listTemplates().map(({ category, name, selector, slug }) => ({
