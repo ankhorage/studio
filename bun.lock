@@ -34,6 +34,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@expo/metro-config@57.0.14": "patches/@expo%2Fmetro-config@57.0.14.patch",
+  },
   "packages": {
     "@ankhorage/ankh": ["@ankhorage/ankh@0.13.7", "", { "dependencies": { "@ankhorage/capability": "^0.2.2", "@ankhorage/contracts": "^26.0.0", "yaml": "^2.9.1" }, "bin": { "ankh": "dist/bin.js" } }, "sha512-5pLXDQToHHsieT/Pq9Ewp1JCdGcuRf8vCK/TmYoSrQ4D/4XgYFr/6o6u6bvNGF6GFloeEAk//ZmJ6GCqMXDFEA=="],
 

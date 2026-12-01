@@ -46,5 +46,8 @@
     "@types/node": "^24.19.2",
     "@types/react": "~19.2.4",
     "typescript": "~6.0.3"
+  },
+  "patchedDependencies": {
+    "@expo/metro-config@57.0.14": "patches/@expo%2Fmetro-config@57.0.14.patch"
   }
 }
