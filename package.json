@@ -25,7 +25,7 @@
     "@ankhorage/navigator": "^3.8.1",
     "@ankhorage/permissions": "^0.3.27",
     "@ankhorage/projects": "^0.7.3",
-    "@ankhorage/runtime": "^5.7.7",
+    "@ankhorage/runtime": "^5.7.8",
     "@ankhorage/surface": "^9.8.6",
     "@ankhorage/templates": "^12.7.29",
     "@ankhorage/zora": "^28.6.3",
