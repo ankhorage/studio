@@ -6,7 +6,6 @@ import {
   type RuntimeApiOperationTransport,
   RuntimeRendererConfigProvider,
 } from '@ankhorage/runtime';
-import { ResponsiveProvider } from '@ankhorage/surface';
 import { createZoraComponentRegistry, ZoraProvider } from '@ankhorage/zora';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
@@ -64,14 +63,12 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
   );
 
   return (
-    <ResponsiveProvider>
-      <ZoraProvider>
-        <ExpoRuntimeProviders providers={[]}>
-          <RuntimeRendererConfigProvider value={runtimeConfig}>
-            {children}
-          </RuntimeRendererConfigProvider>
-        </ExpoRuntimeProviders>
-      </ZoraProvider>
-    </ResponsiveProvider>
+    <ZoraProvider>
+      <ExpoRuntimeProviders providers={[]}>
+        <RuntimeRendererConfigProvider value={runtimeConfig}>
+          {children}
+        </RuntimeRendererConfigProvider>
+      </ExpoRuntimeProviders>
+    </ZoraProvider>
   );
 }
