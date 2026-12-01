@@ -121,7 +121,7 @@ async function startStudioApiAsync(): Promise<void> {
   await registerAuthorizedFastifyApiAsync(server, {
     definition: studioApiDefinition,
     context: { appId: 'studio', projectId: 'workspace' },
-    authorizeAsync: () => true,
+    authorizeAsync: authorizeLocalStudioWorkspace,
     resolveHandler: (request) => {
       const capability = [...projectCapabilities, ...templateCapabilities].find(
         (candidate) => candidate.id === request.declaration.capability,
@@ -140,13 +140,38 @@ async function startStudioApiAsync(): Promise<void> {
           owner: capability.owner,
           scope: request.context,
         },
-        handler,
+        handler: async (request) => preserveFastifyErrorResponseAsync(() => handler(request)),
       };
     },
   });
 
   await server.listen({ host: '127.0.0.1', port: 3333 });
   console.info('Studio API listening on http://127.0.0.1:3333');
+}
+
+/*** Authorize the loopback-only Studio workspace; production hosts require their own policy. */
+function authorizeLocalStudioWorkspace(): true {
+  return true;
+}
+
+/*** Preserve the workspace server's established Fastify error response for owner failures. */
+async function preserveFastifyErrorResponseAsync(
+  operation: () =>
+    | { readonly body: unknown; readonly status?: number }
+    | Promise<{ readonly body: unknown; readonly status?: number }>,
+): Promise<{ readonly body: unknown; readonly status?: number }> {
+  try {
+    return await operation();
+  } catch (error) {
+    return {
+      body: {
+        error: 'Internal Server Error',
+        message: error instanceof Error ? error.message : 'Internal Server Error',
+        statusCode: 500,
+      },
+      status: 500,
+    };
+  }
 }
 
 /*** Bind each Studio workspace operation to its published owner behavior. */
