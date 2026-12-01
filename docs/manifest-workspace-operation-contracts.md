@@ -15,4 +15,4 @@ The root Studio workspace declares the merged #1169 API in `ankh.config.json`. R
 
 ## Remaining release dependency
 
-`@ankhorage/contracts@26.20.1` and `@ankhorage/runtime@5.7.4` validate and execute these canonical bindings. The manifest is ready for the local transport released by ankhorage/expo-runtime#617. Once that PR publishes, update the existing Expo Runtime dependency to its released version, run the owner generator, and set `EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL=http://127.0.0.1:3333`. No Studio transport or compatibility implementation is permitted.
+`@ankhorage/contracts@26.20.1` and `@ankhorage/runtime@5.7.4` validate and execute these canonical bindings. `@ankhorage/expo-runtime@7.8.0` generates the published loopback operation transport, configured through `EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL=http://127.0.0.1:3333`. Mutation bindings use Runtime's `input.body`, while parameterized project routes provide `projectId` separately. No Studio transport or compatibility implementation is permitted.

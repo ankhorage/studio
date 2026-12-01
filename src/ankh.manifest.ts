@@ -1,57 +1,856 @@
-/** Generated application manifest source for the root Studio workspace. */
-const manifest = {
-  activeThemeId: 'studio-default',
-  activeThemeMode: 'dark',
-  infra: { apis: {}, modules: [] },
+import type { AppManifest } from '@ankhorage/contracts';
+
+/** Generated from ankh.config.json. Do not edit manually. */
+const manifest: AppManifest = {
   metadata: {
-    category: 'developer_tools',
     name: 'Ankhorage Studio',
     slug: 'ankhorage-studio',
-    themeId: 'studio-default',
     version: '1.0.0',
+    category: 'developer_tools',
+    themeId: 'studio-default',
+  },
+  themes: {
+    'studio-default': {
+      id: 'studio-default',
+      name: 'Studio Default',
+      light: {
+        primaryColor: '#2563EB',
+        harmony: 'analogous',
+      },
+      dark: {
+        primaryColor: '#60A5FA',
+        harmony: 'analogous',
+      },
+    },
+  },
+  activeThemeId: 'studio-default',
+  activeThemeMode: 'dark',
+  state: {
+    provider: 'legend',
+    persistence: false,
+  },
+  infra: {
+    environments: {
+      local: {
+        deployment: {
+          compute: {
+            provider: 'local',
+          },
+          runtime: {
+            provider: 'minikube',
+          },
+        },
+      },
+    },
+    apis: {
+      'studio-workspace': {
+        id: 'studio-workspace',
+        origin: 'internal',
+        protocol: 'rest',
+        basePath: '/',
+        endpoints: {
+          templates: {
+            id: 'templates',
+            kind: 'http',
+            path: '/templates',
+            operations: {
+              'templates.list': {
+                id: 'templates.list',
+                protocol: 'http',
+                intent: 'read',
+                method: 'GET',
+                path: '/templates',
+                response: {
+                  status: 200,
+                  schema: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      required: ['category', 'name', 'selector', 'slug'],
+                      properties: {
+                        category: {
+                          type: 'string',
+                        },
+                        name: {
+                          type: 'string',
+                        },
+                        slug: {
+                          type: 'string',
+                        },
+                        selector: {
+                          type: 'string',
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          projects: {
+            id: 'projects',
+            kind: 'http',
+            path: '/projects',
+            operations: {
+              'projects.list': {
+                id: 'projects.list',
+                protocol: 'http',
+                intent: 'read',
+                method: 'GET',
+                path: '/projects',
+                response: {
+                  status: 200,
+                  schema: {
+                    type: 'array',
+                    items: {
+                      ref: {
+                        id: 'ProjectSummary',
+                      },
+                    },
+                  },
+                },
+              },
+              'projects.create': {
+                id: 'projects.create',
+                protocol: 'http',
+                intent: 'create',
+                method: 'POST',
+                path: '/projects',
+                request: {
+                  contentType: 'application/json',
+                  parameters: [
+                    {
+                      name: 'name',
+                      location: 'body',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'template',
+                      location: 'body',
+                      required: true,
+                      schema: {
+                        ref: {
+                          id: 'TemplateSelector',
+                        },
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 201,
+                  schema: {
+                    ref: {
+                      id: 'ProjectSummary',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          project: {
+            id: 'project',
+            kind: 'http',
+            path: '/projects/:projectId',
+            operations: {
+              'projects.read': {
+                id: 'projects.read',
+                protocol: 'http',
+                intent: 'read',
+                method: 'GET',
+                path: '/projects/:projectId',
+                request: {
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    ref: {
+                      id: 'Project',
+                    },
+                  },
+                },
+              },
+              'projects.save': {
+                id: 'projects.save',
+                protocol: 'http',
+                intent: 'update',
+                method: 'PUT',
+                path: '/projects/:projectId',
+                request: {
+                  contentType: 'application/json',
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'expectedRevisionId',
+                      location: 'body',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'manifest',
+                      location: 'body',
+                      required: true,
+                      schema: {
+                        type: 'object',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    ref: {
+                      id: 'Project',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          'project-reload': {
+            id: 'project-reload',
+            kind: 'http',
+            path: '/projects/:projectId/reload',
+            operations: {
+              'projects.reload': {
+                id: 'projects.reload',
+                protocol: 'http',
+                intent: 'read',
+                method: 'GET',
+                path: '/projects/:projectId/reload',
+                request: {
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    ref: {
+                      id: 'ProjectManifest',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        schemas: {
+          TemplateSelector: {
+            type: 'object',
+            required: ['category', 'slug'],
+            properties: {
+              category: {
+                type: 'string',
+              },
+              slug: {
+                type: 'string',
+              },
+            },
+          },
+          ProjectSummary: {
+            type: 'object',
+            required: ['id', 'name', 'revisionId', 'updatedAt'],
+            properties: {
+              id: {
+                type: 'string',
+              },
+              name: {
+                type: 'string',
+              },
+              revisionId: {
+                type: ['string', 'null'],
+              },
+              updatedAt: {
+                type: 'string',
+              },
+            },
+          },
+          Project: {
+            type: 'object',
+            required: ['id', 'manifest', 'name', 'updatedAt'],
+            properties: {
+              id: {
+                type: 'string',
+              },
+              name: {
+                type: 'string',
+              },
+              updatedAt: {
+                type: 'string',
+              },
+              manifest: {
+                ref: {
+                  id: 'ProjectManifest',
+                },
+              },
+            },
+          },
+          ProjectManifest: {
+            type: 'object',
+            required: ['draft'],
+            properties: {
+              draft: {
+                type: ['object', 'null'],
+                properties: {
+                  manifest: {
+                    type: 'object',
+                  },
+                  revisionId: {
+                    type: 'string',
+                  },
+                },
+              },
+            },
+          },
+        },
+        handlers: {
+          'templates.list': {
+            operationId: 'templates.list',
+            capability: 'templates.list',
+          },
+          'projects.list': {
+            operationId: 'projects.list',
+            capability: 'projects.list',
+          },
+          'projects.create': {
+            operationId: 'projects.create',
+            capability: 'projects.create',
+          },
+          'projects.read': {
+            operationId: 'projects.read',
+            capability: 'projects.read',
+          },
+          'projects.save': {
+            operationId: 'projects.save',
+            capability: 'projects.save',
+          },
+          'projects.reload': {
+            operationId: 'projects.reload',
+            capability: 'projects.reload',
+          },
+        },
+      },
+    },
+    modules: {},
   },
   navigator: {
-    initialRouteName: 'index',
-    routes: [{ name: 'index', path: '/', screenId: 'studio-workspace' }],
     type: 'stack',
+    initialRouteName: 'index',
+    routes: [
+      {
+        name: 'index',
+        path: '/',
+        screenId: 'studio-workspace',
+      },
+    ],
   },
   screens: {
     'studio-workspace': {
-      description: 'Projects and templates workspace.',
       id: 'studio-workspace',
       name: 'Studio Workspace',
+      title: 'Studio',
+      description: 'Projects and templates workspace.',
+      dataLoaders: [
+        {
+          capability: 'api.studio-workspace.templates.list',
+          result: 'templates',
+        },
+        {
+          capability: 'api.studio-workspace.projects.list',
+          result: 'projects',
+        },
+      ],
       root: {
+        id: 'studio-workspace-root',
+        type: 'Screen',
+        props: {
+          width: 'default',
+          scroll: true,
+        },
         children: [
           {
             id: 'studio-heading',
-            props: { level: 1, size: 'h1', text: 'Ankhorage Studio' },
             type: 'Heading',
+            props: {
+              text: 'Ankhorage Studio',
+              level: 1,
+              size: 'h1',
+            },
           },
           {
             id: 'studio-description',
+            type: 'Text',
             props: {
               text: 'Create and open projects from the published Templates catalog.',
               variant: 'lead',
             },
-            type: 'Text',
+          },
+          {
+            id: 'create-project-card',
+            type: 'Card',
+            props: {
+              title: 'New project',
+            },
+            children: [
+              {
+                id: 'project-name',
+                type: 'TextInput',
+                props: {
+                  placeholder: 'Project name',
+                  value: '',
+                },
+              },
+              {
+                id: 'selected-template-name',
+                type: 'Text',
+                props: {
+                  text: 'Select a published template.',
+                  variant: 'caption',
+                },
+              },
+              {
+                id: 'create-project',
+                type: 'Button',
+                props: {
+                  children: 'Create project',
+                },
+              },
+            ],
+          },
+          {
+            id: 'templates-card',
+            type: 'Card',
+            props: {
+              title: 'Published templates',
+            },
+            children: [
+              {
+                id: 'templates-list',
+                type: 'View',
+                repeat: {
+                  source: {
+                    capability: 'api.studio-workspace.templates.list',
+                    result: 'templates',
+                  },
+                  itemAlias: 'template',
+                  keyPath: 'slug',
+                },
+                children: [
+                  {
+                    id: 'template-select',
+                    type: 'Button',
+                    props: {
+                      children: 'Select template',
+                      variant: 'outline',
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: 'projects-card',
+            type: 'Card',
+            props: {
+              title: 'Projects',
+            },
+            children: [
+              {
+                id: 'projects-list',
+                type: 'View',
+                repeat: {
+                  source: {
+                    capability: 'api.studio-workspace.projects.list',
+                    result: 'projects',
+                  },
+                  itemAlias: 'project',
+                  keyPath: 'id',
+                },
+                children: [
+                  {
+                    id: 'project-open',
+                    type: 'Button',
+                    props: {
+                      children: 'Open project',
+                      variant: 'outline',
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: 'open-project-card',
+            type: 'Card',
+            props: {
+              title: 'Open project',
+            },
+            children: [
+              {
+                id: 'open-project-name',
+                type: 'Text',
+                props: {
+                  text: 'No project selected.',
+                },
+              },
+              {
+                id: 'reloaded-project-revision',
+                type: 'Text',
+                props: {
+                  text: 'No saved revision loaded.',
+                  variant: 'caption',
+                },
+              },
+              {
+                id: 'save-project',
+                type: 'Button',
+                props: {
+                  children: 'Save and reload',
+                  variant: 'outline',
+                },
+              },
+            ],
           },
         ],
-        id: 'studio-workspace-root',
-        props: { scroll: true, width: 'default' },
-        type: 'Screen',
       },
-      title: 'Studio',
     },
   },
-  settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
-  themes: {
-    'studio-default': {
-      dark: { harmony: 'analogous', primaryColor: '#60A5FA' },
-      id: 'studio-default',
-      light: { harmony: 'analogous', primaryColor: '#2563EB' },
-      name: 'Studio Default',
+  dataBindings: {
+    'project-name': {
+      componentId: 'project-name',
+      props: {
+        value: {
+          value: {
+            kind: 'fallback',
+            value: {
+              capability: 'state.projectName',
+            },
+            fallback: {
+              kind: 'literal',
+              value: '',
+            },
+          },
+        },
+      },
+      events: {
+        changeText: [
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'projectName',
+                },
+                value: {
+                  capability: 'event.changeText',
+                  path: 'payload.value',
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'template-select': {
+      componentId: 'template-select',
+      props: {
+        children: {
+          value: {
+            capability: 'context.template',
+            path: 'name',
+          },
+        },
+      },
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'selectedTemplate',
+                },
+                value: {
+                  kind: 'object',
+                  fields: {
+                    category: {
+                      capability: 'context.template',
+                      path: 'category',
+                    },
+                    slug: {
+                      capability: 'context.template',
+                      path: 'slug',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'selected-template-name': {
+      componentId: 'selected-template-name',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              capability: 'state.selectedTemplate',
+              path: 'name',
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'Select a published template.',
+            },
+          },
+        },
+      },
+    },
+    'create-project': {
+      componentId: 'create-project',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'api.studio-workspace.projects.create',
+              input: {
+                body: {
+                  kind: 'object',
+                  fields: {
+                    name: {
+                      capability: 'state.projectName',
+                    },
+                    template: {
+                      kind: 'fallback',
+                      value: {
+                        kind: 'object',
+                        fields: {
+                          category: {
+                            capability: 'context.template',
+                            path: 'category',
+                          },
+                          slug: {
+                            capability: 'context.template',
+                            path: 'slug',
+                          },
+                        },
+                      },
+                      fallback: {
+                        kind: 'object',
+                        fields: {
+                          category: {
+                            capability: 'api.studio-workspace.templates.list',
+                            result: 'templates',
+                            path: '0.category',
+                          },
+                          slug: {
+                            capability: 'api.studio-workspace.templates.list',
+                            result: 'templates',
+                            path: '0.slug',
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+              result: 'createdProject',
+            },
+          },
+          {
+            target: {
+              capability: 'api.studio-workspace.projects.list',
+              result: 'projects',
+            },
+          },
+          {
+            target: {
+              capability: 'api.studio-workspace.projects.read',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.create',
+                  result: 'createdProject',
+                  path: 'id',
+                },
+              },
+              result: 'openProject',
+            },
+          },
+        ],
+      },
+    },
+    'project-open': {
+      componentId: 'project-open',
+      props: {
+        children: {
+          value: {
+            capability: 'context.project',
+            path: 'name',
+          },
+        },
+      },
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'api.studio-workspace.projects.read',
+              input: {
+                projectId: {
+                  capability: 'context.project',
+                  path: 'id',
+                },
+              },
+              result: 'openProject',
+            },
+          },
+        ],
+      },
+    },
+    'open-project-name': {
+      componentId: 'open-project-name',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              capability: 'api.studio-workspace.projects.read',
+              result: 'openProject',
+              path: 'name',
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'No project selected.',
+            },
+          },
+        },
+      },
+    },
+    'reloaded-project-revision': {
+      componentId: 'reloaded-project-revision',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              capability: 'api.studio-workspace.projects.reload',
+              result: 'reloadedProject',
+              path: 'draft.revisionId',
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'No saved revision loaded.',
+            },
+          },
+        },
+      },
+    },
+    'save-project': {
+      componentId: 'save-project',
+      events: {
+        press: [
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.read',
+                result: 'openProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'api.studio-workspace.projects.save',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.read',
+                  result: 'openProject',
+                  path: 'id',
+                },
+                body: {
+                  kind: 'object',
+                  fields: {
+                    expectedRevisionId: {
+                      capability: 'api.studio-workspace.projects.read',
+                      result: 'openProject',
+                      path: 'manifest.draft.revisionId',
+                    },
+                    manifest: {
+                      capability: 'api.studio-workspace.projects.read',
+                      result: 'openProject',
+                      path: 'manifest.draft.manifest',
+                    },
+                  },
+                },
+              },
+              result: 'savedProject',
+            },
+          },
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.save',
+                result: 'savedProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'api.studio-workspace.projects.reload',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.save',
+                  result: 'savedProject',
+                  path: 'id',
+                },
+              },
+              result: 'reloadedProject',
+            },
+          },
+          {
+            target: {
+              capability: 'api.studio-workspace.projects.list',
+              result: 'projects',
+            },
+          },
+        ],
+      },
     },
   },
-} as const;
+  settings: {
+    localization: {
+      defaultLocale: 'en',
+      locales: ['en'],
+    },
+  },
+};
 
 export default manifest;

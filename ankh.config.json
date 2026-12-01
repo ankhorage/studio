@@ -52,14 +52,7 @@
                         "category": { "type": "string" },
                         "name": { "type": "string" },
                         "slug": { "type": "string" },
-                        "selector": {
-                          "type": "object",
-                          "required": ["category", "slug"],
-                          "properties": {
-                            "category": { "type": "string" },
-                            "slug": { "type": "string" }
-                          }
-                        }
+                        "selector": { "type": "string" }
                       }
                     }
                   }
@@ -288,6 +281,11 @@
                 "props": { "placeholder": "Project name", "value": "" }
               },
               {
+                "id": "selected-template-name",
+                "type": "Text",
+                "props": { "text": "Select a published template.", "variant": "caption" }
+              },
+              {
                 "id": "create-project",
                 "type": "Button",
                 "props": { "children": "Create project" }
@@ -357,6 +355,11 @@
                 "props": { "text": "No project selected." }
               },
               {
+                "id": "reloaded-project-revision",
+                "type": "Text",
+                "props": { "text": "No saved revision loaded.", "variant": "caption" }
+              },
+              {
                 "id": "save-project",
                 "type": "Button",
                 "props": { "children": "Save and reload", "variant": "outline" }
@@ -403,11 +406,29 @@
               "capability": "state.set",
               "input": {
                 "path": { "kind": "literal", "value": "selectedTemplate" },
-                "value": { "capability": "context.template", "path": "selector" }
+                "value": {
+                  "kind": "object",
+                  "fields": {
+                    "category": { "capability": "context.template", "path": "category" },
+                    "slug": { "capability": "context.template", "path": "slug" }
+                  }
+                }
               }
             }
           }
         ]
+      }
+    },
+    "selected-template-name": {
+      "componentId": "selected-template-name",
+      "props": {
+        "text": {
+          "value": {
+            "kind": "fallback",
+            "value": { "capability": "state.selectedTemplate", "path": "name" },
+            "fallback": { "kind": "literal", "value": "Select a published template." }
+          }
+        }
       }
     },
     "create-project": {
@@ -418,14 +439,35 @@
             "target": {
               "capability": "api.studio-workspace.projects.create",
               "input": {
-                "name": { "capability": "state.projectName" },
-                "template": {
-                  "kind": "fallback",
-                  "value": { "capability": "state.selectedTemplate" },
-                  "fallback": {
-                    "capability": "api.studio-workspace.templates.list",
-                    "result": "templates",
-                    "path": "0.selector"
+                "body": {
+                  "kind": "object",
+                  "fields": {
+                    "name": { "capability": "state.projectName" },
+                    "template": {
+                      "kind": "fallback",
+                      "value": {
+                        "kind": "object",
+                        "fields": {
+                          "category": { "capability": "context.template", "path": "category" },
+                          "slug": { "capability": "context.template", "path": "slug" }
+                        }
+                      },
+                      "fallback": {
+                        "kind": "object",
+                        "fields": {
+                          "category": {
+                            "capability": "api.studio-workspace.templates.list",
+                            "result": "templates",
+                            "path": "0.category"
+                          },
+                          "slug": {
+                            "capability": "api.studio-workspace.templates.list",
+                            "result": "templates",
+                            "path": "0.slug"
+                          }
+                        }
+                      }
+                    }
                   }
                 }
               },
@@ -482,6 +524,22 @@
         }
       }
     },
+    "reloaded-project-revision": {
+      "componentId": "reloaded-project-revision",
+      "props": {
+        "text": {
+          "value": {
+            "kind": "fallback",
+            "value": {
+              "capability": "api.studio-workspace.projects.reload",
+              "result": "reloadedProject",
+              "path": "draft.revisionId"
+            },
+            "fallback": { "kind": "literal", "value": "No saved revision loaded." }
+          }
+        }
+      }
+    },
     "save-project": {
       "componentId": "save-project",
       "events": {
@@ -502,15 +560,20 @@
                   "result": "openProject",
                   "path": "id"
                 },
-                "expectedRevisionId": {
-                  "capability": "api.studio-workspace.projects.read",
-                  "result": "openProject",
-                  "path": "manifest.draft.revisionId"
-                },
-                "manifest": {
-                  "capability": "api.studio-workspace.projects.read",
-                  "result": "openProject",
-                  "path": "manifest.draft.manifest"
+                "body": {
+                  "kind": "object",
+                  "fields": {
+                    "expectedRevisionId": {
+                      "capability": "api.studio-workspace.projects.read",
+                      "result": "openProject",
+                      "path": "manifest.draft.revisionId"
+                    },
+                    "manifest": {
+                      "capability": "api.studio-workspace.projects.read",
+                      "result": "openProject",
+                      "path": "manifest.draft.manifest"
+                    }
+                  }
                 }
               },
               "result": "savedProject"

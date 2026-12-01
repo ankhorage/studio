@@ -1,3 +1,4 @@
+import { createLocalRuntimeOperationTransport } from '@ankhorage/expo-runtime/local-operation-transport';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
 import {
   composeRuntimeCapabilityExecutor,
@@ -6,17 +7,20 @@ import {
   RuntimeRendererConfigProvider,
 } from '@ankhorage/runtime';
 import { ResponsiveProvider } from '@ankhorage/surface';
-import { Heading } from '@ankhorage/zora/web/heading';
-import { ZoraProvider } from '@ankhorage/zora/web/runtime';
-import { Screen } from '@ankhorage/zora/web/screen';
-import { Text } from '@ankhorage/zora/web/text';
+import { createZoraComponentRegistry, ZoraProvider } from '@ankhorage/zora';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 
 import runtimeManifest from '../ankh.manifest';
 
-const runtimeComponentRegistry = { Heading, Screen, Text };
+const manifest = runtimeManifest;
+const runtimeComponentRegistry = createZoraComponentRegistry();
+const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
+  apis: manifest.infra.apis ?? {},
+  host: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL,
+});
 
+/** Fail closed when a generated application has no configured trusted broker. */
 function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransport {
   return () =>
     Promise.resolve({
@@ -27,13 +31,22 @@ function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransp
     });
 }
 
-/** Generated Runtime provider shell for the canonical root manifest. */
+/** Route declared internal operations to the explicit local host and external operations to an authenticated broker. */
+function createGeneratedRuntimeOperationTransport(
+  authenticatedTransport: RuntimeApiOperationTransport | undefined,
+): RuntimeApiOperationTransport {
+  return (input) =>
+    manifest.infra.apis?.[input.apiId]?.origin === 'internal'
+      ? localRuntimeOperationTransport(input)
+      : (authenticatedTransport?.(input) ?? createUnavailableRuntimeOperationTransport()(input));
+}
+
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
   const apiCapabilityExecutor = useMemo(
     () =>
       createRuntimeApiCapabilityExecutor({
-        apis: runtimeManifest.infra.apis,
-        operationTransport: createUnavailableRuntimeOperationTransport(),
+        apis: manifest.infra.apis ?? {},
+        operationTransport: createGeneratedRuntimeOperationTransport(undefined),
       }),
     [],
   );
@@ -42,7 +55,11 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
     [apiCapabilityExecutor],
   );
   const runtimeConfig = useMemo(
-    () => ({ executeCapability, registry: runtimeComponentRegistry }),
+    () => ({
+      executeCapability,
+      mediaAssets: manifest.media?.assets,
+      registry: runtimeComponentRegistry,
+    }),
     [executeCapability],
   );
 
