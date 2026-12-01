@@ -1,22 +1,18 @@
 # Manifest workspace operation contracts
 
-The root Studio workspace must declare these operation identities in `ankh.config.json` and bind them through the published Runtime capability convention.
+The root Studio workspace declares the merged #1169 API in `ankh.config.json`. Runtime capability identifiers are dotted and use the internal API registry identity: `api.studio-workspace.<operation-id>`.
 
-| Capability                        | Method and path                  | Input                                                          | Output                                                                    |
-| --------------------------------- | -------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `api.studio.load`                 | `GET /workspace`                 | none                                                           | `WorkspaceSnapshot`                                                       |
-| `api.studio.createProject`        | `POST /projects`                 | `{ name: string, template: TemplateSelector }`                 | `WorkspaceSnapshot` with the created project as `openProject`             |
-| `api.studio.openProject`          | `GET /projects/{id}`             | `{ id: string }`                                               | `WorkspaceSnapshot` with the persisted project as `openProject`           |
-| `api.studio.saveAndReloadProject` | `PUT /projects/{id}/save-reload` | `{ id: string, expectedRevisionId: string, manifest: object }` | `WorkspaceSnapshot` with the reloaded immutable revision as `openProject` |
+| Capability                             | Method and path                   | Input                                         | Result slot       |
+| -------------------------------------- | --------------------------------- | --------------------------------------------- | ----------------- |
+| `api.studio-workspace.templates.list`  | `GET /templates`                  | none                                          | `templates`       |
+| `api.studio-workspace.projects.list`   | `GET /projects`                   | none                                          | `projects`        |
+| `api.studio-workspace.projects.create` | `POST /projects`                  | `{ name, template }`                          | `createdProject`  |
+| `api.studio-workspace.projects.read`   | `GET /projects/:projectId`        | `{ projectId }`                               | `openProject`     |
+| `api.studio-workspace.projects.save`   | `PUT /projects/:projectId`        | `{ projectId, expectedRevisionId, manifest }` | `savedProject`    |
+| `api.studio-workspace.projects.reload` | `GET /projects/:projectId/reload` | `{ projectId }`                               | `reloadedProject` |
 
-`TemplateSelector` is `{ category: string, slug: string }`. A template list item is `{ category: string, name: string, slug: string }`. A project summary is `{ id: string, name: string, revisionId: string | null, updatedAt: string }`. `openProject` additionally carries the persisted draft manifest required by Save & Reload. `WorkspaceSnapshot` is `{ templates: Template[], projects: ProjectSummary[], openProject: OpenProject | null }`.
+`templates.list` returns published template entries with their `{ category, slug }` selector. `projects.list` and `projects.create` return project summaries. `projects.read` and `projects.save` return the persisted project, including its draft revision; `projects.reload` returns its persisted manifest. `WorkspaceSnapshot` is not an API contract.
 
-## Published-owner blocker
+## Remaining release dependency
 
-The installed published pair is not capable of expressing this workspace through one validated manifest:
-
-- `@ankhorage/contracts@26.20.1` validates only the retired binding format (`kind: operation|state|context|event`, `source`, and operation references). Its canonical `parseAppManifest` rejects the Runtime capability-expression format.
-- `@ankhorage/runtime@5.7.4` executes only capability expressions (`capability`, `result`, `value`) in `runtimeBindings` and `runtimeActionRegistry`; those are rejected by the published Contracts parser.
-- `@ankhorage/expo-runtime@7.7.4` generates a fail-closed API transport unless an authenticated host is configured. The local Studio API requires a published, unauthenticated local-host operation transport or an explicitly supported local-host configuration.
-
-Owners must publish aligned Contracts and Runtime binding contracts, plus an Expo Runtime local-host transport configuration. Until then, declaring the workspace bindings in `ankh.config.json` would either fail canonical validation or fail at Runtime. No Studio compatibility renderer, generator, state engine, or transport is permitted.
+`@ankhorage/contracts@26.20.1` and `@ankhorage/runtime@5.7.4` validate and execute these canonical bindings. The manifest is ready for the local transport released by ankhorage/expo-runtime#617. Once that PR publishes, update the existing Expo Runtime dependency to its released version, run the owner generator, and set `EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL=http://127.0.0.1:3333`. No Studio transport or compatibility implementation is permitted.
