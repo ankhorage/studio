@@ -389,7 +389,7 @@
               "capability": "state.set",
               "input": {
                 "path": { "kind": "literal", "value": "projectName" },
-                "value": { "capability": "event.changeText", "path": "payload.value" }
+                "value": { "capability": "textInput.changeText", "path": "payload.value" }
               }
             }
           }
