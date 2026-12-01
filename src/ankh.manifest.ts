@@ -608,6 +608,10 @@ const manifest: AppManifest = {
                       capability: 'context.template',
                       path: 'category',
                     },
+                    name: {
+                      capability: 'context.template',
+                      path: 'name',
+                    },
                     slug: {
                       capability: 'context.template',
                       path: 'slug',
@@ -653,35 +657,7 @@ const manifest: AppManifest = {
                       capability: 'state.projectName',
                     },
                     template: {
-                      kind: 'fallback',
-                      value: {
-                        kind: 'object',
-                        fields: {
-                          category: {
-                            capability: 'context.template',
-                            path: 'category',
-                          },
-                          slug: {
-                            capability: 'context.template',
-                            path: 'slug',
-                          },
-                        },
-                      },
-                      fallback: {
-                        kind: 'object',
-                        fields: {
-                          category: {
-                            capability: 'api.studio-workspace.templates.list',
-                            result: 'templates',
-                            path: '0.category',
-                          },
-                          slug: {
-                            capability: 'api.studio-workspace.templates.list',
-                            result: 'templates',
-                            path: '0.slug',
-                          },
-                        },
-                      },
+                      capability: 'state.selectedTemplate',
                     },
                   },
                 },
@@ -833,6 +809,26 @@ const manifest: AppManifest = {
                 },
               },
               result: 'reloadedProject',
+            },
+          },
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.reload',
+                result: 'reloadedProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'api.studio-workspace.projects.read',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.save',
+                  result: 'savedProject',
+                  path: 'id',
+                },
+              },
+              result: 'openProject',
             },
           },
           {
