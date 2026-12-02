@@ -1,10 +1,11 @@
 import { RuntimeScreen } from '@ankhorage/runtime';
-import { createZoraComponentRegistry } from '@ankhorage/zora';
+
+import { createStudioComponentRegistry } from '@/features/embedded-target-application/composition/createStudioComponentRegistry';
 
 import runtimeManifest from '../ankh.manifest';
 
 const manifest = runtimeManifest;
-const registry = createZoraComponentRegistry();
+const registry = createStudioComponentRegistry();
 
 function createManifestScreen(screenId: string) {
   const screen = Object.entries(manifest.screens).find(([id]) => id === screenId)?.[1];

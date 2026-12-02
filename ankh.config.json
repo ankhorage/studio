@@ -10,17 +10,33 @@
     "studio-default": {
       "id": "studio-default",
       "name": "Studio Default",
-      "light": { "primaryColor": "#2563EB", "harmony": "analogous" },
-      "dark": { "primaryColor": "#60A5FA", "harmony": "analogous" }
+      "light": {
+        "primaryColor": "#2563EB",
+        "harmony": "analogous"
+      },
+      "dark": {
+        "primaryColor": "#60A5FA",
+        "harmony": "analogous"
+      }
     }
   },
   "activeThemeId": "studio-default",
   "activeThemeMode": "dark",
-  "state": { "provider": "legend", "persistence": false },
+  "state": {
+    "provider": "legend",
+    "persistence": false
+  },
   "infra": {
     "environments": {
       "local": {
-        "deployment": { "compute": { "provider": "local" }, "runtime": { "provider": "minikube" } }
+        "deployment": {
+          "compute": {
+            "provider": "local"
+          },
+          "runtime": {
+            "provider": "minikube"
+          }
+        }
       }
     },
     "apis": {
@@ -49,10 +65,18 @@
                       "type": "object",
                       "required": ["category", "name", "selector", "slug"],
                       "properties": {
-                        "category": { "type": "string" },
-                        "name": { "type": "string" },
-                        "slug": { "type": "string" },
-                        "selector": { "type": "string" }
+                        "category": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "selector": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
@@ -73,7 +97,14 @@
                 "path": "/projects",
                 "response": {
                   "status": 200,
-                  "schema": { "type": "array", "items": { "ref": { "id": "ProjectSummary" } } }
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "ref": {
+                        "id": "ProjectSummary"
+                      }
+                    }
+                  }
                 }
               },
               "projects.create": {
@@ -89,17 +120,30 @@
                       "name": "name",
                       "location": "body",
                       "required": true,
-                      "schema": { "type": "string" }
+                      "schema": {
+                        "type": "string"
+                      }
                     },
                     {
                       "name": "template",
                       "location": "body",
                       "required": true,
-                      "schema": { "ref": { "id": "TemplateSelector" } }
+                      "schema": {
+                        "ref": {
+                          "id": "TemplateSelector"
+                        }
+                      }
                     }
                   ]
                 },
-                "response": { "status": 201, "schema": { "ref": { "id": "ProjectSummary" } } }
+                "response": {
+                  "status": 201,
+                  "schema": {
+                    "ref": {
+                      "id": "ProjectSummary"
+                    }
+                  }
+                }
               }
             }
           },
@@ -120,11 +164,20 @@
                       "name": "projectId",
                       "location": "path",
                       "required": true,
-                      "schema": { "type": "string" }
+                      "schema": {
+                        "type": "string"
+                      }
                     }
                   ]
                 },
-                "response": { "status": 200, "schema": { "ref": { "id": "Project" } } }
+                "response": {
+                  "status": 200,
+                  "schema": {
+                    "ref": {
+                      "id": "Project"
+                    }
+                  }
+                }
               },
               "projects.save": {
                 "id": "projects.save",
@@ -139,23 +192,36 @@
                       "name": "projectId",
                       "location": "path",
                       "required": true,
-                      "schema": { "type": "string" }
+                      "schema": {
+                        "type": "string"
+                      }
                     },
                     {
                       "name": "expectedRevisionId",
                       "location": "body",
                       "required": true,
-                      "schema": { "type": "string" }
+                      "schema": {
+                        "type": "string"
+                      }
                     },
                     {
                       "name": "manifest",
                       "location": "body",
                       "required": true,
-                      "schema": { "type": "object" }
+                      "schema": {
+                        "type": "object"
+                      }
                     }
                   ]
                 },
-                "response": { "status": 200, "schema": { "ref": { "id": "Project" } } }
+                "response": {
+                  "status": 200,
+                  "schema": {
+                    "ref": {
+                      "id": "Project"
+                    }
+                  }
+                }
               }
             }
           },
@@ -176,11 +242,20 @@
                       "name": "projectId",
                       "location": "path",
                       "required": true,
-                      "schema": { "type": "string" }
+                      "schema": {
+                        "type": "string"
+                      }
                     }
                   ]
                 },
-                "response": { "status": 200, "schema": { "ref": { "id": "ProjectManifest" } } }
+                "response": {
+                  "status": 200,
+                  "schema": {
+                    "ref": {
+                      "id": "ProjectManifest"
+                    }
+                  }
+                }
               }
             }
           }
@@ -189,26 +264,51 @@
           "TemplateSelector": {
             "type": "object",
             "required": ["category", "slug"],
-            "properties": { "category": { "type": "string" }, "slug": { "type": "string" } }
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            }
           },
           "ProjectSummary": {
             "type": "object",
             "required": ["id", "name", "revisionId", "updatedAt"],
             "properties": {
-              "id": { "type": "string" },
-              "name": { "type": "string" },
-              "revisionId": { "type": ["string", "null"] },
-              "updatedAt": { "type": "string" }
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "revisionId": {
+                "type": ["string", "null"]
+              },
+              "updatedAt": {
+                "type": "string"
+              }
             }
           },
           "Project": {
             "type": "object",
             "required": ["id", "manifest", "name", "updatedAt"],
             "properties": {
-              "id": { "type": "string" },
-              "name": { "type": "string" },
-              "updatedAt": { "type": "string" },
-              "manifest": { "ref": { "id": "ProjectManifest" } }
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "manifest": {
+                "ref": {
+                  "id": "ProjectManifest"
+                }
+              }
             }
           },
           "ProjectManifest": {
@@ -218,20 +318,42 @@
               "draft": {
                 "type": ["object", "null"],
                 "properties": {
-                  "manifest": { "type": "object" },
-                  "revisionId": { "type": "string" }
+                  "manifest": {
+                    "type": "object"
+                  },
+                  "revisionId": {
+                    "type": "string"
+                  }
                 }
               }
             }
           }
         },
         "handlers": {
-          "templates.list": { "operationId": "templates.list", "capability": "templates.list" },
-          "projects.list": { "operationId": "projects.list", "capability": "projects.list" },
-          "projects.create": { "operationId": "projects.create", "capability": "projects.create" },
-          "projects.read": { "operationId": "projects.read", "capability": "projects.read" },
-          "projects.save": { "operationId": "projects.save", "capability": "projects.save" },
-          "projects.reload": { "operationId": "projects.reload", "capability": "projects.reload" }
+          "templates.list": {
+            "operationId": "templates.list",
+            "capability": "templates.list"
+          },
+          "projects.list": {
+            "operationId": "projects.list",
+            "capability": "projects.list"
+          },
+          "projects.create": {
+            "operationId": "projects.create",
+            "capability": "projects.create"
+          },
+          "projects.read": {
+            "operationId": "projects.read",
+            "capability": "projects.read"
+          },
+          "projects.save": {
+            "operationId": "projects.save",
+            "capability": "projects.save"
+          },
+          "projects.reload": {
+            "operationId": "projects.reload",
+            "capability": "projects.reload"
+          }
         }
       }
     },
@@ -240,7 +362,13 @@
   "navigator": {
     "type": "stack",
     "initialRouteName": "index",
-    "routes": [{ "name": "index", "path": "/", "screenId": "studio-workspace" }]
+    "routes": [
+      {
+        "name": "index",
+        "path": "/",
+        "screenId": "studio-workspace"
+      }
+    ]
   },
   "screens": {
     "studio-workspace": {
@@ -249,18 +377,31 @@
       "title": "Studio",
       "description": "Projects and templates workspace.",
       "dataLoaders": [
-        { "capability": "api.studio-workspace.templates.list", "result": "templates" },
-        { "capability": "api.studio-workspace.projects.list", "result": "projects" }
+        {
+          "capability": "api.studio-workspace.templates.list",
+          "result": "templates"
+        },
+        {
+          "capability": "api.studio-workspace.projects.list",
+          "result": "projects"
+        }
       ],
       "root": {
         "id": "studio-workspace-root",
         "type": "Screen",
-        "props": { "width": "default", "scroll": true },
+        "props": {
+          "width": "default",
+          "scroll": true
+        },
         "children": [
           {
             "id": "studio-heading",
             "type": "Heading",
-            "props": { "text": "Ankhorage Studio", "level": 1, "size": "h1" }
+            "props": {
+              "text": "Ankhorage Studio",
+              "level": 1,
+              "size": "h1"
+            }
           },
           {
             "id": "studio-description",
@@ -273,29 +414,41 @@
           {
             "id": "create-project-card",
             "type": "Card",
-            "props": { "title": "New project" },
+            "props": {
+              "title": "New project"
+            },
             "children": [
               {
                 "id": "project-name",
                 "type": "TextInput",
-                "props": { "placeholder": "Project name", "value": "" }
+                "props": {
+                  "placeholder": "Project name",
+                  "value": ""
+                }
               },
               {
                 "id": "selected-template-name",
                 "type": "Text",
-                "props": { "text": "Select a published template.", "variant": "caption" }
+                "props": {
+                  "text": "Select a published template.",
+                  "variant": "caption"
+                }
               },
               {
                 "id": "create-project",
                 "type": "Button",
-                "props": { "children": "Create project" }
+                "props": {
+                  "children": "Create project"
+                }
               }
             ]
           },
           {
             "id": "templates-card",
             "type": "Card",
-            "props": { "title": "Published templates" },
+            "props": {
+              "title": "Published templates"
+            },
             "children": [
               {
                 "id": "templates-list",
@@ -312,7 +465,10 @@
                   {
                     "id": "template-select",
                     "type": "Button",
-                    "props": { "children": "Select template", "variant": "outline" }
+                    "props": {
+                      "children": "Select template",
+                      "variant": "outline"
+                    }
                   }
                 ]
               }
@@ -321,7 +477,9 @@
           {
             "id": "projects-card",
             "type": "Card",
-            "props": { "title": "Projects" },
+            "props": {
+              "title": "Projects"
+            },
             "children": [
               {
                 "id": "projects-list",
@@ -338,7 +496,10 @@
                   {
                     "id": "project-open",
                     "type": "Button",
-                    "props": { "children": "Open project", "variant": "outline" }
+                    "props": {
+                      "children": "Open project",
+                      "variant": "outline"
+                    }
                   }
                 ]
               }
@@ -347,22 +508,48 @@
           {
             "id": "open-project-card",
             "type": "Card",
-            "props": { "title": "Open project" },
+            "props": {
+              "title": "Open project"
+            },
             "children": [
               {
                 "id": "open-project-name",
                 "type": "Text",
-                "props": { "text": "No project selected." }
+                "props": {
+                  "text": "No project selected."
+                }
               },
               {
                 "id": "reloaded-project-revision",
                 "type": "Text",
-                "props": { "text": "No saved revision loaded.", "variant": "caption" }
+                "props": {
+                  "text": "No saved revision loaded.",
+                  "variant": "caption"
+                }
               },
               {
                 "id": "save-project",
                 "type": "Button",
-                "props": { "children": "Save and reload", "variant": "outline" }
+                "props": {
+                  "children": "Save and reload",
+                  "variant": "outline"
+                }
+              }
+            ]
+          },
+          {
+            "id": "target-application-card",
+            "type": "Card",
+            "props": {
+              "title": "Application"
+            },
+            "children": [
+              {
+                "id": "embedded-target-application",
+                "type": "EmbeddedTargetApplication",
+                "props": {
+                  "resultSlot": "openProject"
+                }
               }
             ]
           }
@@ -377,8 +564,13 @@
         "value": {
           "value": {
             "kind": "fallback",
-            "value": { "capability": "state.projectName" },
-            "fallback": { "kind": "literal", "value": "" }
+            "value": {
+              "capability": "state.projectName"
+            },
+            "fallback": {
+              "kind": "literal",
+              "value": ""
+            }
           }
         }
       },
@@ -388,8 +580,14 @@
             "target": {
               "capability": "state.set",
               "input": {
-                "path": { "kind": "literal", "value": "projectName" },
-                "value": { "capability": "textInput.changeText", "path": "payload.value" }
+                "path": {
+                  "kind": "literal",
+                  "value": "projectName"
+                },
+                "value": {
+                  "capability": "textInput.changeText",
+                  "path": "payload.value"
+                }
               }
             }
           }
@@ -398,20 +596,39 @@
     },
     "template-select": {
       "componentId": "template-select",
-      "props": { "children": { "value": { "capability": "context.template", "path": "name" } } },
+      "props": {
+        "children": {
+          "value": {
+            "capability": "context.template",
+            "path": "name"
+          }
+        }
+      },
       "events": {
         "press": [
           {
             "target": {
               "capability": "state.set",
               "input": {
-                "path": { "kind": "literal", "value": "selectedTemplate" },
+                "path": {
+                  "kind": "literal",
+                  "value": "selectedTemplate"
+                },
                 "value": {
                   "kind": "object",
                   "fields": {
-                    "category": { "capability": "context.template", "path": "category" },
-                    "name": { "capability": "context.template", "path": "name" },
-                    "slug": { "capability": "context.template", "path": "slug" }
+                    "category": {
+                      "capability": "context.template",
+                      "path": "category"
+                    },
+                    "name": {
+                      "capability": "context.template",
+                      "path": "name"
+                    },
+                    "slug": {
+                      "capability": "context.template",
+                      "path": "slug"
+                    }
                   }
                 }
               }
@@ -426,8 +643,14 @@
         "text": {
           "value": {
             "kind": "fallback",
-            "value": { "capability": "state.selectedTemplate", "path": "name" },
-            "fallback": { "kind": "literal", "value": "Select a published template." }
+            "value": {
+              "capability": "state.selectedTemplate",
+              "path": "name"
+            },
+            "fallback": {
+              "kind": "literal",
+              "value": "Select a published template."
+            }
           }
         }
       }
@@ -443,7 +666,9 @@
                 "body": {
                   "kind": "object",
                   "fields": {
-                    "name": { "capability": "state.projectName" },
+                    "name": {
+                      "capability": "state.projectName"
+                    },
                     "template": {
                       "capability": "state.selectedTemplate"
                     }
@@ -454,7 +679,10 @@
             }
           },
           {
-            "target": { "capability": "api.studio-workspace.projects.list", "result": "projects" }
+            "target": {
+              "capability": "api.studio-workspace.projects.list",
+              "result": "projects"
+            }
           },
           {
             "target": {
@@ -474,13 +702,25 @@
     },
     "project-open": {
       "componentId": "project-open",
-      "props": { "children": { "value": { "capability": "context.project", "path": "name" } } },
+      "props": {
+        "children": {
+          "value": {
+            "capability": "context.project",
+            "path": "name"
+          }
+        }
+      },
       "events": {
         "press": [
           {
             "target": {
               "capability": "api.studio-workspace.projects.read",
-              "input": { "projectId": { "capability": "context.project", "path": "id" } },
+              "input": {
+                "projectId": {
+                  "capability": "context.project",
+                  "path": "id"
+                }
+              },
               "result": "openProject"
             }
           }
@@ -498,7 +738,10 @@
               "result": "openProject",
               "path": "name"
             },
-            "fallback": { "kind": "literal", "value": "No project selected." }
+            "fallback": {
+              "kind": "literal",
+              "value": "No project selected."
+            }
           }
         }
       }
@@ -514,7 +757,10 @@
               "result": "reloadedProject",
               "path": "draft.revisionId"
             },
-            "fallback": { "kind": "literal", "value": "No saved revision loaded." }
+            "fallback": {
+              "kind": "literal",
+              "value": "No saved revision loaded."
+            }
           }
         }
       }
@@ -598,10 +844,20 @@
               "result": "openProject"
             }
           },
-          { "target": { "capability": "api.studio-workspace.projects.list", "result": "projects" } }
+          {
+            "target": {
+              "capability": "api.studio-workspace.projects.list",
+              "result": "projects"
+            }
+          }
         ]
       }
     }
   },
-  "settings": { "localization": { "defaultLocale": "en", "locales": ["en"] } }
+  "settings": {
+    "localization": {
+      "defaultLocale": "en",
+      "locales": ["en"]
+    }
+  }
 }

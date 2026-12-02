@@ -75,7 +75,7 @@ export default manifest;
 `;
 }
 
-/** Align owner output with Studio's generated-source lint contract without changing Runtime behavior. */
+/** Compose Studio's host registry into the owner-generated screens without changing Runtime behavior. */
 function normalizeGeneratedSource(file: {
   readonly relativePath: string;
   readonly source: string;
@@ -83,14 +83,31 @@ function normalizeGeneratedSource(file: {
   return file.relativePath === 'src/generated/runtimeManifestScreens.tsx'
     ? {
         ...file,
-        source: file.source
-          .replace("import type { AppManifest } from '@ankhorage/contracts';\n", '')
-          .replace(
-            'const manifest = runtimeManifest as unknown as AppManifest;',
-            'const manifest = runtimeManifest;',
-          ),
+        source: composeStudioRegistry(
+          file.source
+            .replace("import type { AppManifest } from '@ankhorage/contracts';\n", '')
+            .replace(
+              'const manifest = runtimeManifest as unknown as AppManifest;',
+              'const manifest = runtimeManifest;',
+            ),
+        ),
       }
     : file;
+}
+
+/** Swap the owner-generated ZORA registry for Studio's host registry, failing if the owner output changed. */
+function composeStudioRegistry(source: string): string {
+  const zoraImport = "import { createZoraComponentRegistry } from '@ankhorage/zora';";
+  const zoraRegistry = 'const registry = createZoraComponentRegistry();';
+  if (!source.includes(zoraImport) || !source.includes(zoraRegistry)) {
+    throw new Error('Expo Runtime screen output no longer declares the ZORA component registry.');
+  }
+  return source
+    .replace(
+      zoraImport,
+      "import { createStudioComponentRegistry } from '@/features/embedded-target-application/composition/createStudioComponentRegistry';",
+    )
+    .replace(zoraRegistry, 'const registry = createStudioComponentRegistry();');
 }
 
 /** Read the installed Expo Router version used by Navigator's release-compatible planner. */
