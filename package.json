@@ -27,7 +27,7 @@
     "@ankhorage/permissions": "^0.3.28",
     "@ankhorage/projects": "^0.7.3",
     "@ankhorage/runtime": "^5.7.9",
-    "@ankhorage/templates": "^12.7.35",
+    "@ankhorage/templates": "^12.7.36",
     "@ankhorage/zora": "^28.6.8",
     "@expo/metro-runtime": "~57.0.18",
     "expo": "57.0.33",
