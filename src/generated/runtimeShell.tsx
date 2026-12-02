@@ -1,3 +1,4 @@
+import { createExpoRuntimeEventCapabilityResolver } from '@ankhorage/expo-runtime/capability-bridge';
 import { createLocalRuntimeOperationTransport } from '@ankhorage/expo-runtime/local-operation-transport';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
 import {
@@ -7,6 +8,7 @@ import {
   RuntimeRendererConfigProvider,
 } from '@ankhorage/runtime';
 import { createZoraComponentRegistry, ZoraProvider } from '@ankhorage/zora';
+import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 
@@ -14,6 +16,7 @@ import runtimeManifest from '../ankh.manifest';
 
 const manifest = runtimeManifest;
 const runtimeComponentRegistry = createZoraComponentRegistry();
+const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
   apis: manifest.infra.apis ?? {},
   host: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL,
@@ -58,6 +61,7 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       executeCapability,
       mediaAssets: manifest.media?.assets,
       registry: runtimeComponentRegistry,
+      resolveEventCapability,
     }),
     [executeCapability],
   );

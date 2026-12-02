@@ -572,7 +572,7 @@ const manifest: AppManifest = {
                   value: 'projectName',
                 },
                 value: {
-                  capability: 'event.changeText',
+                  capability: 'textInput.changeText',
                   path: 'payload.value',
                 },
               },
