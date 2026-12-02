@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { readOpenProject } from '../../domain/readOpenProject';
 import { EmbeddedTargetRuntime } from './EmbeddedTargetRuntime';
 
-const styles = StyleSheet.create({ frame: { height: 640, overflow: 'hidden' } });
+const styles = StyleSheet.create({ frame: { flex: 1, minHeight: 0, overflow: 'hidden' } });
 
 /***
  * Render the persisted application of the open project inside Studio's manifest-driven workspace.

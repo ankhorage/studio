@@ -14,17 +14,17 @@ const manifest: AppManifest = {
       id: 'studio-default',
       name: 'Studio Default',
       light: {
-        primaryColor: '#2563EB',
+        primaryColor: '#7B4B94',
         harmony: 'analogous',
       },
       dark: {
-        primaryColor: '#60A5FA',
+        primaryColor: '#C4A7E7',
         harmony: 'analogous',
       },
     },
   },
   activeThemeId: 'studio-default',
-  activeThemeMode: 'dark',
+  activeThemeMode: 'light',
   state: {
     provider: 'legend',
     persistence: false,
@@ -393,166 +393,199 @@ const manifest: AppManifest = {
         id: 'studio-workspace-root',
         type: 'Screen',
         props: {
-          width: 'default',
-          scroll: true,
+          width: 'wide',
+          scroll: false,
         },
         children: [
           {
-            id: 'studio-heading',
-            type: 'Heading',
+            id: 'studio-workspace-row',
+            type: 'View',
             props: {
-              text: 'Ankhorage Studio',
-              level: 1,
-              size: 'h1',
-            },
-          },
-          {
-            id: 'studio-description',
-            type: 'Text',
-            props: {
-              text: 'Create and open projects from the published Templates catalog.',
-              variant: 'lead',
-            },
-          },
-          {
-            id: 'create-project-card',
-            type: 'Card',
-            props: {
-              title: 'New project',
+              direction: 'row',
+              flex: 1,
+              minHeight: 0,
             },
             children: [
               {
-                id: 'project-name',
-                type: 'TextInput',
+                id: 'studio-projects-scroll',
+                type: 'ScrollView',
                 props: {
-                  placeholder: 'Project name',
-                  value: '',
-                },
-              },
-              {
-                id: 'selected-template-name',
-                type: 'Text',
-                props: {
-                  text: 'Select a published template.',
-                  variant: 'caption',
-                },
-              },
-              {
-                id: 'create-project',
-                type: 'Button',
-                props: {
-                  children: 'Create project',
-                },
-              },
-            ],
-          },
-          {
-            id: 'templates-card',
-            type: 'Card',
-            props: {
-              title: 'Published templates',
-            },
-            children: [
-              {
-                id: 'templates-list',
-                type: 'View',
-                repeat: {
-                  source: {
-                    capability: 'api.studio-workspace.templates.list',
-                    result: 'templates',
-                  },
-                  itemAlias: 'template',
-                  keyPath: 'slug',
+                  width: 360,
+                  maxWidth: 360,
+                  minHeight: 0,
                 },
                 children: [
                   {
-                    id: 'template-select',
-                    type: 'Button',
+                    id: 'studio-projects-pane',
+                    type: 'View',
                     props: {
-                      children: 'Select template',
-                      variant: 'outline',
+                      p: 'md',
+                      gap: 'md',
                     },
+                    children: [
+                      {
+                        id: 'studio-heading',
+                        type: 'Heading',
+                        props: {
+                          text: 'Ankhorage Studio',
+                          level: 1,
+                          size: 'h1',
+                        },
+                      },
+                      {
+                        id: 'studio-description',
+                        type: 'Text',
+                        props: {
+                          text: 'Create and open projects from the published Templates catalog.',
+                          variant: 'lead',
+                        },
+                      },
+                      {
+                        id: 'create-project-card',
+                        type: 'Card',
+                        props: {
+                          title: 'New project',
+                        },
+                        children: [
+                          {
+                            id: 'project-name',
+                            type: 'TextInput',
+                            props: {
+                              placeholder: 'Project name',
+                              value: '',
+                            },
+                          },
+                          {
+                            id: 'selected-template-name',
+                            type: 'Text',
+                            props: {
+                              text: 'Select a published template.',
+                              variant: 'caption',
+                            },
+                          },
+                          {
+                            id: 'create-project',
+                            type: 'Button',
+                            props: {
+                              children: 'Create project',
+                            },
+                          },
+                        ],
+                      },
+                      {
+                        id: 'templates-card',
+                        type: 'Card',
+                        props: {
+                          title: 'Published templates',
+                        },
+                        children: [
+                          {
+                            id: 'templates-list',
+                            type: 'View',
+                            repeat: {
+                              source: {
+                                capability: 'api.studio-workspace.templates.list',
+                                result: 'templates',
+                              },
+                              itemAlias: 'template',
+                              keyPath: 'slug',
+                            },
+                            children: [
+                              {
+                                id: 'template-select',
+                                type: 'Button',
+                                props: {
+                                  children: 'Select template',
+                                  variant: 'outline',
+                                },
+                              },
+                            ],
+                          },
+                        ],
+                      },
+                      {
+                        id: 'projects-card',
+                        type: 'Card',
+                        props: {
+                          title: 'Projects',
+                        },
+                        children: [
+                          {
+                            id: 'projects-list',
+                            type: 'View',
+                            repeat: {
+                              source: {
+                                capability: 'api.studio-workspace.projects.list',
+                                result: 'projects',
+                              },
+                              itemAlias: 'project',
+                              keyPath: 'id',
+                            },
+                            children: [
+                              {
+                                id: 'project-open',
+                                type: 'Button',
+                                props: {
+                                  children: 'Open project',
+                                  variant: 'outline',
+                                },
+                              },
+                            ],
+                          },
+                        ],
+                      },
+                      {
+                        id: 'open-project-card',
+                        type: 'Card',
+                        props: {
+                          title: 'Open project',
+                        },
+                        children: [
+                          {
+                            id: 'open-project-name',
+                            type: 'Text',
+                            props: {
+                              text: 'No project selected.',
+                            },
+                          },
+                          {
+                            id: 'reloaded-project-revision',
+                            type: 'Text',
+                            props: {
+                              text: 'No saved revision loaded.',
+                              variant: 'caption',
+                            },
+                          },
+                          {
+                            id: 'save-project',
+                            type: 'Button',
+                            props: {
+                              children: 'Save and reload',
+                              variant: 'outline',
+                            },
+                          },
+                        ],
+                      },
+                    ],
                   },
                 ],
               },
-            ],
-          },
-          {
-            id: 'projects-card',
-            type: 'Card',
-            props: {
-              title: 'Projects',
-            },
-            children: [
               {
-                id: 'projects-list',
+                id: 'studio-application-pane',
                 type: 'View',
-                repeat: {
-                  source: {
-                    capability: 'api.studio-workspace.projects.list',
-                    result: 'projects',
-                  },
-                  itemAlias: 'project',
-                  keyPath: 'id',
+                props: {
+                  flex: 1,
+                  minHeight: 0,
                 },
                 children: [
                   {
-                    id: 'project-open',
-                    type: 'Button',
+                    id: 'embedded-target-application',
+                    type: 'EmbeddedTargetApplication',
                     props: {
-                      children: 'Open project',
-                      variant: 'outline',
+                      resultSlot: 'openProject',
                     },
                   },
                 ],
-              },
-            ],
-          },
-          {
-            id: 'open-project-card',
-            type: 'Card',
-            props: {
-              title: 'Open project',
-            },
-            children: [
-              {
-                id: 'open-project-name',
-                type: 'Text',
-                props: {
-                  text: 'No project selected.',
-                },
-              },
-              {
-                id: 'reloaded-project-revision',
-                type: 'Text',
-                props: {
-                  text: 'No saved revision loaded.',
-                  variant: 'caption',
-                },
-              },
-              {
-                id: 'save-project',
-                type: 'Button',
-                props: {
-                  children: 'Save and reload',
-                  variant: 'outline',
-                },
-              },
-            ],
-          },
-          {
-            id: 'target-application-card',
-            type: 'Card',
-            props: {
-              title: 'Application',
-            },
-            children: [
-              {
-                id: 'embedded-target-application',
-                type: 'EmbeddedTargetApplication',
-                props: {
-                  resultSlot: 'openProject',
-                },
               },
             ],
           },
