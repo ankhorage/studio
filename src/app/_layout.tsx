@@ -7,6 +7,7 @@ export default function NavigatorLayout() {
     <NavigatorRootLayoutWrapper>
       <Stack initialRouteName="index">
         <Stack.Screen name="index" />
+        <Stack.Screen name="projects/[projectId]" />
       </Stack>
     </NavigatorRootLayoutWrapper>
   );

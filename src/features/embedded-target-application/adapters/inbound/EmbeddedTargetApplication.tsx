@@ -7,19 +7,17 @@ import { StyleSheet, View } from 'react-native';
 import { readOpenProject } from '../../domain/readOpenProject';
 import { EmbeddedTargetRuntime } from './EmbeddedTargetRuntime';
 
-const styles = StyleSheet.create({ frame: { height: 640, overflow: 'hidden' } });
+const styles = StyleSheet.create({ frame: { flex: 1, minHeight: 0, overflow: 'hidden' } });
 
 /***
  * Render the persisted application of the open project inside Studio's manifest-driven workspace.
  *
- * The project is read from the Runtime result slot named by `resultSlot` instead of a bound prop,
- * because Runtime resolves media references in props and would rewrite the target's own manifest.
+ * The project is read from the destination screen's `openProject` loader result instead of a bound
+ * prop, because Runtime resolves media references in props and would rewrite the target's own manifest.
  */
-export function EmbeddedTargetApplication({ resultSlot }: { readonly resultSlot?: unknown }) {
+export function EmbeddedTargetApplication() {
   const { resultSlots } = useRuntimeRendererConfig();
-  const project = readOpenProject(
-    Object.entries(resultSlots ?? {}).find(([slot]) => slot === resultSlot)?.[1],
-  );
+  const project = readOpenProject(resultSlots?.openProject);
   const parsed = useMemo(
     () => (project === undefined ? undefined : parseAppManifest(project.manifest)),
     [project],
