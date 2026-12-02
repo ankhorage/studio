@@ -540,6 +540,22 @@ const manifest: AppManifest = {
               },
             ],
           },
+          {
+            id: 'target-application-card',
+            type: 'Card',
+            props: {
+              title: 'Application',
+            },
+            children: [
+              {
+                id: 'embedded-target-application',
+                type: 'EmbeddedTargetApplication',
+                props: {
+                  resultSlot: 'openProject',
+                },
+              },
+            ],
+          },
         ],
       },
     },

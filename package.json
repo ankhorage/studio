@@ -30,6 +30,7 @@
     "@ankhorage/templates": "^12.7.35",
     "@ankhorage/zora": "^28.6.8",
     "@expo/metro-runtime": "~57.0.18",
+    "@react-navigation/native": "^7.5.2",
     "expo": "57.0.33",
     "expo-constants": "~57.0.24",
     "expo-font": "~57.0.4",
