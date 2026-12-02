@@ -9,6 +9,7 @@
     "start": "expo start --web",
     "start:api": "bun src/server.ts",
     "dev": "bun run start:api & bun run start",
+    "generate": "bun scripts/generateApp.ts && ankhorage-prettier --write src/ankh.manifest.ts src/generated/runtimeShell.tsx src/generated/runtimeManifestScreens.tsx src/app/_layout.tsx src/app/index.tsx && ankhorage-eslint --fix --max-warnings=0 src/ankh.manifest.ts src/generated/runtimeShell.tsx src/generated/runtimeManifestScreens.tsx src/app/_layout.tsx src/app/index.tsx",
     "build": "bun run check-types",
     "check-types": "tsc --noEmit -p tsconfig.json",
     "typecheck": "bun run check-types",
@@ -26,7 +27,6 @@
     "@ankhorage/permissions": "^0.3.27",
     "@ankhorage/projects": "^0.7.3",
     "@ankhorage/runtime": "^5.7.9",
-    "@ankhorage/surface": "^9.8.7",
     "@ankhorage/templates": "^12.7.32",
     "@ankhorage/zora": "^28.6.6",
     "@expo/metro-runtime": "~57.0.18",
@@ -40,10 +40,13 @@
     "react-native-web": "~0.21.3"
   },
   "devDependencies": {
-    "@ankhorage/devtools": "^2.12.10",
+    "@ankhorage/devtools": "^2.12.15",
     "@types/bun": "^1.4.5",
     "@types/node": "^24.19.2",
     "@types/react": "~19.2.4",
     "typescript": "~6.0.3"
+  },
+  "patchedDependencies": {
+    "@expo/metro-config@57.0.14": "patches/@expo%2Fmetro-config@57.0.14.patch"
   }
 }
