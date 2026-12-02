@@ -17,4 +17,5 @@ function createManifestScreen(screenId: string) {
   };
 }
 
-export const ManifestScreen0 = createManifestScreen('studio-workspace');
+export const ManifestScreen0 = createManifestScreen('studio-project');
+export const ManifestScreen1 = createManifestScreen('studio-workspace');

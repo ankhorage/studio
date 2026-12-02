@@ -371,6 +371,12 @@ const manifest: AppManifest = {
         path: '/',
         screenId: 'studio-workspace',
       },
+      {
+        name: 'project',
+        path: '/projects/[projectId]',
+        expoRouterPath: 'projects/[projectId]',
+        screenId: 'studio-project',
+      },
     ],
   },
   screens: {
@@ -398,169 +404,127 @@ const manifest: AppManifest = {
         },
         children: [
           {
-            id: 'studio-workspace-row',
-            type: 'View',
+            id: 'studio-workspace-master-detail',
+            type: 'MasterDetail',
             props: {
-              direction: 'row',
-              flex: 1,
-              minHeight: 0,
+              activePane: 'master',
+              desktopMode: 'split',
+              masterWidth: 30,
+              detailScroll: false,
             },
             children: [
               {
-                id: 'studio-projects-scroll',
-                type: 'ScrollView',
+                id: 'studio-projects-pane',
+                type: 'View',
                 props: {
-                  width: 360,
-                  maxWidth: 360,
-                  minHeight: 0,
+                  p: 'md',
+                  gap: 'md',
                 },
                 children: [
                   {
-                    id: 'studio-projects-pane',
-                    type: 'View',
+                    id: 'studio-heading',
+                    type: 'Heading',
                     props: {
-                      p: 'md',
-                      gap: 'md',
+                      text: 'Ankhorage Studio',
+                      level: 1,
+                      size: 'h1',
+                    },
+                  },
+                  {
+                    id: 'studio-description',
+                    type: 'Text',
+                    props: {
+                      text: 'Create and open projects from the published Templates catalog.',
+                      variant: 'lead',
+                    },
+                  },
+                  {
+                    id: 'create-project-card',
+                    type: 'Card',
+                    props: {
+                      title: 'New project',
                     },
                     children: [
                       {
-                        id: 'studio-heading',
-                        type: 'Heading',
+                        id: 'project-name',
+                        type: 'TextInput',
                         props: {
-                          text: 'Ankhorage Studio',
-                          level: 1,
-                          size: 'h1',
+                          placeholder: 'Project name',
+                          value: '',
                         },
                       },
                       {
-                        id: 'studio-description',
+                        id: 'selected-template-name',
                         type: 'Text',
                         props: {
-                          text: 'Create and open projects from the published Templates catalog.',
-                          variant: 'lead',
+                          text: 'Select a published template.',
+                          variant: 'caption',
                         },
                       },
                       {
-                        id: 'create-project-card',
-                        type: 'Card',
+                        id: 'create-project',
+                        type: 'Button',
                         props: {
-                          title: 'New project',
+                          children: 'Create project',
+                        },
+                      },
+                    ],
+                  },
+                  {
+                    id: 'templates-card',
+                    type: 'Card',
+                    props: {
+                      title: 'Published templates',
+                    },
+                    children: [
+                      {
+                        id: 'templates-list',
+                        type: 'View',
+                        repeat: {
+                          source: {
+                            capability: 'api.studio-workspace.templates.list',
+                            result: 'templates',
+                          },
+                          itemAlias: 'template',
+                          keyPath: 'slug',
                         },
                         children: [
                           {
-                            id: 'project-name',
-                            type: 'TextInput',
-                            props: {
-                              placeholder: 'Project name',
-                              value: '',
-                            },
-                          },
-                          {
-                            id: 'selected-template-name',
-                            type: 'Text',
-                            props: {
-                              text: 'Select a published template.',
-                              variant: 'caption',
-                            },
-                          },
-                          {
-                            id: 'create-project',
+                            id: 'template-select',
                             type: 'Button',
                             props: {
-                              children: 'Create project',
+                              children: 'Select template',
+                              variant: 'outline',
                             },
                           },
                         ],
                       },
+                    ],
+                  },
+                  {
+                    id: 'projects-card',
+                    type: 'Card',
+                    props: {
+                      title: 'Projects',
+                    },
+                    children: [
                       {
-                        id: 'templates-card',
-                        type: 'Card',
-                        props: {
-                          title: 'Published templates',
+                        id: 'projects-list',
+                        type: 'View',
+                        repeat: {
+                          source: {
+                            capability: 'api.studio-workspace.projects.list',
+                            result: 'projects',
+                          },
+                          itemAlias: 'project',
+                          keyPath: 'id',
                         },
                         children: [
                           {
-                            id: 'templates-list',
-                            type: 'View',
-                            repeat: {
-                              source: {
-                                capability: 'api.studio-workspace.templates.list',
-                                result: 'templates',
-                              },
-                              itemAlias: 'template',
-                              keyPath: 'slug',
-                            },
-                            children: [
-                              {
-                                id: 'template-select',
-                                type: 'Button',
-                                props: {
-                                  children: 'Select template',
-                                  variant: 'outline',
-                                },
-                              },
-                            ],
-                          },
-                        ],
-                      },
-                      {
-                        id: 'projects-card',
-                        type: 'Card',
-                        props: {
-                          title: 'Projects',
-                        },
-                        children: [
-                          {
-                            id: 'projects-list',
-                            type: 'View',
-                            repeat: {
-                              source: {
-                                capability: 'api.studio-workspace.projects.list',
-                                result: 'projects',
-                              },
-                              itemAlias: 'project',
-                              keyPath: 'id',
-                            },
-                            children: [
-                              {
-                                id: 'project-open',
-                                type: 'Button',
-                                props: {
-                                  children: 'Open project',
-                                  variant: 'outline',
-                                },
-                              },
-                            ],
-                          },
-                        ],
-                      },
-                      {
-                        id: 'open-project-card',
-                        type: 'Card',
-                        props: {
-                          title: 'Open project',
-                        },
-                        children: [
-                          {
-                            id: 'open-project-name',
-                            type: 'Text',
-                            props: {
-                              text: 'No project selected.',
-                            },
-                          },
-                          {
-                            id: 'reloaded-project-revision',
-                            type: 'Text',
-                            props: {
-                              text: 'No saved revision loaded.',
-                              variant: 'caption',
-                            },
-                          },
-                          {
-                            id: 'save-project',
+                            id: 'project-open',
                             type: 'Button',
                             props: {
-                              children: 'Save and reload',
+                              children: 'Open project',
                               variant: 'outline',
                             },
                           },
@@ -571,18 +535,148 @@ const manifest: AppManifest = {
                 ],
               },
               {
-                id: 'studio-application-pane',
+                id: 'studio-empty-detail',
+                type: 'View',
+                props: {
+                  p: 'lg',
+                  gap: 'md',
+                },
+                children: [
+                  {
+                    id: 'studio-empty-heading',
+                    type: 'Heading',
+                    props: {
+                      text: 'Open a project',
+                      level: 2,
+                      size: 'h2',
+                    },
+                  },
+                  {
+                    id: 'studio-empty-description',
+                    type: 'Text',
+                    props: {
+                      text: 'Choose a project to open its application workspace.',
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    },
+    'studio-project': {
+      id: 'studio-project',
+      name: 'Studio Project',
+      title: 'Project',
+      description: 'Open Studio project workspace.',
+      dataLoaders: [
+        {
+          capability: 'api.studio-workspace.projects.list',
+          result: 'projects',
+        },
+        {
+          capability: 'api.studio-workspace.projects.read',
+          input: {
+            projectId: {
+              capability: 'navigator.route',
+              path: 'params.projectId',
+            },
+          },
+          result: 'openProject',
+        },
+      ],
+      root: {
+        id: 'studio-project-root',
+        type: 'Screen',
+        props: {
+          width: 'wide',
+          scroll: false,
+        },
+        children: [
+          {
+            id: 'studio-project-master-detail',
+            type: 'MasterDetail',
+            props: {
+              activePane: 'detail',
+              desktopMode: 'split',
+              masterWidth: 30,
+              detailScroll: false,
+            },
+            children: [
+              {
+                id: 'workspace-projects-pane',
+                type: 'View',
+                props: {
+                  p: 'md',
+                  gap: 'md',
+                },
+                children: [
+                  {
+                    id: 'workspace-projects-heading',
+                    type: 'Heading',
+                    props: {
+                      text: 'Projects',
+                      level: 2,
+                      size: 'h2',
+                    },
+                  },
+                  {
+                    id: 'workspace-projects-list',
+                    type: 'View',
+                    repeat: {
+                      source: {
+                        capability: 'api.studio-workspace.projects.list',
+                        result: 'projects',
+                      },
+                      itemAlias: 'project',
+                      keyPath: 'id',
+                    },
+                    children: [
+                      {
+                        id: 'workspace-project-open',
+                        type: 'Button',
+                        props: {
+                          children: 'Open project',
+                          variant: 'outline',
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                id: 'workspace-application-pane',
                 type: 'View',
                 props: {
                   flex: 1,
                   minHeight: 0,
+                  p: 'sm',
+                  gap: 'sm',
                 },
                 children: [
+                  {
+                    id: 'workspace-back',
+                    type: 'Button',
+                    props: {
+                      children: 'Back',
+                      variant: 'outline',
+                    },
+                  },
+                  {
+                    id: 'save-project',
+                    type: 'Button',
+                    props: {
+                      children: 'Save and reload',
+                      variant: 'outline',
+                    },
+                  },
                   {
                     id: 'embedded-target-application',
                     type: 'EmbeddedTargetApplication',
                     props: {
-                      resultSlot: 'openProject',
+                      flex: 1,
+                      minHeight: 0,
                     },
                   },
                 ],
@@ -722,15 +816,23 @@ const manifest: AppManifest = {
           },
           {
             target: {
-              capability: 'api.studio-workspace.projects.read',
+              capability: 'navigator.navigate',
               input: {
-                projectId: {
-                  capability: 'api.studio-workspace.projects.create',
-                  result: 'createdProject',
-                  path: 'id',
+                route: {
+                  kind: 'literal',
+                  value: 'project',
+                },
+                params: {
+                  kind: 'object',
+                  fields: {
+                    projectId: {
+                      capability: 'api.studio-workspace.projects.create',
+                      result: 'createdProject',
+                      path: 'id',
+                    },
+                  },
                 },
               },
-              result: 'openProject',
             },
           },
         ],
@@ -750,55 +852,25 @@ const manifest: AppManifest = {
         press: [
           {
             target: {
-              capability: 'api.studio-workspace.projects.read',
+              capability: 'navigator.navigate',
               input: {
-                projectId: {
-                  capability: 'context.project',
-                  path: 'id',
+                route: {
+                  kind: 'literal',
+                  value: 'project',
+                },
+                params: {
+                  kind: 'object',
+                  fields: {
+                    projectId: {
+                      capability: 'context.project',
+                      path: 'id',
+                    },
+                  },
                 },
               },
-              result: 'openProject',
             },
           },
         ],
-      },
-    },
-    'open-project-name': {
-      componentId: 'open-project-name',
-      props: {
-        text: {
-          value: {
-            kind: 'fallback',
-            value: {
-              capability: 'api.studio-workspace.projects.read',
-              result: 'openProject',
-              path: 'name',
-            },
-            fallback: {
-              kind: 'literal',
-              value: 'No project selected.',
-            },
-          },
-        },
-      },
-    },
-    'reloaded-project-revision': {
-      componentId: 'reloaded-project-revision',
-      props: {
-        text: {
-          value: {
-            kind: 'fallback',
-            value: {
-              capability: 'api.studio-workspace.projects.reload',
-              result: 'reloadedProject',
-              path: 'draft.revisionId',
-            },
-            fallback: {
-              kind: 'literal',
-              value: 'No saved revision loaded.',
-            },
-          },
-        },
       },
     },
     'save-project': {
@@ -884,6 +956,59 @@ const manifest: AppManifest = {
             target: {
               capability: 'api.studio-workspace.projects.list',
               result: 'projects',
+            },
+          },
+        ],
+      },
+    },
+    'workspace-project-open': {
+      componentId: 'workspace-project-open',
+      props: {
+        children: {
+          value: {
+            capability: 'context.project',
+            path: 'name',
+          },
+        },
+      },
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'navigator.navigate',
+              input: {
+                route: {
+                  kind: 'literal',
+                  value: 'project',
+                },
+                params: {
+                  kind: 'object',
+                  fields: {
+                    projectId: {
+                      capability: 'context.project',
+                      path: 'id',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'workspace-back': {
+      componentId: 'workspace-back',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'navigator.navigate',
+              input: {
+                route: {
+                  kind: 'literal',
+                  value: 'index',
+                },
+              },
             },
           },
         ],
