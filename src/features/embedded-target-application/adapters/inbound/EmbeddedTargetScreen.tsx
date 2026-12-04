@@ -40,6 +40,7 @@ export function EmbeddedTargetScreen({
   );
   const config = useMemo(
     () => ({
+      ...scope.authoringOverlayConfig,
       bindingContext: {
         ...scope.isolation.bindingContext,
         route: { name: route.name, params: route.params ?? {} },

@@ -5,17 +5,26 @@ import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
 import { EmbeddedNavigator } from '@ankhorage/navigator/embedded';
 import {
   createRuntimeApiCapabilityExecutor,
+  createRuntimeAuthoringOverlayConfig,
   createRuntimeMemoryStateAdapter,
   ManifestProvider,
   type RuntimeBindingResultCache,
   type RuntimeBindingResultWriter,
   useRuntimeRendererConfig,
 } from '@ankhorage/runtime';
-import { createZoraComponentRegistry, ZoraProvider } from '@ankhorage/zora';
+import {
+  createRuntimeAuthoringOverlayAdapter,
+  createZoraComponentRegistry,
+  RuntimeAuthoringOverlay,
+  ZoraProvider,
+} from '@ankhorage/zora';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import { useCallback, useMemo, useState } from 'react';
 
-import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
+import type {
+  EmbeddedTargetAuthoringState,
+  EmbeddedTargetScope,
+} from '@/types/embeddedTargetApplication';
 import { blankRecordValues } from '@/utils/blankRecordValues';
 
 import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
@@ -23,7 +32,15 @@ import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
 
 /*** Mount one target application with its own theme, state, navigation, providers and capabilities. */
-export function EmbeddedTargetRuntime({ manifest }: { readonly manifest: AppManifest }) {
+export function EmbeddedTargetRuntime({
+  authoringState,
+  manifest,
+  onSelectionChange,
+}: {
+  readonly authoringState: EmbeddedTargetAuthoringState;
+  readonly manifest: AppManifest;
+  readonly onSelectionChange: (componentId: string | undefined) => void;
+}) {
   const inheritedConfig = useRuntimeRendererConfig();
   const [resultSlots, setResultSlots] = useState<RuntimeBindingResultCache>({});
   const writeResultSlot = useCallback<RuntimeBindingResultWriter>((slot, value) => {
@@ -31,6 +48,13 @@ export function EmbeddedTargetRuntime({ manifest }: { readonly manifest: AppMani
   }, []);
   const plan = useMemo(() => resolveExpoRuntimePlan(manifest), [manifest]);
   const registry = useMemo(createZoraComponentRegistry, []);
+  const authoringOverlayConfig = useMemo(
+    () =>
+      createRuntimeAuthoringOverlayConfig(
+        createRuntimeAuthoringOverlayAdapter({ mode: authoringState.mode }),
+      ),
+    [authoringState.mode],
+  );
   // A target-owned adapter prevents the target from falling back to Studio's inherited state.
   const stateAdapter = useMemo(createRuntimeMemoryStateAdapter, []);
   const apiExecutor = useMemo(
@@ -55,6 +79,7 @@ export function EmbeddedTargetRuntime({ manifest }: { readonly manifest: AppMani
   const scope = useMemo<EmbeddedTargetScope>(
     () => ({
       apiExecutor,
+      authoringOverlayConfig,
       isolation: {
         bindingContext: blankRecordValues(inheritedConfig.bindingContext),
         capabilityValues: blankRecordValues(inheritedConfig.capabilityValues),
@@ -68,6 +93,7 @@ export function EmbeddedTargetRuntime({ manifest }: { readonly manifest: AppMani
     }),
     [
       apiExecutor,
+      authoringOverlayConfig,
       inheritedConfig.bindingContext,
       inheritedConfig.capabilityValues,
       inheritedConfig.resultSlots,
@@ -85,12 +111,18 @@ export function EmbeddedTargetRuntime({ manifest }: { readonly manifest: AppMani
     >
       <ExpoRuntimeProviders providers={plan.providers}>
         <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
-          <EmbeddedNavigator
-            manifest={manifest.navigator}
-            renderScreen={({ screenId }) => (
-              <EmbeddedTargetScreen scope={scope} screenId={screenId} />
-            )}
-          />
+          <RuntimeAuthoringOverlay
+            mode={authoringState.mode}
+            onSelectionChange={onSelectionChange}
+            selectedComponentId={authoringState.selectedComponentId}
+          >
+            <EmbeddedNavigator
+              manifest={manifest.navigator}
+              renderScreen={({ screenId }) => (
+                <EmbeddedTargetScreen scope={scope} screenId={screenId} />
+              )}
+            />
+          </RuntimeAuthoringOverlay>
         </ManifestProvider>
       </ExpoRuntimeProviders>
     </ZoraProvider>
