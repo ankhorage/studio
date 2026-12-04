@@ -6,7 +6,10 @@ import {
   useManifest,
   useRuntimeRendererConfig,
 } from '@ankhorage/runtime';
-import { resolveManifestUiNode, updateManifestUiNodeProperty } from '@ankhorage/templates';
+import {
+  resolveManifestUiNode,
+  updateManifestUiNodeProperty,
+} from '@ankhorage/templates/authoring';
 import { createZoraComponentRegistry } from '@ankhorage/zora';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import { useCallback, useMemo } from 'react';
