@@ -22,7 +22,13 @@ const styles = StyleSheet.create({
  * The project is read from the destination screen's `openProject` loader result instead of a bound
  * prop, because Runtime resolves media references in props and would rewrite the target's own manifest.
  */
-export function EmbeddedTargetApplication() {
+export function EmbeddedTargetApplication({
+  flex,
+  minHeight,
+}: {
+  readonly flex?: number;
+  readonly minHeight?: number;
+}) {
   const { resultSlots } = useRuntimeRendererConfig();
   const { stateAdapter } = useManifestContext();
   const project = readOpenProject(resultSlots?.openProject);
@@ -48,7 +54,9 @@ export function EmbeddedTargetApplication() {
     <LiveEmbeddedTargetApplication
       key={`${project.id}:${project.revisionId ?? ''}`}
       authoringState={authoringState}
+      flex={flex}
       initialManifest={parsed.manifest}
+      minHeight={minHeight}
       projectId={project.id}
       onSelectionChange={authoringStateStore.setSelectedComponentId}
     />
@@ -58,18 +66,22 @@ export function EmbeddedTargetApplication() {
 /*** Retain one project's live manifest while source reloads establish a new editing session. */
 function LiveEmbeddedTargetApplication({
   authoringState,
+  flex,
   initialManifest,
+  minHeight,
   projectId,
   onSelectionChange,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
+  readonly flex?: number;
   readonly initialManifest: AppManifest;
   readonly projectId: string;
+  readonly minHeight?: number;
   readonly onSelectionChange: (componentId: string | undefined) => void;
 }) {
   const [manifest, setManifest] = useState(initialManifest);
   return (
-    <View style={styles.frame}>
+    <View style={[styles.frame, { flex, minHeight }]}>
       {authoringState.mode === 'edit' ? (
         <ManifestPropertiesInspector
           manifest={manifest}

@@ -6,15 +6,11 @@ import {
   useManifest,
   useRuntimeRendererConfig,
 } from '@ankhorage/runtime';
-import {
-  resolveManifestUiNode,
-  updateManifestUiNodeProperty,
-} from '@ankhorage/templates/authoring';
+import { updateManifestUiNodeProperty } from '@ankhorage/templates/authoring';
 import { createZoraComponentRegistry } from '@ankhorage/zora';
-import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import { useCallback, useMemo } from 'react';
 
-import { getAuthorableLiteralStringProperties } from '../../domain/getAuthorableLiteralStringProperties';
+import { resolvePropertiesInspector } from '../../domain/resolvePropertiesInspector';
 
 const PROPERTIES_INSPECTOR_CAPABILITY = 'studio.authoring.updateProperty';
 const PROPERTIES_INSPECTOR_SCREEN_ID = 'studio-properties-inspector';
@@ -55,7 +51,7 @@ export function ManifestPropertiesInspector({
       }
 
       const input = readPropertyUpdateInput(args.input);
-      if (input === undefined || input.nodeId !== inspector.nodeId) {
+      if (input?.nodeId !== inspector.nodeId) {
         return rejected('The selected component property update is invalid or stale.');
       }
 
@@ -93,60 +89,6 @@ export function ManifestPropertiesInspector({
   );
 }
 
-/*** Project the selected manifest node into the serializable context consumed by Studio's UiNodes. */
-function resolvePropertiesInspector(
-  manifest: AppManifest,
-  selectedComponentId: string | undefined,
-) {
-  if (selectedComponentId === undefined) {
-    return {
-      nodeId: undefined,
-      properties: [],
-      title: 'Select a component to edit its properties.',
-    };
-  }
-
-  const resolution = resolveManifestUiNode(manifest, selectedComponentId);
-  if (resolution.status === 'rejected') {
-    return {
-      nodeId: undefined,
-      properties: [],
-      title: 'Select a component to edit its properties.',
-    };
-  }
-
-  const component = Object.values(ZORA_COMPONENT_META).find(
-    ({ name }) => name === resolution.resolved.node.type,
-  );
-  if (component === undefined) {
-    return {
-      nodeId: undefined,
-      properties: [],
-      title: 'Select a component to edit its properties.',
-    };
-  }
-
-  const properties = Object.entries(getAuthorableLiteralStringProperties(component)).map(
-    ([name, schema]) => ({
-      disabled: isBoundManifestProperty(manifest, selectedComponentId, name),
-      label: schema.label ?? name,
-      name,
-      value: readNodeLiteralStringProperty(resolution.resolved.node.props, name),
-    }),
-  );
-  return {
-    nodeId: selectedComponentId,
-    properties,
-    title: `${resolution.resolved.node.type} (${resolution.resolved.node.id})`,
-  };
-}
-
-/*** Read one literal string property without treating arbitrary manifest keys as trusted indexes. */
-function readNodeLiteralStringProperty(props: Record<string, unknown> | undefined, name: string) {
-  const value = Object.entries(props ?? {}).find(([property]) => property === name)?.[1];
-  return typeof value === 'string' ? value : '';
-}
-
 /*** Validate the small serializable input accepted by Studio's Templates mutation capability. */
 function readPropertyUpdateInput(
   value: unknown,
@@ -158,15 +100,6 @@ function readPropertyUpdateInput(
     typeof propertyValue === 'string'
     ? { nodeId, property, value: propertyValue }
     : undefined;
-}
-
-/*** Keep bound effective values read-only while Templates remains the mutation authority. */
-function isBoundManifestProperty(manifest: AppManifest, nodeId: string, property: string) {
-  return Object.values(manifest.dataBindings ?? {}).some(
-    (binding) =>
-      binding.componentId === nodeId &&
-      Object.entries(binding.props ?? {}).some(([name]) => name === property),
-  );
 }
 
 /*** Return one Runtime-shaped diagnostic for an invalid local authoring capability request. */

@@ -741,6 +741,30 @@ const manifest: AppManifest = {
             },
           },
           {
+            id: 'embedded-target-properties-diagnostics',
+            type: 'View',
+            props: {
+              gap: 'xs',
+            },
+            repeat: {
+              source: {
+                capability: 'context.propertiesInspector',
+                path: 'diagnostics',
+              },
+              itemAlias: 'diagnostic',
+            },
+            children: [
+              {
+                id: 'embedded-target-properties-diagnostic',
+                type: 'Text',
+                props: {
+                  variant: 'caption',
+                  text: '',
+                },
+              },
+            ],
+          },
+          {
             id: 'embedded-target-properties-list',
             type: 'View',
             props: {
@@ -1200,6 +1224,16 @@ const manifest: AppManifest = {
           value: {
             capability: 'context.property',
             path: 'label',
+          },
+        },
+      },
+    },
+    'embedded-target-properties-diagnostic': {
+      componentId: 'embedded-target-properties-diagnostic',
+      props: {
+        text: {
+          value: {
+            capability: 'context.diagnostic',
           },
         },
       },
