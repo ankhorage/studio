@@ -1,11 +1,16 @@
 /*** Read the draft manifest of a persisted Studio project record without trusting its shape. */
 export function readOpenProject(
   value: unknown,
-): { readonly id: string; readonly manifest: unknown } | undefined {
+):
+  | { readonly id: string; readonly manifest: unknown; readonly revisionId: string | undefined }
+  | undefined {
   const id = readField(value, 'id');
   const draft = readField(readField(value, 'manifest'), 'draft');
   const manifest = readField(draft, 'manifest');
-  return typeof id === 'string' && manifest !== undefined ? { id, manifest } : undefined;
+  const revisionId = readField(draft, 'revisionId');
+  return typeof id === 'string' && manifest !== undefined
+    ? { id, manifest, revisionId: typeof revisionId === 'string' ? revisionId : undefined }
+    : undefined;
 }
 
 /*** Read one property from an unknown object value. */

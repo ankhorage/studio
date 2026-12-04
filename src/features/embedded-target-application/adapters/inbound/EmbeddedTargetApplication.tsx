@@ -1,14 +1,20 @@
-import { parseAppManifest } from '@ankhorage/contracts';
+import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
 import { useManifestContext, useRuntimeRendererConfig } from '@ankhorage/runtime';
 import { Text } from '@ankhorage/zora';
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
+
+import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplication';
 
 import { createProjectAuthoringStateStore } from '../../domain/createProjectAuthoringStateStore';
 import { readOpenProject } from '../../domain/readOpenProject';
 import { EmbeddedTargetRuntime } from './EmbeddedTargetRuntime';
+import { PropertiesInspector } from './PropertiesInspector';
 
-const styles = StyleSheet.create({ frame: { flex: 1, minHeight: 0, overflow: 'hidden' } });
+const styles = StyleSheet.create({
+  frame: { flex: 1, gap: 12, minHeight: 0, overflow: 'hidden' },
+  target: { flex: 1, minHeight: 0 },
+});
 
 /***
  * Render the persisted application of the open project inside Studio's manifest-driven workspace.
@@ -20,9 +26,10 @@ export function EmbeddedTargetApplication() {
   const { resultSlots } = useRuntimeRendererConfig();
   const { stateAdapter } = useManifestContext();
   const project = readOpenProject(resultSlots?.openProject);
+  const projectManifest = project?.manifest;
   const parsed = useMemo(
-    () => (project === undefined ? undefined : parseAppManifest(project.manifest)),
-    [project],
+    () => (projectManifest === undefined ? undefined : parseAppManifest(projectManifest)),
+    [projectManifest],
   );
   const authoringStateStore = useMemo(
     () => createProjectAuthoringStateStore(stateAdapter, project?.id),
@@ -38,14 +45,47 @@ export function EmbeddedTargetApplication() {
   if (!parsed.ok) return <Text>{`The project manifest is invalid: ${parsed.message}`}</Text>;
 
   return (
+    <LiveEmbeddedTargetApplication
+      key={`${project.id}:${project.revisionId ?? ''}`}
+      authoringState={authoringState}
+      initialManifest={parsed.manifest}
+      projectId={project.id}
+      onSelectionChange={authoringStateStore.setSelectedComponentId}
+    />
+  );
+}
+
+/*** Retain one project's live manifest while source reloads establish a new editing session. */
+function LiveEmbeddedTargetApplication({
+  authoringState,
+  initialManifest,
+  projectId,
+  onSelectionChange,
+}: {
+  readonly authoringState: EmbeddedTargetAuthoringState;
+  readonly initialManifest: AppManifest;
+  readonly projectId: string;
+  readonly onSelectionChange: (componentId: string | undefined) => void;
+}) {
+  const [manifest, setManifest] = useState(initialManifest);
+  return (
     <View style={styles.frame}>
+      {authoringState.mode === 'edit' ? (
+        <PropertiesInspector
+          manifest={manifest}
+          selectedComponentId={authoringState.selectedComponentId}
+          onManifestChange={setManifest}
+        />
+      ) : null}
       {/* Keying by project gives every project its own Runtime state, theme and navigation. */}
-      <EmbeddedTargetRuntime
-        key={project.id}
-        authoringState={authoringState}
-        manifest={parsed.manifest}
-        onSelectionChange={authoringStateStore.setSelectedComponentId}
-      />
+      <View style={styles.target}>
+        <EmbeddedTargetRuntime
+          key={projectId}
+          authoringState={authoringState}
+          manifest={manifest}
+          onSelectionChange={onSelectionChange}
+        />
+      </View>
     </View>
   );
 }
