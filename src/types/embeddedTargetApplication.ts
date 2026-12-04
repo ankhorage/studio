@@ -7,10 +7,18 @@ import type {
   RuntimeEventCapabilityResolver,
   RuntimeRendererConfig,
 } from '@ankhorage/runtime';
+import type { RuntimeAuthoringMode } from '@ankhorage/runtime';
+
+/** Controlled authoring state for one project embedded in the Studio workspace. */
+export interface EmbeddedTargetAuthoringState {
+  readonly mode: RuntimeAuthoringMode;
+  readonly selectedComponentId?: string;
+}
 
 /** Runtime state and ports owned by exactly one mounted target application. */
 export interface EmbeddedTargetScope {
   readonly apiExecutor: RuntimeCapabilityExecutor;
+  readonly authoringOverlayConfig: Pick<RuntimeRendererConfig, 'disableActions' | 'wrapNode'>;
   /** Hides Studio's inherited Runtime scope from the target without mutating Studio. */
   readonly isolation: Pick<
     RuntimeRendererConfig,

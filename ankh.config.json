@@ -669,6 +669,31 @@
                     }
                   },
                   {
+                    "id": "workspace-authoring-mode",
+                    "type": "ButtonGroup",
+                    "props": {
+                      "gap": "sm"
+                    },
+                    "children": [
+                      {
+                        "id": "workspace-edit-mode",
+                        "type": "Button",
+                        "props": {
+                          "children": "Edit",
+                          "variant": "outline"
+                        }
+                      },
+                      {
+                        "id": "workspace-preview-mode",
+                        "type": "Button",
+                        "props": {
+                          "children": "Preview",
+                          "variant": "outline"
+                        }
+                      }
+                    ]
+                  },
+                  {
                     "id": "embedded-target-application",
                     "type": "EmbeddedTargetApplication",
                     "props": {
@@ -1005,6 +1030,62 @@
                   "kind": "literal",
                   "value": "index"
                 }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "workspace-edit-mode": {
+      "componentId": "workspace-edit-mode",
+      "events": {
+        "press": [
+          {
+            "target": {
+              "capability": "state.set",
+              "input": {
+                "path": {
+                  "kind": "array",
+                  "items": [
+                    { "kind": "literal", "value": "workspace" },
+                    { "kind": "literal", "value": "authoring" },
+                    {
+                      "capability": "api.studio-workspace.projects.read",
+                      "result": "openProject",
+                      "path": "id"
+                    },
+                    { "kind": "literal", "value": "mode" }
+                  ]
+                },
+                "value": { "kind": "literal", "value": "edit" }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "workspace-preview-mode": {
+      "componentId": "workspace-preview-mode",
+      "events": {
+        "press": [
+          {
+            "target": {
+              "capability": "state.set",
+              "input": {
+                "path": {
+                  "kind": "array",
+                  "items": [
+                    { "kind": "literal", "value": "workspace" },
+                    { "kind": "literal", "value": "authoring" },
+                    {
+                      "capability": "api.studio-workspace.projects.read",
+                      "result": "openProject",
+                      "path": "id"
+                    },
+                    { "kind": "literal", "value": "mode" }
+                  ]
+                },
+                "value": { "kind": "literal", "value": "preview" }
               }
             }
           }
