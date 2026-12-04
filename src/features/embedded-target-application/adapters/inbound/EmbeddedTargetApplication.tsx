@@ -9,7 +9,7 @@ import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplica
 import { createProjectAuthoringStateStore } from '../../domain/createProjectAuthoringStateStore';
 import { readOpenProject } from '../../domain/readOpenProject';
 import { EmbeddedTargetRuntime } from './EmbeddedTargetRuntime';
-import { PropertiesInspector } from './PropertiesInspector';
+import { ManifestPropertiesInspector } from './ManifestPropertiesInspector';
 
 const styles = StyleSheet.create({
   frame: { flex: 1, gap: 12, minHeight: 0, overflow: 'hidden' },
@@ -71,7 +71,7 @@ function LiveEmbeddedTargetApplication({
   return (
     <View style={styles.frame}>
       {authoringState.mode === 'edit' ? (
-        <PropertiesInspector
+        <ManifestPropertiesInspector
           manifest={manifest}
           selectedComponentId={authoringState.selectedComponentId}
           onManifestChange={setManifest}
