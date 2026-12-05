@@ -10,7 +10,7 @@
         "@ankhorage/expo-runtime": "^7.12.1",
         "@ankhorage/navigator": "^3.9.7",
         "@ankhorage/permissions": "^0.3.34",
-        "@ankhorage/projects": "^0.10.1",
+        "@ankhorage/projects": "^0.11.0",
         "@ankhorage/runtime": "^5.9.2",
         "@ankhorage/templates": "^12.10.9",
         "@ankhorage/zora": "^28.12.0",
@@ -76,7 +76,7 @@
 
     "@ankhorage/project-detector": ["@ankhorage/project-detector@0.3.6", "", { "dependencies": { "@ankhorage/capability": "^0.2.1", "@ankhorage/contracts": "^26.0.0", "@ankhorage/utility": "^0.8.0", "minimatch": "^10.2.6", "yaml": "^2.9.1" }, "peerDependencies": { "@ankhorage/ankh": "^0.12.0" }, "optionalPeers": ["@ankhorage/ankh"], "bin": { "project-detector": "dist/cli/runAsync.js" } }, "sha512-REfNjd4BQDzvDMHCEKpzxt7lz42z2fzkJSfGk/E3xnoVQw3SVD9PbxiylOPWyR7w3+X8jPuBYy1zwb/CtqZOyw=="],
 
-    "@ankhorage/projects": ["@ankhorage/projects@0.10.1", "", { "dependencies": { "@ankhorage/api": "^0.8.0", "@ankhorage/api-fastify": "^0.4.0", "@ankhorage/connection": "^0.3.0", "@ankhorage/contracts": "^28.0.0", "@ankhorage/data-sources": "^2.4.0", "@ankhorage/expo-runtime": "^7.11.0", "@ankhorage/flow": "^0.12.0", "@ankhorage/navigator": "^3.9.0", "@ankhorage/permissions": "^0.2.64", "@ankhorage/runtime": "^5.8.1", "@ankhorage/secrets": "^0.3.2", "@ankhorage/social": "^0.7.0", "@ankhorage/templates": "12.9.8", "@ankhorage/utility": "^1.11.0" } }, "sha512-6hOrOgr9tx8/F8DdZTa4gLd8VtpUv48Z3zJDckzoHvxvIm782qJV5Njbl4qYBuxaJ15oSWkxZkOnFSCdBi2yVA=="],
+    "@ankhorage/projects": ["@ankhorage/projects@0.11.0", "", { "dependencies": { "@ankhorage/api": "^0.8.0", "@ankhorage/api-fastify": "^0.4.0", "@ankhorage/connection": "^0.3.0", "@ankhorage/contracts": "^28.4.0", "@ankhorage/data-sources": "^2.4.0", "@ankhorage/expo-runtime": "^7.11.0", "@ankhorage/flow": "^0.12.0", "@ankhorage/navigator": "^3.9.7", "@ankhorage/permissions": "^0.2.64", "@ankhorage/runtime": "^5.8.1", "@ankhorage/secrets": "^0.3.2", "@ankhorage/social": "^0.7.0", "@ankhorage/templates": "12.9.8", "@ankhorage/utility": "^1.11.0" } }, "sha512-tjkjpfR5NVMIiTYHkaP0dkNeCV3Wb2YMMfOSzSsfG+wX9vQgN01DRfZcNbI0KQ8ZktLXUnAhv4SeQ84Deun2iw=="],
 
     "@ankhorage/reader": ["@ankhorage/reader@0.1.4", "", { "dependencies": { "@readium/navigator": "2.11.1", "@readium/shared": "2.6.0", "@zip.js/zip.js": "2.23.0", "pdfjs-dist": "6.4.299" }, "peerDependencies": { "expo": "^57.0.0 || ^58.0.0", "react": "19.2.3 || 19.3.0", "react-dom": "19.2.3 || 19.3.0", "react-native": "0.86.x || 0.88.x", "react-native-web": "~0.21.3" }, "optionalPeers": ["expo", "react-dom", "react-native", "react-native-web"] }, "sha512-PN7/wEzIGQTYU2W0CDRgyY3spapurUV3cg3LxT41SMZT7Rymt52U2mqRS53muO3cACebEx+RHr44tDsrjiQB4w=="],
 
