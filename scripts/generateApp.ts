@@ -84,12 +84,14 @@ function normalizeGeneratedSource(file: {
     ? {
         ...file,
         source: composeStudioRegistry(
-          file.source
-            .replace("import type { AppManifest } from '@ankhorage/contracts';\n", '')
-            .replace(
-              'const manifest = runtimeManifest as unknown as AppManifest;',
-              'const manifest = runtimeManifest;',
-            ),
+          file.source.includes('const manifest = runtimeManifest as unknown as AppManifest;')
+            ? file.source
+                .replace("import type { AppManifest } from '@ankhorage/contracts';\n", '')
+                .replace(
+                  'const manifest = runtimeManifest as unknown as AppManifest;',
+                  'const manifest = runtimeManifest;',
+                )
+            : file.source,
         ),
       }
     : file;

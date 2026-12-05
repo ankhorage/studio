@@ -1,10 +1,11 @@
+import type { AppManifest } from '@ankhorage/contracts';
 import { RuntimeScreen } from '@ankhorage/runtime';
 
 import { createStudioComponentRegistry } from '@/features/embedded-target-application/composition/createStudioComponentRegistry';
 
 import runtimeManifest from '../ankh.manifest';
 
-const manifest = runtimeManifest;
+const manifest: AppManifest = runtimeManifest;
 const registry = createStudioComponentRegistry();
 
 function createManifestScreen(screenId: string) {

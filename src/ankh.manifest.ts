@@ -711,6 +711,93 @@ const manifest: AppManifest = {
         ],
       },
     },
+    'studio-properties-inspector': {
+      id: 'studio-properties-inspector',
+      name: 'Studio Properties Inspector',
+      title: 'Properties',
+      description: 'Edit literal properties of the selected project manifest node.',
+      root: {
+        id: 'embedded-target-properties-inspector',
+        type: 'View',
+        props: {
+          gap: 'sm',
+          p: 'sm',
+        },
+        children: [
+          {
+            id: 'embedded-target-properties-title',
+            type: 'Heading',
+            props: {
+              level: 2,
+              size: 'h3',
+              text: 'Properties',
+            },
+          },
+          {
+            id: 'embedded-target-properties-selection',
+            type: 'Text',
+            props: {
+              text: 'Select a component to edit its properties.',
+            },
+          },
+          {
+            id: 'embedded-target-properties-diagnostics',
+            type: 'View',
+            props: {
+              gap: 'xs',
+            },
+            repeat: {
+              source: {
+                capability: 'context.propertiesInspector',
+                path: 'diagnostics',
+              },
+              itemAlias: 'diagnostic',
+            },
+            children: [
+              {
+                id: 'embedded-target-properties-diagnostic',
+                type: 'Text',
+                props: {
+                  variant: 'caption',
+                  text: '',
+                },
+              },
+            ],
+          },
+          {
+            id: 'embedded-target-properties-list',
+            type: 'View',
+            props: {
+              gap: 'sm',
+            },
+            repeat: {
+              source: {
+                capability: 'context.propertiesInspector',
+                path: 'properties',
+              },
+              itemAlias: 'property',
+              keyPath: 'name',
+            },
+            children: [
+              {
+                id: 'embedded-target-property-label',
+                type: 'Text',
+                props: {
+                  text: 'Property',
+                },
+              },
+              {
+                id: 'embedded-target-property-input',
+                type: 'TextInput',
+                props: {
+                  value: '',
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
   },
   dataBindings: {
     'project-name': {
@@ -1112,6 +1199,82 @@ const manifest: AppManifest = {
                 value: {
                   kind: 'literal',
                   value: 'preview',
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'embedded-target-properties-selection': {
+      componentId: 'embedded-target-properties-selection',
+      props: {
+        text: {
+          value: {
+            capability: 'context.propertiesInspector',
+            path: 'title',
+          },
+        },
+      },
+    },
+    'embedded-target-property-label': {
+      componentId: 'embedded-target-property-label',
+      props: {
+        text: {
+          value: {
+            capability: 'context.property',
+            path: 'label',
+          },
+        },
+      },
+    },
+    'embedded-target-properties-diagnostic': {
+      componentId: 'embedded-target-properties-diagnostic',
+      props: {
+        text: {
+          value: {
+            capability: 'context.diagnostic',
+          },
+        },
+      },
+    },
+    'embedded-target-property-input': {
+      componentId: 'embedded-target-property-input',
+      props: {
+        disabled: {
+          value: {
+            capability: 'context.property',
+            path: 'disabled',
+          },
+        },
+        value: {
+          value: {
+            capability: 'context.property',
+            path: 'value',
+          },
+        },
+      },
+      events: {
+        changeText: [
+          {
+            target: {
+              capability: 'studio.authoring.updateProperty',
+              input: {
+                nodeId: {
+                  capability: 'context.propertiesInspector',
+                  path: 'nodeId',
+                },
+                screenId: {
+                  capability: 'context.propertiesInspector',
+                  path: 'screenId',
+                },
+                property: {
+                  capability: 'context.property',
+                  path: 'name',
+                },
+                value: {
+                  capability: 'textInput.changeText',
+                  path: 'payload.value',
                 },
               },
             },
