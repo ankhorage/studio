@@ -4,7 +4,10 @@ import { Text } from '@ankhorage/zora';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplication';
+import type {
+  EmbeddedTargetAuthoringState,
+  EmbeddedTargetSelection,
+} from '@/types/embeddedTargetApplication';
 
 import { createProjectAuthoringStateStore } from '../../domain/createProjectAuthoringStateStore';
 import { readOpenProject } from '../../domain/readOpenProject';
@@ -58,7 +61,7 @@ export function EmbeddedTargetApplication({
       initialManifest={parsed.manifest}
       minHeight={minHeight}
       projectId={project.id}
-      onSelectionChange={authoringStateStore.setSelectedComponentId}
+      onSelectionChange={authoringStateStore.setSelection}
     />
   );
 }
@@ -77,15 +80,17 @@ function LiveEmbeddedTargetApplication({
   readonly initialManifest: AppManifest;
   readonly projectId: string;
   readonly minHeight?: number;
-  readonly onSelectionChange: (componentId: string | undefined) => void;
+  readonly onSelectionChange: (selection: EmbeddedTargetSelection | undefined) => void;
 }) {
   const [manifest, setManifest] = useState(initialManifest);
+  const [renderedScreenId, setRenderedScreenId] = useState<string>();
   return (
     <View style={[styles.frame, { flex, minHeight }]}>
       {authoringState.mode === 'edit' ? (
         <ManifestPropertiesInspector
           manifest={manifest}
-          selectedComponentId={authoringState.selectedComponentId}
+          renderedScreenId={renderedScreenId}
+          selection={authoringState.selection}
           onManifestChange={setManifest}
         />
       ) : null}
@@ -96,6 +101,7 @@ function LiveEmbeddedTargetApplication({
           authoringState={authoringState}
           manifest={manifest}
           onSelectionChange={onSelectionChange}
+          onRenderedScreenChange={setRenderedScreenId}
         />
       </View>
     </View>

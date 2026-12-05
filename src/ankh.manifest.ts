@@ -1264,6 +1264,10 @@ const manifest: AppManifest = {
                   capability: 'context.propertiesInspector',
                   path: 'nodeId',
                 },
+                screenId: {
+                  capability: 'context.propertiesInspector',
+                  path: 'screenId',
+                },
                 property: {
                   capability: 'context.property',
                   path: 'name',

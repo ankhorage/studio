@@ -10,6 +10,8 @@ import { updateManifestUiNodeProperty } from '@ankhorage/templates/authoring';
 import { createZoraComponentRegistry } from '@ankhorage/zora';
 import { useCallback, useMemo } from 'react';
 
+import type { EmbeddedTargetSelection } from '@/types/embeddedTargetApplication';
+
 import { resolvePropertiesInspector } from '../../domain/resolvePropertiesInspector';
 
 const PROPERTIES_INSPECTOR_CAPABILITY = 'studio.authoring.updateProperty';
@@ -18,11 +20,13 @@ const PROPERTIES_INSPECTOR_SCREEN_ID = 'studio-properties-inspector';
 /*** Render Studio's manifest-authored property controls with a narrow Templates mutation host. */
 export function ManifestPropertiesInspector({
   manifest,
-  selectedComponentId,
+  renderedScreenId,
+  selection,
   onManifestChange,
 }: {
   readonly manifest: AppManifest;
-  readonly selectedComponentId: string | undefined;
+  readonly renderedScreenId: string | undefined;
+  readonly selection: EmbeddedTargetSelection | undefined;
   readonly onManifestChange: (manifest: AppManifest) => void;
 }) {
   const studioManifest = useManifest();
@@ -30,8 +34,8 @@ export function ManifestPropertiesInspector({
   const inheritedCapabilityExecutor = inheritedConfig.executeCapability;
   const registry = useMemo(createZoraComponentRegistry, []);
   const inspector = useMemo(
-    () => resolvePropertiesInspector(manifest, selectedComponentId),
-    [manifest, selectedComponentId],
+    () => resolvePropertiesInspector(manifest, selection, renderedScreenId),
+    [manifest, renderedScreenId, selection],
   );
   const executeCapability = useCallback<RuntimeCapabilityExecutor>(
     async (args) => {
@@ -51,7 +55,11 @@ export function ManifestPropertiesInspector({
       }
 
       const input = readPropertyUpdateInput(args.input);
-      if (input?.nodeId !== inspector.nodeId) {
+      if (
+        input?.nodeId !== inspector.nodeId ||
+        input.screenId !== inspector.screenId ||
+        selection?.screenId !== renderedScreenId
+      ) {
         return rejected('The selected component property update is invalid or stale.');
       }
 
@@ -70,7 +78,15 @@ export function ManifestPropertiesInspector({
       onManifestChange(updated.manifest);
       return { data: null, ok: true };
     },
-    [inheritedCapabilityExecutor, inspector.nodeId, manifest, onManifestChange],
+    [
+      inheritedCapabilityExecutor,
+      inspector.nodeId,
+      inspector.screenId,
+      manifest,
+      onManifestChange,
+      renderedScreenId,
+      selection?.screenId,
+    ],
   );
   const screen = Object.values(studioManifest.screens).find(
     ({ id }) => id === PROPERTIES_INSPECTOR_SCREEN_ID,
@@ -90,15 +106,21 @@ export function ManifestPropertiesInspector({
 }
 
 /*** Validate the small serializable input accepted by Studio's Templates mutation capability. */
-function readPropertyUpdateInput(
-  value: unknown,
-): { readonly nodeId: string; readonly property: string; readonly value: string } | undefined {
+function readPropertyUpdateInput(value: unknown):
+  | {
+      readonly nodeId: string;
+      readonly property: string;
+      readonly screenId: string;
+      readonly value: string;
+    }
+  | undefined {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
-  const { nodeId, property, value: propertyValue } = value as Record<string, unknown>;
+  const { nodeId, property, screenId, value: propertyValue } = value as Record<string, unknown>;
   return typeof nodeId === 'string' &&
     typeof property === 'string' &&
+    typeof screenId === 'string' &&
     typeof propertyValue === 'string'
-    ? { nodeId, property, value: propertyValue }
+    ? { nodeId, property, screenId, value: propertyValue }
     : undefined;
 }
 

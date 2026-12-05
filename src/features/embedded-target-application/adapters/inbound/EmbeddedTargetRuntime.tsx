@@ -15,7 +15,6 @@ import {
 import {
   createRuntimeAuthoringOverlayAdapter,
   createZoraComponentRegistry,
-  RuntimeAuthoringOverlay,
   ZoraProvider,
 } from '@ankhorage/zora';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
@@ -24,6 +23,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type {
   EmbeddedTargetAuthoringState,
   EmbeddedTargetScope,
+  EmbeddedTargetSelection,
 } from '@/types/embeddedTargetApplication';
 import { blankRecordValues } from '@/utils/blankRecordValues';
 
@@ -36,10 +36,12 @@ export function EmbeddedTargetRuntime({
   authoringState,
   manifest,
   onSelectionChange,
+  onRenderedScreenChange,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly manifest: AppManifest;
-  readonly onSelectionChange: (componentId: string | undefined) => void;
+  readonly onRenderedScreenChange: (screenId: string) => void;
+  readonly onSelectionChange: (selection: EmbeddedTargetSelection | undefined) => void;
 }) {
   const inheritedConfig = useRuntimeRendererConfig();
   const [resultSlots, setResultSlots] = useState<RuntimeBindingResultCache>({});
@@ -111,18 +113,18 @@ export function EmbeddedTargetRuntime({
     >
       <ExpoRuntimeProviders providers={plan.providers}>
         <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
-          <RuntimeAuthoringOverlay
-            mode={authoringState.mode}
-            onSelectionChange={onSelectionChange}
-            selectedComponentId={authoringState.selectedComponentId}
-          >
-            <EmbeddedNavigator
-              manifest={manifest.navigator}
-              renderScreen={({ screenId }) => (
-                <EmbeddedTargetScreen scope={scope} screenId={screenId} />
-              )}
-            />
-          </RuntimeAuthoringOverlay>
+          <EmbeddedNavigator
+            manifest={manifest.navigator}
+            renderScreen={({ screenId }) => (
+              <EmbeddedTargetScreen
+                authoringState={authoringState}
+                onRenderedScreenChange={onRenderedScreenChange}
+                onSelectionChange={onSelectionChange}
+                scope={scope}
+                screenId={screenId}
+              />
+            )}
+          />
         </ManifestProvider>
       </ExpoRuntimeProviders>
     </ZoraProvider>

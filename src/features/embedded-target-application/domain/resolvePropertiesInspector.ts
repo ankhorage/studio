@@ -2,24 +2,34 @@ import type { AppManifest } from '@ankhorage/contracts';
 import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
+import type { EmbeddedTargetSelection } from '@/types/embeddedTargetApplication';
+
 import { getAuthorableLiteralStringProperties } from './getAuthorableLiteralStringProperties';
 
 /*** Project a selected manifest node into serializable inspector data and owner resolution diagnostics. */
 export function resolvePropertiesInspector(
   manifest: AppManifest,
-  selectedComponentId: string | undefined,
+  selection: EmbeddedTargetSelection | undefined,
+  renderedScreenId: string | undefined,
 ) {
-  if (selectedComponentId === undefined) {
+  if (selection === undefined) {
     return unavailablePropertiesInspector(
       'No component selected.',
       'Select a component in the target application to view its editable properties.',
     );
   }
 
-  const resolution = resolveManifestUiNode(manifest, selectedComponentId);
+  if (selection.screenId !== renderedScreenId) {
+    return unavailablePropertiesInspector(
+      'Selection is stale.',
+      'Select a component in the currently rendered target screen to edit its properties.',
+    );
+  }
+
+  const resolution = resolveManifestUiNode(manifest, selection.nodeId, selection.screenId);
   if (resolution.status === 'rejected') {
     return unavailablePropertiesInspector(
-      `Cannot edit ${selectedComponentId}.`,
+      `Cannot edit ${selection.nodeId}.`,
       resolution.diagnostics.map(({ message }) => message).join(' '),
     );
   }
@@ -36,7 +46,7 @@ export function resolvePropertiesInspector(
 
   const properties = Object.entries(getAuthorableLiteralStringProperties(component)).map(
     ([name, schema]) => ({
-      disabled: isBoundManifestProperty(manifest, selectedComponentId, name),
+      disabled: isBoundManifestProperty(manifest, selection.nodeId, name),
       label: schema.label ?? name,
       name,
       value: readNodeLiteralStringProperty(resolution.resolved.node.props, name),
@@ -44,15 +54,16 @@ export function resolvePropertiesInspector(
   );
   return {
     diagnostics: [`Resolved at ${resolution.resolved.path}.`],
-    nodeId: selectedComponentId,
+    nodeId: selection.nodeId,
     properties,
+    screenId: selection.screenId,
     title: `${resolution.resolved.node.type} (${resolution.resolved.node.id})`,
   };
 }
 
 /*** Return the serializable, fail-closed inspector state for an uneditable selection. */
 function unavailablePropertiesInspector(title: string, diagnostic: string) {
-  return { diagnostics: [diagnostic], nodeId: null, properties: [], title };
+  return { diagnostics: [diagnostic], nodeId: null, properties: [], screenId: null, title };
 }
 
 /*** Read one literal string property without treating arbitrary manifest keys as trusted indexes. */
