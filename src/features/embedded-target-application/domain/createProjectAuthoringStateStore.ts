@@ -1,6 +1,9 @@
 import type { StateAdapter } from '@ankhorage/contracts';
 
-import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplication';
+import type {
+  EmbeddedTargetAuthoringState,
+  EmbeddedTargetSelection,
+} from '@/types/embeddedTargetApplication';
 
 /*** Creates project-scoped authoring state backed by Runtime's canonical state adapter. */
 export function createProjectAuthoringStateStore(
@@ -12,19 +15,22 @@ export function createProjectAuthoringStateStore(
       ? undefined
       : {
           mode: ['workspace', 'authoring', projectId, 'mode'],
-          selectedComponentId: ['workspace', 'authoring', projectId, 'selectedComponentId'],
+          selection: ['workspace', 'authoring', projectId, 'selection'],
         };
   let state = readProjectAuthoringState(stateAdapter, paths);
 
   return {
     getSnapshot: () => state,
-    setSelectedComponentId: (componentId: string | undefined) => {
+    setSelection: (selection: EmbeddedTargetSelection | undefined) => {
       if (stateAdapter === undefined || paths === undefined) return;
-      stateAdapter.set(paths.selectedComponentId, componentId ?? null);
+      stateAdapter.set(
+        paths.selection,
+        selection === undefined ? null : { nodeId: selection.nodeId, screenId: selection.screenId },
+      );
     },
     subscribe: (listener: () => void) => {
       if (stateAdapter === undefined || paths === undefined) return () => undefined;
-      const subscriptions = [paths.mode, paths.selectedComponentId].flatMap((path) => {
+      const subscriptions = [paths.mode, paths.selection].flatMap((path) => {
         const result = stateAdapter.subscribe(path, () => {
           state = readProjectAuthoringState(stateAdapter, paths);
           listener();
@@ -38,21 +44,24 @@ export function createProjectAuthoringStateStore(
   };
 }
 
-/*** Reads the supported mode and selected component ID from one project-owned Runtime state path. */
+/*** Reads the supported mode and screen-qualified selection from one project-owned Runtime state path. */
 function readProjectAuthoringState(
   stateAdapter: StateAdapter | undefined,
-  paths:
-    | { readonly mode: readonly string[]; readonly selectedComponentId: readonly string[] }
-    | undefined,
+  paths: { readonly mode: readonly string[]; readonly selection: readonly string[] } | undefined,
 ): EmbeddedTargetAuthoringState {
   const mode = paths === undefined ? undefined : stateAdapter?.get<string>(paths.mode);
-  const selectedComponentId =
-    paths === undefined ? undefined : stateAdapter?.get<string>(paths.selectedComponentId);
+  const selection = paths === undefined ? undefined : stateAdapter?.get(paths.selection);
   return {
     mode: mode?.ok && (mode.data === 'edit' || mode.data === 'preview') ? mode.data : 'preview',
-    selectedComponentId:
-      selectedComponentId?.ok && typeof selectedComponentId.data === 'string'
-        ? selectedComponentId.data
-        : undefined,
+    selection: selection?.ok ? readEmbeddedTargetSelection(selection.data) : undefined,
   };
+}
+
+/*** Accept only complete screen-qualified selections from the project-owned Runtime state. */
+function readEmbeddedTargetSelection(value: unknown): EmbeddedTargetSelection | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  const { nodeId, screenId } = value as Record<string, unknown>;
+  return typeof nodeId === 'string' && typeof screenId === 'string'
+    ? { nodeId, screenId }
+    : undefined;
 }

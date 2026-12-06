@@ -1,8 +1,13 @@
 import { RuntimeRendererConfigProvider, RuntimeScreen } from '@ankhorage/runtime';
+import { RuntimeAuthoringOverlay } from '@ankhorage/zora';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
-import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
+import type {
+  EmbeddedTargetAuthoringState,
+  EmbeddedTargetScope,
+  EmbeddedTargetSelection,
+} from '@/types/embeddedTargetApplication';
 
 import { createTargetCapabilityExecutor } from '../../application/createTargetCapabilityExecutor';
 
@@ -14,9 +19,15 @@ interface TargetNavigation {
 
 /*** Render one target screen with route parameters and navigation bound to the inner Navigator. */
 export function EmbeddedTargetScreen({
+  authoringState,
+  onRenderedScreenChange,
+  onSelectionChange,
   scope,
   screenId,
 }: {
+  readonly authoringState: EmbeddedTargetAuthoringState;
+  readonly onRenderedScreenChange: (screenId: string) => void;
+  readonly onSelectionChange: (selection: EmbeddedTargetSelection | undefined) => void;
   readonly scope: EmbeddedTargetScope;
   readonly screenId: string;
 }) {
@@ -56,14 +67,28 @@ export function EmbeddedTargetScreen({
     [executeCapability, manifest.media?.assets, route.name, route.params, scope],
   );
 
+  useEffect(() => onRenderedScreenChange(screenId), [onRenderedScreenChange, screenId]);
+
   if (screen === undefined) {
     throw new Error(`Embedded target application is missing screen '${screenId}'.`);
   }
 
   return (
-    <RuntimeRendererConfigProvider value={config}>
-      <RuntimeScreen manifest={manifest} registry={scope.registry} screen={screen} />
-    </RuntimeRendererConfigProvider>
+    <RuntimeAuthoringOverlay
+      mode={authoringState.mode}
+      onSelectionChange={(nodeId) =>
+        onSelectionChange(nodeId === undefined ? undefined : { nodeId, screenId })
+      }
+      selectedComponentId={
+        authoringState.selection?.screenId === screenId
+          ? authoringState.selection.nodeId
+          : undefined
+      }
+    >
+      <RuntimeRendererConfigProvider value={config}>
+        <RuntimeScreen manifest={manifest} registry={scope.registry} screen={screen} />
+      </RuntimeRendererConfigProvider>
+    </RuntimeAuthoringOverlay>
   );
 }
 
