@@ -25,7 +25,7 @@
     "@ankhorage/expo-runtime": "^8.0.0",
     "@ankhorage/navigator": "^3.9.11",
     "@ankhorage/permissions": "^0.3.35",
-    "@ankhorage/projects": "^0.11.3",
+    "@ankhorage/projects": "^0.11.4",
     "@ankhorage/runtime": "^5.10.3",
     "@ankhorage/templates": "^13.1.7",
     "@ankhorage/zora": "^28.15.0",
