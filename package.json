@@ -26,7 +26,7 @@
     "@ankhorage/navigator": "^3.9.11",
     "@ankhorage/permissions": "^0.3.35",
     "@ankhorage/projects": "^0.11.3",
-    "@ankhorage/runtime": "^5.10.2",
+    "@ankhorage/runtime": "^5.10.3",
     "@ankhorage/templates": "^13.1.2",
     "@ankhorage/zora": "^28.12.3",
     "@expo/metro-runtime": "~57.0.18",
