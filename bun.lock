@@ -7,7 +7,7 @@
       "dependencies": {
         "@ankhorage/api-fastify": "^0.4.0",
         "@ankhorage/contracts": "^28.5.0",
-        "@ankhorage/expo-runtime": "^7.12.9",
+        "@ankhorage/expo-runtime": "^7.12.10",
         "@ankhorage/navigator": "^3.9.11",
         "@ankhorage/permissions": "^0.3.35",
         "@ankhorage/projects": "^0.11.3",
