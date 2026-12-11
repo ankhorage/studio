@@ -28,7 +28,7 @@
     "@ankhorage/projects": "^0.11.5",
     "@ankhorage/runtime": "^5.10.3",
     "@ankhorage/templates": "^13.1.9",
-    "@ankhorage/zora": "^28.15.0",
+    "@ankhorage/zora": "^29.0.0",
     "@expo/metro-runtime": "~57.0.18",
     "@react-navigation/native": "^7.5.3",
     "expo": "57.0.33",
