@@ -11,6 +11,13 @@ import { createNavigatorPlan, generateNavigator } from '@ankhorage/navigator';
 
 const root = process.cwd();
 
+// Studio's manifest declares no bundled media or Navigator branding/theme roles, so these two
+// optional owner-generated modules are unreferenced and are not materialized.
+const UNUSED_GENERATED_RUNTIME_MODULES: ReadonlySet<string> = new Set([
+  'src/generated/runtimeBundledMedia.ts',
+  'src/generated/runtimeNavigatorAppearance.ts',
+]);
+
 /** Generate the Runtime and Navigator files directly from Studio's canonical manifest. */
 async function generateAppAsync(): Promise<void> {
   const manifest = await readCanonicalManifestAsync();
@@ -48,11 +55,9 @@ async function generateAppAsync(): Promise<void> {
     writeGeneratedFilesAsync([
       { relativePath: 'src/ankh.manifest.ts', source: createManifestSource(manifest) },
     ]),
-    // Studio's manifest declares no bundled media or Navigator branding/theme roles, so the owner's
-    // optional appearance/media modules are unreferenced and are not materialized.
     writeGeneratedFilesAsync(
       runtimeSources.files
-        .filter((file) => file.relativePath === 'src/generated/runtimeManifestScreens.tsx')
+        .filter((file) => !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath))
         .map(normalizeGeneratedSource),
     ),
     writeGeneratedFilesAsync(
