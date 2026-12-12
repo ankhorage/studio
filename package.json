@@ -22,13 +22,13 @@
   "dependencies": {
     "@ankhorage/api-fastify": "^0.4.0",
     "@ankhorage/contracts": "^28.5.0",
-    "@ankhorage/expo-runtime": "^7.12.7",
-    "@ankhorage/navigator": "^3.9.10",
+    "@ankhorage/expo-runtime": "^9.0.0",
+    "@ankhorage/navigator": "^3.9.11",
     "@ankhorage/permissions": "^0.3.35",
-    "@ankhorage/projects": "^0.11.3",
-    "@ankhorage/runtime": "^5.10.1",
-    "@ankhorage/templates": "^13.1.1",
-    "@ankhorage/zora": "^28.12.3",
+    "@ankhorage/projects": "^0.11.5",
+    "@ankhorage/runtime": "^5.10.3",
+    "@ankhorage/templates": "^13.1.9",
+    "@ankhorage/zora": "^29.0.0",
     "@expo/metro-runtime": "~58.0.19",
     "@react-navigation/native": "^7.5.3",
     "expo": "58.1.2",
@@ -41,7 +41,7 @@
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {
-    "@ankhorage/devtools": "^2.16.6",
+    "@ankhorage/devtools": "^2.17.10",
     "@types/bun": "^1.4.5",
     "@types/node": "^24.19.2",
     "@types/react": "~19.3.3",

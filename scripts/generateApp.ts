@@ -48,7 +48,13 @@ async function generateAppAsync(): Promise<void> {
     writeGeneratedFilesAsync([
       { relativePath: 'src/ankh.manifest.ts', source: createManifestSource(manifest) },
     ]),
-    writeGeneratedFilesAsync(runtimeSources.files.map(normalizeGeneratedSource)),
+    // Studio's manifest declares no bundled media or Navigator branding/theme roles, so the owner's
+    // optional appearance/media modules are unreferenced and are not materialized.
+    writeGeneratedFilesAsync(
+      runtimeSources.files
+        .filter((file) => file.relativePath === 'src/generated/runtimeManifestScreens.tsx')
+        .map(normalizeGeneratedSource),
+    ),
     writeGeneratedFilesAsync(
       navigator.files.map((file) => ({ relativePath: file.path, source: file.contents })),
     ),
@@ -87,7 +93,7 @@ function normalizeGeneratedSource(file: {
           file.source
             .replace("import type { AppManifest } from '@ankhorage/contracts';\n", '')
             .replace(
-              'const manifest = runtimeManifest as unknown as AppManifest;',
+              'const manifest: AppManifest = runtimeManifest;',
               'const manifest = runtimeManifest;',
             ),
         ),
