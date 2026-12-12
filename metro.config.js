@@ -1,4 +1,4 @@
-import { getDefaultConfig } from 'expo/metro-config.js';
+import { getDefaultConfig } from 'expo/metro-config';
 
 // The embedded target application mounts its own React Navigation tree through
 // `@ankhorage/navigator/embedded`. Expo Router redirects `@react-navigation/core` to its bundled

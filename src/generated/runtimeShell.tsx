@@ -28,9 +28,9 @@ const runtimeComponentRegistry = createZoraComponentRegistry();
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
   apis: manifest.infra.apis ?? {},
+  bearerToken: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_BEARER_TOKEN,
   host: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL,
 });
-
 /** Fail closed when a generated application has no configured trusted broker. */
 function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransport {
   return () =>
@@ -51,8 +51,15 @@ function createGeneratedRuntimeOperationTransport(
       ? localRuntimeOperationTransport(input)
       : (authenticatedTransport?.(input) ?? createUnavailableRuntimeOperationTransport()(input));
 }
-
-export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
+/** Compose generated transport, navigation, and route context once for each shell instance. */
+function useGeneratedRuntimeConfig() {
+  const stateAdapter = useMemo(createRuntimeMemoryStateAdapter, []);
+  const executeCapability = useGeneratedRuntimeCapabilityExecutor();
+  const routeContext = useGeneratedRuntimeRouteContext();
+  return { executeCapability, routeContext, stateAdapter };
+}
+/** Compose the declared API/Auth executor with the host navigation adapter. */
+function useGeneratedRuntimeCapabilityExecutor() {
   const apiCapabilityExecutor = useMemo(
     () =>
       createRuntimeApiCapabilityExecutor({
@@ -61,14 +68,10 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       }),
     [],
   );
-  // One application-lifetime state store per shell instance keeps embedded scopes isolated.
-  const stateAdapter = useMemo(createRuntimeMemoryStateAdapter, []);
   const router = useRouter();
-  const pathname = usePathname();
-  const paramsKey = JSON.stringify(useGlobalSearchParams());
   const routerAdapter = useMemo(() => createExpoRuntimeRouterAdapter(router), [router]);
   // The host executor takes precedence over Runtime's API executor, so it delegates everything but navigation.
-  const executeCapability = useMemo(
+  return useMemo(
     () =>
       createExpoRuntimeNavigationExecutor({
         fallback: composeRuntimeCapabilityExecutor({ apiCapabilityExecutor }),
@@ -77,6 +80,11 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       }),
     [apiCapabilityExecutor, routerAdapter],
   );
+}
+/** Resolve the current declared route from Expo Router's pathname and search parameters. */
+function useGeneratedRuntimeRouteContext() {
+  const pathname = usePathname();
+  const paramsKey = JSON.stringify(useGlobalSearchParams());
   const routeContext = useMemo(
     () =>
       resolveExpoRuntimeRouteContext(manifest.navigator, {
@@ -86,6 +94,11 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
     // Keyed by the serialized params because the hook returns a fresh object per render.
     [pathname, paramsKey],
   );
+  return routeContext;
+}
+/** Render the generated Runtime providers around the application content. */
+export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
+  const { executeCapability, routeContext, stateAdapter } = useGeneratedRuntimeConfig();
   const runtimeConfig = useMemo(
     () => ({
       capabilityValues: { 'navigator.route': routeContext },
@@ -96,7 +109,6 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
     }),
     [executeCapability, routeContext],
   );
-
   return (
     <ZoraProvider
       mode={manifest.activeThemeMode}
