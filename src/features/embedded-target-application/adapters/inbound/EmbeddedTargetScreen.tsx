@@ -1,15 +1,16 @@
-import { RuntimeRendererConfigProvider, RuntimeScreen } from '@ankhorage/runtime';
-import { RuntimeAuthoringOverlay } from '@ankhorage/zora';
+import {
+  createRuntimeAuthoringOverlayConfig,
+  RuntimeRendererConfigProvider,
+  RuntimeScreen,
+} from '@ankhorage/runtime';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
-import type {
-  EmbeddedTargetAuthoringState,
-  EmbeddedTargetScope,
-  EmbeddedTargetSelection,
-} from '@/types/embeddedTargetApplication';
+import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 
 import { createTargetCapabilityExecutor } from '../../application/createTargetCapabilityExecutor';
+import { resolveInlineContentSlot } from '../../domain/resolveInlineContentSlot';
+import { createInlineEditingNodePropsResolver } from './createInlineEditingNodePropsResolver';
 
 /** The subset of the inner navigation object the target host relies on. */
 interface TargetNavigation {
@@ -19,15 +20,9 @@ interface TargetNavigation {
 
 /*** Render one target screen with route parameters and navigation bound to the inner Navigator. */
 export function EmbeddedTargetScreen({
-  authoringState,
-  onRenderedScreenChange,
-  onSelectionChange,
   scope,
   screenId,
 }: {
-  readonly authoringState: EmbeddedTargetAuthoringState;
-  readonly onRenderedScreenChange: (screenId: string) => void;
-  readonly onSelectionChange: (selection: EmbeddedTargetSelection | undefined) => void;
   readonly scope: EmbeddedTargetScope;
   readonly screenId: string;
 }) {
@@ -49,9 +44,34 @@ export function EmbeddedTargetScreen({
       }),
     [manifest.navigator, navigation, scope.apiExecutor],
   );
+  const { authoringOverlayAdapter, inlineEditing } = scope;
+  const authoringOverlayConfig = useMemo(
+    () =>
+      createRuntimeAuthoringOverlayConfig({
+        ...authoringOverlayAdapter,
+        // Pressing the already selected node enters inline editing when its content is authorable.
+        hitTest: (args) => {
+          const hit = authoringOverlayAdapter.hitTest?.(args) ?? false;
+          const target = { nodeId: args.componentId, screenId };
+          if (
+            hit &&
+            args.componentId === inlineEditing.selectedComponentId &&
+            resolveInlineContentSlot(manifest, target) !== undefined
+          ) {
+            inlineEditing.onBegin(target);
+          }
+          return hit;
+        },
+      }),
+    [authoringOverlayAdapter, inlineEditing, manifest, screenId],
+  );
+  const resolveNodeProps = useMemo(
+    () => createInlineEditingNodePropsResolver(manifest, screenId, inlineEditing),
+    [inlineEditing, manifest, screenId],
+  );
   const config = useMemo(
     () => ({
-      ...scope.authoringOverlayConfig,
+      ...authoringOverlayConfig,
       bindingContext: {
         ...scope.isolation.bindingContext,
         route: { name: route.name, params: route.params ?? {} },
@@ -61,34 +81,29 @@ export function EmbeddedTargetScreen({
       mediaAssets: manifest.media?.assets,
       registry: scope.registry,
       resolveEventCapability: scope.resolveEventCapability,
+      resolveNodeProps,
       resultSlots: { ...scope.isolation.resultSlots, ...scope.resultSlots },
       writeResultSlot: scope.writeResultSlot,
     }),
-    [executeCapability, manifest.media?.assets, route.name, route.params, scope],
+    [
+      authoringOverlayConfig,
+      executeCapability,
+      manifest.media?.assets,
+      resolveNodeProps,
+      route.name,
+      route.params,
+      scope,
+    ],
   );
-
-  useEffect(() => onRenderedScreenChange(screenId), [onRenderedScreenChange, screenId]);
 
   if (screen === undefined) {
     throw new Error(`Embedded target application is missing screen '${screenId}'.`);
   }
 
   return (
-    <RuntimeAuthoringOverlay
-      mode={authoringState.mode}
-      onSelectionChange={(nodeId) =>
-        onSelectionChange(nodeId === undefined ? undefined : { nodeId, screenId })
-      }
-      selectedComponentId={
-        authoringState.selection?.screenId === screenId
-          ? authoringState.selection.nodeId
-          : undefined
-      }
-    >
-      <RuntimeRendererConfigProvider value={config}>
-        <RuntimeScreen manifest={manifest} registry={scope.registry} screen={screen} />
-      </RuntimeRendererConfigProvider>
-    </RuntimeAuthoringOverlay>
+    <RuntimeRendererConfigProvider value={config}>
+      <RuntimeScreen manifest={manifest} registry={scope.registry} screen={screen} />
+    </RuntimeRendererConfigProvider>
   );
 }
 

@@ -3,20 +3,20 @@ import { expect, test } from 'bun:test';
 
 import { createProjectAuthoringStateStore } from './createProjectAuthoringStateStore';
 
-test('keeps mode and screen-qualified selection isolated for each embedded project', () => {
+test('keeps mode and selection isolated for each embedded project', () => {
   const stateAdapter = createRuntimeMemoryStateAdapter();
   const firstProject = createProjectAuthoringStateStore(stateAdapter, 'first-project');
   const secondProject = createProjectAuthoringStateStore(stateAdapter, 'second-project');
   const unsubscribe = firstProject.subscribe(() => undefined);
 
-  expect(firstProject.getSnapshot()).toEqual({ mode: 'preview', selection: undefined });
+  expect(firstProject.getSnapshot()).toEqual({ mode: 'preview', selectedComponentId: undefined });
   stateAdapter.set(['workspace', 'authoring', 'first-project', 'mode'], 'edit');
-  firstProject.setSelection({ nodeId: 'first-button', screenId: 'first-screen' });
+  firstProject.setSelectedComponentId('first-button');
 
   expect(firstProject.getSnapshot()).toEqual({
     mode: 'edit',
-    selection: { nodeId: 'first-button', screenId: 'first-screen' },
+    selectedComponentId: 'first-button',
   });
-  expect(secondProject.getSnapshot()).toEqual({ mode: 'preview', selection: undefined });
+  expect(secondProject.getSnapshot()).toEqual({ mode: 'preview', selectedComponentId: undefined });
   unsubscribe();
 });

@@ -5,7 +5,6 @@ import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
 import { EmbeddedNavigator } from '@ankhorage/navigator/embedded';
 import {
   createRuntimeApiCapabilityExecutor,
-  createRuntimeAuthoringOverlayConfig,
   createRuntimeMemoryStateAdapter,
   ManifestProvider,
   type RuntimeBindingResultCache,
@@ -14,7 +13,8 @@ import {
 } from '@ankhorage/runtime';
 import {
   createRuntimeAuthoringOverlayAdapter,
-  createZoraComponentRegistry,
+  RuntimeAuthoringOverlay,
+  ZORA_COMPONENT_REGISTRY,
   ZoraProvider,
 } from '@ankhorage/zora';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
@@ -22,11 +22,13 @@ import { useCallback, useMemo, useState } from 'react';
 
 import type {
   EmbeddedTargetAuthoringState,
+  EmbeddedTargetInlineEditing,
   EmbeddedTargetScope,
   EmbeddedTargetSelection,
 } from '@/types/embeddedTargetApplication';
 import { blankRecordValues } from '@/utils/blankRecordValues';
 
+import { commitInlineContent } from '../../domain/commitInlineContent';
 import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
 
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
@@ -35,13 +37,13 @@ const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COM
 export function EmbeddedTargetRuntime({
   authoringState,
   manifest,
+  onManifestChange,
   onSelectionChange,
-  onRenderedScreenChange,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly manifest: AppManifest;
-  readonly onRenderedScreenChange: (screenId: string) => void;
-  readonly onSelectionChange: (selection: EmbeddedTargetSelection | undefined) => void;
+  readonly onManifestChange: (manifest: AppManifest) => void;
+  readonly onSelectionChange: (componentId: string | undefined) => void;
 }) {
   const inheritedConfig = useRuntimeRendererConfig();
   const [resultSlots, setResultSlots] = useState<RuntimeBindingResultCache>({});
@@ -49,13 +51,31 @@ export function EmbeddedTargetRuntime({
     setResultSlots((current) => ({ ...current, [slot]: value }));
   }, []);
   const plan = useMemo(() => resolveExpoRuntimePlan(manifest), [manifest]);
-  const registry = useMemo(createZoraComponentRegistry, []);
-  const authoringOverlayConfig = useMemo(
-    () =>
-      createRuntimeAuthoringOverlayConfig(
-        createRuntimeAuthoringOverlayAdapter({ mode: authoringState.mode }),
-      ),
+  const registry = ZORA_COMPONENT_REGISTRY;
+  const authoringOverlayAdapter = useMemo(
+    () => createRuntimeAuthoringOverlayAdapter({ mode: authoringState.mode }),
     [authoringState.mode],
+  );
+  const [editing, setEditing] = useState<EmbeddedTargetSelection>();
+  // Editing is only meaningful for the selected node in Edit mode, so it is derived, not synchronized.
+  const activeEditing =
+    authoringState.mode === 'edit' && editing?.nodeId === authoringState.selectedComponentId
+      ? editing
+      : undefined;
+  const inlineEditing = useMemo<EmbeddedTargetInlineEditing>(
+    () => ({
+      editing: activeEditing,
+      onBegin: setEditing,
+      onCancel: () => setEditing(undefined),
+      onCommit: (value) => {
+        setEditing(undefined);
+        if (activeEditing === undefined) return;
+        const updated = commitInlineContent(manifest, activeEditing, value);
+        if (updated !== undefined && updated !== manifest) onManifestChange(updated);
+      },
+      selectedComponentId: authoringState.selectedComponentId,
+    }),
+    [activeEditing, authoringState.selectedComponentId, manifest, onManifestChange],
   );
   // A target-owned adapter prevents the target from falling back to Studio's inherited state.
   const stateAdapter = useMemo(createRuntimeMemoryStateAdapter, []);
@@ -81,7 +101,8 @@ export function EmbeddedTargetRuntime({
   const scope = useMemo<EmbeddedTargetScope>(
     () => ({
       apiExecutor,
-      authoringOverlayConfig,
+      authoringOverlayAdapter,
+      inlineEditing,
       isolation: {
         bindingContext: blankRecordValues(inheritedConfig.bindingContext),
         capabilityValues: blankRecordValues(inheritedConfig.capabilityValues),
@@ -95,10 +116,11 @@ export function EmbeddedTargetRuntime({
     }),
     [
       apiExecutor,
-      authoringOverlayConfig,
+      authoringOverlayAdapter,
       inheritedConfig.bindingContext,
       inheritedConfig.capabilityValues,
       inheritedConfig.resultSlots,
+      inlineEditing,
       manifest,
       registry,
       resultSlots,
@@ -113,18 +135,18 @@ export function EmbeddedTargetRuntime({
     >
       <ExpoRuntimeProviders providers={plan.providers}>
         <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
-          <EmbeddedNavigator
-            manifest={manifest.navigator}
-            renderScreen={({ screenId }) => (
-              <EmbeddedTargetScreen
-                authoringState={authoringState}
-                onRenderedScreenChange={onRenderedScreenChange}
-                onSelectionChange={onSelectionChange}
-                scope={scope}
-                screenId={screenId}
-              />
-            )}
-          />
+          <RuntimeAuthoringOverlay
+            mode={authoringState.mode}
+            onSelectionChange={onSelectionChange}
+            selectedComponentId={authoringState.selectedComponentId}
+          >
+            <EmbeddedNavigator
+              manifest={manifest.navigator}
+              renderScreen={({ screenId }) => (
+                <EmbeddedTargetScreen scope={scope} screenId={screenId} />
+              )}
+            />
+          </RuntimeAuthoringOverlay>
         </ManifestProvider>
       </ExpoRuntimeProviders>
     </ZoraProvider>

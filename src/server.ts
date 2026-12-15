@@ -222,7 +222,7 @@ function createStudioOperationHandlers(input: {
       const materializer = createExpoProjectMaterializer({
         navigator: {
           bindings: { guards: {}, screens: {} },
-          expoRouterVersion: '57.0.31',
+          expoRouterVersion: '58.1.0',
           platform: 'web',
         },
         targetDirectory,

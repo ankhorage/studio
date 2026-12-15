@@ -1,30 +1,48 @@
 import type { AppManifest } from '@ankhorage/contracts';
 import type {
   ComponentRegistry,
+  RuntimeAuthoringMode,
+  RuntimeAuthoringOverlayAdapter,
   RuntimeBindingResultCache,
   RuntimeBindingResultWriter,
   RuntimeCapabilityExecutor,
   RuntimeEventCapabilityResolver,
   RuntimeRendererConfig,
 } from '@ankhorage/runtime';
-import type { RuntimeAuthoringMode } from '@ankhorage/runtime';
 
 /** Controlled authoring state for one project embedded in the Studio workspace. */
 export interface EmbeddedTargetAuthoringState {
   readonly mode: RuntimeAuthoringMode;
-  readonly selection?: EmbeddedTargetSelection;
+  readonly selectedComponentId?: string;
 }
 
-/** The canonical manifest location selected through the embedded Runtime authoring overlay. */
+/** A node qualified by the canonical manifest screen that renders it. */
 export interface EmbeddedTargetSelection {
   readonly nodeId: string;
   readonly screenId: string;
 }
 
+/** The literal content slot of a node and the prop through which Runtime renders it. */
+export interface EmbeddedTargetInlineContentSlot {
+  readonly property: string;
+  readonly renderProperty: string;
+  readonly value: string;
+}
+
+/** Inline editing coordination shared by every screen of one mounted target application. */
+export interface EmbeddedTargetInlineEditing {
+  readonly editing: EmbeddedTargetSelection | undefined;
+  readonly selectedComponentId: string | undefined;
+  readonly onBegin: (target: EmbeddedTargetSelection) => void;
+  readonly onCancel: () => void;
+  readonly onCommit: (value: string) => void;
+}
+
 /** Runtime state and ports owned by exactly one mounted target application. */
 export interface EmbeddedTargetScope {
   readonly apiExecutor: RuntimeCapabilityExecutor;
-  readonly authoringOverlayConfig: Pick<RuntimeRendererConfig, 'disableActions' | 'wrapNode'>;
+  readonly authoringOverlayAdapter: RuntimeAuthoringOverlayAdapter;
+  readonly inlineEditing: EmbeddedTargetInlineEditing;
   /** Hides Studio's inherited Runtime scope from the target without mutating Studio. */
   readonly isolation: Pick<
     RuntimeRendererConfig,
