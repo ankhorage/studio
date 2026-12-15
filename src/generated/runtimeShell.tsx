@@ -15,8 +15,16 @@ import {
   type RuntimeApiOperationTransport,
   RuntimeRendererConfigProvider,
 } from '@ankhorage/runtime';
-import { createZoraComponentRegistry, ZoraProvider } from '@ankhorage/zora';
+import { Button, ButtonGroup } from '@ankhorage/zora/button';
+import { Card } from '@ankhorage/zora/card';
+import { Screen } from '@ankhorage/zora/layout';
+import { MasterDetail } from '@ankhorage/zora/master-detail';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
+import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
+import { Heading, Text } from '@ankhorage/zora/text';
+import { TextInput } from '@ankhorage/zora/text-input';
+import { ZoraProvider } from '@ankhorage/zora/theme';
+import { View } from '@ankhorage/zora/view';
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
@@ -24,7 +32,17 @@ import { useMemo } from 'react';
 import runtimeManifest from '../ankh.manifest';
 
 const manifest = runtimeManifest;
-const runtimeComponentRegistry = createZoraComponentRegistry();
+const runtimeComponentRegistry = createZoraComponentRegistry({
+  Button,
+  ButtonGroup,
+  Card,
+  Screen,
+  MasterDetail,
+  Heading,
+  Text,
+  TextInput,
+  View,
+});
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
   apis: manifest.infra.apis ?? {},

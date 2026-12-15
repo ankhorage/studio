@@ -14,8 +14,8 @@ import {
 } from '@ankhorage/runtime';
 import {
   createRuntimeAuthoringOverlayAdapter,
-  createZoraComponentRegistry,
   RuntimeAuthoringOverlay,
+  ZORA_COMPONENT_REGISTRY,
   ZoraProvider,
 } from '@ankhorage/zora';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
@@ -47,7 +47,7 @@ export function EmbeddedTargetRuntime({
     setResultSlots((current) => ({ ...current, [slot]: value }));
   }, []);
   const plan = useMemo(() => resolveExpoRuntimePlan(manifest), [manifest]);
-  const registry = useMemo(createZoraComponentRegistry, []);
+  const registry = ZORA_COMPONENT_REGISTRY;
   const authoringOverlayConfig = useMemo(
     () =>
       createRuntimeAuthoringOverlayConfig(

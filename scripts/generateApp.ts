@@ -56,9 +56,9 @@ async function generateAppAsync(): Promise<void> {
       { relativePath: 'src/ankh.manifest.ts', source: createManifestSource(manifest) },
     ]),
     writeGeneratedFilesAsync(
-      runtimeSources.files
-        .filter((file) => !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath))
-        .map(normalizeGeneratedSource),
+      runtimeSources.files.filter(
+        (file) => !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath),
+      ),
     ),
     writeGeneratedFilesAsync(
       navigator.files.map((file) => ({ relativePath: file.path, source: file.contents })),
@@ -84,41 +84,6 @@ const manifest: AppManifest = ${JSON.stringify(manifest, undefined, 2)};
 
 export default manifest;
 `;
-}
-
-/** Compose Studio's host registry into the owner-generated screens without changing Runtime behavior. */
-function normalizeGeneratedSource(file: {
-  readonly relativePath: string;
-  readonly source: string;
-}) {
-  return file.relativePath === 'src/generated/runtimeManifestScreens.tsx'
-    ? {
-        ...file,
-        source: composeStudioRegistry(
-          file.source
-            .replace("import type { AppManifest } from '@ankhorage/contracts';\n", '')
-            .replace(
-              'const manifest: AppManifest = runtimeManifest;',
-              'const manifest = runtimeManifest;',
-            ),
-        ),
-      }
-    : file;
-}
-
-/** Swap the owner-generated ZORA registry for Studio's host registry, failing if the owner output changed. */
-function composeStudioRegistry(source: string): string {
-  const zoraImport = "import { createZoraComponentRegistry } from '@ankhorage/zora';";
-  const zoraRegistry = 'const registry = createZoraComponentRegistry();';
-  if (!source.includes(zoraImport) || !source.includes(zoraRegistry)) {
-    throw new Error('Expo Runtime screen output no longer declares the ZORA component registry.');
-  }
-  return source
-    .replace(
-      zoraImport,
-      "import { createStudioComponentRegistry } from '@/features/embedded-target-application/composition/createStudioComponentRegistry';",
-    )
-    .replace(zoraRegistry, 'const registry = createStudioComponentRegistry();');
 }
 
 /** Read the installed Expo Router version used by Navigator's release-compatible planner. */
