@@ -18,6 +18,15 @@ const UNUSED_GENERATED_RUNTIME_MODULES: ReadonlySet<string> = new Set([
   'src/generated/runtimeNavigatorAppearance.ts',
 ]);
 
+const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
+  {
+    exportName: 'EmbeddedTargetApplication',
+    moduleSpecifier:
+      '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication',
+    type: 'EmbeddedTargetApplication',
+  },
+] as const;
+
 /** Generate the Runtime and Navigator files directly from Studio's canonical manifest. */
 async function generateAppAsync(): Promise<void> {
   const manifest = await readCanonicalManifestAsync();
@@ -25,6 +34,7 @@ async function generateAppAsync(): Promise<void> {
   assertNoErrors(runtimePlan.diagnostics);
 
   const runtimeSources = resolveExpoRuntimeGeneratedAppSources(manifest, runtimePlan, {
+    componentRegistryEntries: STUDIO_COMPONENT_REGISTRY_ENTRIES,
     manifestModuleSpecifier: '../ankh.manifest',
     screenModuleSpecifier: '@/generated/runtimeManifestScreens',
   });
@@ -44,9 +54,9 @@ async function generateAppAsync(): Promise<void> {
   });
   assertNoErrors(navigator.diagnostics);
 
-  const shell = resolveExpoRuntimeGeneratedAppScaffold(manifest, runtimePlan).files.find(
-    (file) => file.relativePath === 'src/generated/runtimeShell.tsx',
-  );
+  const shell = resolveExpoRuntimeGeneratedAppScaffold(manifest, runtimePlan, {
+    componentRegistryEntries: STUDIO_COMPONENT_REGISTRY_ENTRIES,
+  }).files.find((file) => file.relativePath === 'src/generated/runtimeShell.tsx');
   if (shell === undefined) {
     throw new Error('Expo Runtime did not generate the required Runtime shell.');
   }
@@ -56,9 +66,9 @@ async function generateAppAsync(): Promise<void> {
       { relativePath: 'src/ankh.manifest.ts', source: createManifestSource(manifest) },
     ]),
     writeGeneratedFilesAsync(
-      runtimeSources.files
-        .filter((file) => !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath))
-        .map(normalizeGeneratedSource),
+      runtimeSources.files.filter(
+        (file) => !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath),
+      ),
     ),
     writeGeneratedFilesAsync(
       navigator.files.map((file) => ({ relativePath: file.path, source: file.contents })),
@@ -84,41 +94,6 @@ const manifest: AppManifest = ${JSON.stringify(manifest, undefined, 2)};
 
 export default manifest;
 `;
-}
-
-/** Compose Studio's host registry into the owner-generated screens without changing Runtime behavior. */
-function normalizeGeneratedSource(file: {
-  readonly relativePath: string;
-  readonly source: string;
-}) {
-  return file.relativePath === 'src/generated/runtimeManifestScreens.tsx'
-    ? {
-        ...file,
-        source: composeStudioRegistry(
-          file.source
-            .replace("import type { AppManifest } from '@ankhorage/contracts';\n", '')
-            .replace(
-              'const manifest: AppManifest = runtimeManifest;',
-              'const manifest = runtimeManifest;',
-            ),
-        ),
-      }
-    : file;
-}
-
-/** Swap the owner-generated ZORA registry for Studio's host registry, failing if the owner output changed. */
-function composeStudioRegistry(source: string): string {
-  const zoraImport = "import { createZoraComponentRegistry } from '@ankhorage/zora';";
-  const zoraRegistry = 'const registry = createZoraComponentRegistry();';
-  if (!source.includes(zoraImport) || !source.includes(zoraRegistry)) {
-    throw new Error('Expo Runtime screen output no longer declares the ZORA component registry.');
-  }
-  return source
-    .replace(
-      zoraImport,
-      "import { createStudioComponentRegistry } from '@/features/embedded-target-application/composition/createStudioComponentRegistry';",
-    )
-    .replace(zoraRegistry, 'const registry = createStudioComponentRegistry();');
 }
 
 /** Read the installed Expo Router version used by Navigator's release-compatible planner. */
