@@ -18,6 +18,15 @@ const UNUSED_GENERATED_RUNTIME_MODULES: ReadonlySet<string> = new Set([
   'src/generated/runtimeNavigatorAppearance.ts',
 ]);
 
+const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
+  {
+    exportName: 'EmbeddedTargetApplication',
+    moduleSpecifier:
+      '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication',
+    type: 'EmbeddedTargetApplication',
+  },
+] as const;
+
 /** Generate the Runtime and Navigator files directly from Studio's canonical manifest. */
 async function generateAppAsync(): Promise<void> {
   const manifest = await readCanonicalManifestAsync();
@@ -25,6 +34,7 @@ async function generateAppAsync(): Promise<void> {
   assertNoErrors(runtimePlan.diagnostics);
 
   const runtimeSources = resolveExpoRuntimeGeneratedAppSources(manifest, runtimePlan, {
+    componentRegistryEntries: STUDIO_COMPONENT_REGISTRY_ENTRIES,
     manifestModuleSpecifier: '../ankh.manifest',
     screenModuleSpecifier: '@/generated/runtimeManifestScreens',
   });
@@ -44,9 +54,9 @@ async function generateAppAsync(): Promise<void> {
   });
   assertNoErrors(navigator.diagnostics);
 
-  const shell = resolveExpoRuntimeGeneratedAppScaffold(manifest, runtimePlan).files.find(
-    (file) => file.relativePath === 'src/generated/runtimeShell.tsx',
-  );
+  const shell = resolveExpoRuntimeGeneratedAppScaffold(manifest, runtimePlan, {
+    componentRegistryEntries: STUDIO_COMPONENT_REGISTRY_ENTRIES,
+  }).files.find((file) => file.relativePath === 'src/generated/runtimeShell.tsx');
   if (shell === undefined) {
     throw new Error('Expo Runtime did not generate the required Runtime shell.');
   }

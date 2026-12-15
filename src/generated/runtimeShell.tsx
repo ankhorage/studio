@@ -29,6 +29,8 @@ import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 
+import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
+
 import runtimeManifest from '../ankh.manifest';
 
 const manifest = runtimeManifest;
@@ -42,6 +44,7 @@ const runtimeComponentRegistry = createZoraComponentRegistry({
   Text,
   TextInput,
   View,
+  EmbeddedTargetApplication: GeneratedApplicationComponent0,
 });
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({

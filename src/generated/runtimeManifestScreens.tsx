@@ -9,6 +9,8 @@ import { Heading, Text } from '@ankhorage/zora/text';
 import { TextInput } from '@ankhorage/zora/text-input';
 import { View } from '@ankhorage/zora/view';
 
+import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
+
 import runtimeManifest from '../ankh.manifest';
 
 const manifest: AppManifest = runtimeManifest;
@@ -22,6 +24,7 @@ const registry = createZoraComponentRegistry({
   Text,
   TextInput,
   View,
+  EmbeddedTargetApplication: GeneratedApplicationComponent0,
 });
 
 function createManifestScreen(screenId: string) {
