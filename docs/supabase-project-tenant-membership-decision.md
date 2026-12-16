@@ -1,6 +1,7 @@
-# Supabase project tenant-membership decision
+# Supabase project authorization decision
 
-Projects PR #56 defines the portable project-record envelope that Studio will persist through the published caller-scoped `@ankhorage/db-supabase` adapter:
+The application-owned `public.projects` migration persists the exact published
+`@ankhorage/projects` 0.12.0 record envelope:
 
 - `id`: tenant-qualified text primary key
 - `tenantId`: text
@@ -8,10 +9,37 @@ Projects PR #56 defines the portable project-record envelope that Studio will pe
 - `version`: integer
 - `project`: JSONB
 
-Studio does not yet have an authoritative mapping from the authenticated Supabase subject to that `tenantId`. Its current API intentionally composes only a loopback-local filesystem repository, and no Studio migration, cloud identity boundary, or membership relation exists in this repository.
+Studio remains provider-neutral for authentication, authorization, project ownership, and tenant
+access. A Supabase membership table is neither required nor the canonical authorization model.
 
-The required owner decision is a server-maintained, authoritative membership relation that identifies which `auth.users.id` values belong to each immutable text tenant ID. The decision must also establish the intended create/read/update/delete eligibility and revocation semantics, and identify the schema/owner through which Studio row-level-security policies may query that relation.
+The published provider boundaries establish these responsibilities:
 
-Until that decision exists, Studio must not add the application-owned project migration. A frontend tenant claim, user-editable JWT metadata, newly invented membership table, or service-role bypass would not establish verified tenant membership. The published db-supabase adapter remains the required future boundary: the trusted host passes the already verified caller access token to it so Supabase RLS evaluates the caller identity.
+- `@ankhorage/auth` authenticates a caller through its provider-neutral server-caller port.
+- A configured authentication adapter, such as `@ankhorage/auth-supabase`, verifies the opaque
+  credential at the server boundary.
+- The configured authorization provider decides project and tenant operations from a
+  server-resolved principal, resource, and tenant context. It also authorizes permission grants
+  and revocations.
+- `@ankhorage/projects` receives a server-verified tenant ID and remains independent of both
+  providers.
+- `@ankhorage/db-supabase` can forward the verified caller access token to Supabase so RLS evaluates
+  that caller rather than the anonymous role.
 
-Once the membership owner publishes this mapping, Studio can add one application-owned migration with the envelope above, RLS enabled, and authenticated SELECT, INSERT, UPDATE, and DELETE policies. Each policy must verify membership through the authoritative relation; UPDATE must preserve the record identity and tenant scope through both its visibility and new-row checks. This document deliberately does not define a substitute policy or begin Studio Phase B.
+The published `@ankhorage/authz-cerbos` 0.2.0 adapter does not yet expose generic project CRUD,
+tenant-list, or permission-grant/revocation authorization. Its only published decision surface is
+the trusted external API broker's `execute` action. Consequently Studio cannot safely derive RLS
+policies or database grants for project listing, reads, mutations, or authorization administration
+from the configured provider.
+
+The migration therefore enables RLS and revokes direct `anon` and `authenticated` table access;
+it deliberately creates no permissive policy. This is fail-closed schema preparation, not cloud-host
+integration. It prevents direct client access without inventing a Supabase identity mapping,
+hardcoded roles, blanket authenticated-user access, or a service-role bypass.
+
+The exact owner gap is a published authorization-provider capability that lets a trusted Studio host
+authorize project and tenant list/read/create/update/delete plus grant/revoke operations, and securely
+enforce those decisions for caller-scoped Supabase access. Once available, the host can resolve all
+resource context server-side, authorize each operation before creating the caller-scoped
+`@ankhorage/db-supabase` adapter, and add matching least-privilege RLS policies and grants. That
+future composition must not trust frontend authorization claims or make Projects depend on either
+provider.
