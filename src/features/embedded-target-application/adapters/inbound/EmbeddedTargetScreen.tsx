@@ -1,10 +1,16 @@
-import { RuntimeRendererConfigProvider, RuntimeScreen } from '@ankhorage/runtime';
+import {
+  createRuntimeAuthoringOverlayConfig,
+  RuntimeRendererConfigProvider,
+  RuntimeScreen,
+} from '@ankhorage/runtime';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useMemo } from 'react';
 
 import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 
 import { createTargetCapabilityExecutor } from '../../application/createTargetCapabilityExecutor';
+import { resolveInlineContentSlot } from '../../domain/resolveInlineContentSlot';
+import { createInlineEditingNodePropsResolver } from './createInlineEditingNodePropsResolver';
 
 /** The subset of the inner navigation object the target host relies on. */
 interface TargetNavigation {
@@ -38,9 +44,34 @@ export function EmbeddedTargetScreen({
       }),
     [manifest.navigator, navigation, scope.apiExecutor],
   );
+  const { authoringOverlayAdapter, inlineEditing } = scope;
+  const authoringOverlayConfig = useMemo(
+    () =>
+      createRuntimeAuthoringOverlayConfig({
+        ...authoringOverlayAdapter,
+        // Pressing the already selected node enters inline editing when its content is authorable.
+        hitTest: (args) => {
+          const hit = authoringOverlayAdapter.hitTest?.(args) ?? false;
+          const target = { nodeId: args.componentId, screenId };
+          if (
+            hit &&
+            args.componentId === inlineEditing.selectedComponentId &&
+            resolveInlineContentSlot(manifest, target) !== undefined
+          ) {
+            inlineEditing.onBegin(target);
+          }
+          return hit;
+        },
+      }),
+    [authoringOverlayAdapter, inlineEditing, manifest, screenId],
+  );
+  const resolveNodeProps = useMemo(
+    () => createInlineEditingNodePropsResolver(manifest, screenId, inlineEditing),
+    [inlineEditing, manifest, screenId],
+  );
   const config = useMemo(
     () => ({
-      ...scope.authoringOverlayConfig,
+      ...authoringOverlayConfig,
       bindingContext: {
         ...scope.isolation.bindingContext,
         route: { name: route.name, params: route.params ?? {} },
@@ -50,10 +81,19 @@ export function EmbeddedTargetScreen({
       mediaAssets: manifest.media?.assets,
       registry: scope.registry,
       resolveEventCapability: scope.resolveEventCapability,
+      resolveNodeProps,
       resultSlots: { ...scope.isolation.resultSlots, ...scope.resultSlots },
       writeResultSlot: scope.writeResultSlot,
     }),
-    [executeCapability, manifest.media?.assets, route.name, route.params, scope],
+    [
+      authoringOverlayConfig,
+      executeCapability,
+      manifest.media?.assets,
+      resolveNodeProps,
+      route.name,
+      route.params,
+      scope,
+    ],
   );
 
   if (screen === undefined) {

@@ -5,7 +5,6 @@ import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
 import { EmbeddedNavigator } from '@ankhorage/navigator/embedded';
 import {
   createRuntimeApiCapabilityExecutor,
-  createRuntimeAuthoringOverlayConfig,
   createRuntimeMemoryStateAdapter,
   ManifestProvider,
   type RuntimeBindingResultCache,
@@ -23,10 +22,13 @@ import { useCallback, useMemo, useState } from 'react';
 
 import type {
   EmbeddedTargetAuthoringState,
+  EmbeddedTargetInlineEditing,
   EmbeddedTargetScope,
+  EmbeddedTargetSelection,
 } from '@/types/embeddedTargetApplication';
 import { blankRecordValues } from '@/utils/blankRecordValues';
 
+import { commitInlineContent } from '../../domain/commitInlineContent';
 import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
 
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
@@ -35,10 +37,12 @@ const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COM
 export function EmbeddedTargetRuntime({
   authoringState,
   manifest,
+  onManifestChange,
   onSelectionChange,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly manifest: AppManifest;
+  readonly onManifestChange: (manifest: AppManifest) => void;
   readonly onSelectionChange: (componentId: string | undefined) => void;
 }) {
   const inheritedConfig = useRuntimeRendererConfig();
@@ -48,12 +52,30 @@ export function EmbeddedTargetRuntime({
   }, []);
   const plan = useMemo(() => resolveExpoRuntimePlan(manifest), [manifest]);
   const registry = ZORA_COMPONENT_REGISTRY;
-  const authoringOverlayConfig = useMemo(
-    () =>
-      createRuntimeAuthoringOverlayConfig(
-        createRuntimeAuthoringOverlayAdapter({ mode: authoringState.mode }),
-      ),
+  const authoringOverlayAdapter = useMemo(
+    () => createRuntimeAuthoringOverlayAdapter({ mode: authoringState.mode }),
     [authoringState.mode],
+  );
+  const [editing, setEditing] = useState<EmbeddedTargetSelection>();
+  // Editing is only meaningful for the selected node in Edit mode, so it is derived, not synchronized.
+  const activeEditing =
+    authoringState.mode === 'edit' && editing?.nodeId === authoringState.selectedComponentId
+      ? editing
+      : undefined;
+  const inlineEditing = useMemo<EmbeddedTargetInlineEditing>(
+    () => ({
+      editing: activeEditing,
+      onBegin: setEditing,
+      onCancel: () => setEditing(undefined),
+      onCommit: (value) => {
+        setEditing(undefined);
+        if (activeEditing === undefined) return;
+        const updated = commitInlineContent(manifest, activeEditing, value);
+        if (updated !== undefined && updated !== manifest) onManifestChange(updated);
+      },
+      selectedComponentId: authoringState.selectedComponentId,
+    }),
+    [activeEditing, authoringState.selectedComponentId, manifest, onManifestChange],
   );
   // A target-owned adapter prevents the target from falling back to Studio's inherited state.
   const stateAdapter = useMemo(createRuntimeMemoryStateAdapter, []);
@@ -79,7 +101,8 @@ export function EmbeddedTargetRuntime({
   const scope = useMemo<EmbeddedTargetScope>(
     () => ({
       apiExecutor,
-      authoringOverlayConfig,
+      authoringOverlayAdapter,
+      inlineEditing,
       isolation: {
         bindingContext: blankRecordValues(inheritedConfig.bindingContext),
         capabilityValues: blankRecordValues(inheritedConfig.capabilityValues),
@@ -93,10 +116,11 @@ export function EmbeddedTargetRuntime({
     }),
     [
       apiExecutor,
-      authoringOverlayConfig,
+      authoringOverlayAdapter,
       inheritedConfig.bindingContext,
       inheritedConfig.capabilityValues,
       inheritedConfig.resultSlots,
+      inlineEditing,
       manifest,
       registry,
       resultSlots,
