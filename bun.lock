@@ -11,7 +11,7 @@
         "@ankhorage/navigator": "^3.10.1",
         "@ankhorage/permissions": "^0.3.36",
         "@ankhorage/projects": "^0.11.5",
-        "@ankhorage/runtime": "^6.1.0",
+        "@ankhorage/runtime": "^6.1.1",
         "@ankhorage/templates": "^13.4.8",
         "@ankhorage/zora": "^32.7.0",
         "@expo/metro-runtime": "~58.0.19",
@@ -94,7 +94,7 @@
 
     "@ankhorage/rules-repository": ["@ankhorage/rules-repository@0.7.0", "", { "dependencies": { "@ankhorage/contracts": "^28.7.0", "@ankhorage/rules": "^0.6.0" } }, "sha512-yjZiacE1X6c1G5BrtKrCUJKVOMTMPydy92KEzSuc5av2ZXpzb4Y6RJrLs/W73ZXHsD2T8Z9oZUx6qx2zwlrRxA=="],
 
-    "@ankhorage/runtime": ["@ankhorage/runtime@6.1.0", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.1.0", "@ankhorage/data-sources": "^2.4.3", "@ankhorage/flow": "^0.12.0", "@ankhorage/utility": "^1.12.0" }, "peerDependencies": { "react": ">=19.2.0 <20", "react-native": ">=0.86.0 <0.89", "react-native-web": "~0.21.4" }, "optionalPeers": ["react-native-web"] }, "sha512-PCeu8G0uwdv4QTsH2+ZCjfc/8JUUJfgUnTal4uy7PmxLlXFbfeiAldXowuQSYZxBzez7RFpwiZioAck7ymi96g=="],
+    "@ankhorage/runtime": ["@ankhorage/runtime@6.1.1", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.2.0", "@ankhorage/data-sources": "^2.4.3", "@ankhorage/flow": "^0.12.0", "@ankhorage/utility": "^1.12.0" }, "peerDependencies": { "react": ">=19.2.0 <20", "react-native": ">=0.86.0 <0.89", "react-native-web": "~0.21.4" }, "optionalPeers": ["react-native-web"] }, "sha512-j5os2wUlB4ZmPMJ3PzHP0HxFKX02s3SYJAq8OdnT2ng9akqJWtZCYUGyQIc64jJvlAtsl77Z/2nYdN1DXupflg=="],
 
     "@ankhorage/secrets": ["@ankhorage/secrets@0.3.2", "", { "dependencies": { "@ankhorage/capability": "^0.2.2", "@ankhorage/contracts": "^26.0.0" } }, "sha512-W6+LozWv47Qqiv4nZLlHHNLfvwbpGpshTLSR0a6YzwiTQc3kOpnQln0MuNAPcEWtuHMxdMleUm0U78nc49X6FQ=="],
 
