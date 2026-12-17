@@ -1,4 +1,9 @@
-import type { AuthorizationDecision } from '@ankhorage/contracts/authorization';
+import type {
+  AuthorizationAttributes,
+  AuthorizationDecision,
+  AuthorizationDecisionRequest,
+  AuthorizationPrincipal,
+} from '@ankhorage/contracts/authorization';
 import type { Project, ProjectRepository } from '@ankhorage/projects';
 
 import { createAuthorizationResource, isQualifyingTenantId } from '../domain/projectResources';
@@ -55,29 +60,114 @@ function isNonBlankString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-/*** Check that an injected value carries a string principal id. */
-function isPrincipal(value: unknown): value is VerifiedStudioContext['principal'] {
-  return isRecord(value) && typeof value.id === 'string';
-}
-
 /*** Check that an injected value is a provider decision object. */
 function isDecision(value: unknown): value is AuthorizationDecision {
   return isRecord(value);
 }
 
+type SerializableValue = AuthorizationAttributes[string];
+const unsafe = Symbol('unsafe');
+type Snapshot = SerializableValue | typeof unsafe;
+const maxSnapshotDepth = 32;
+
+/*** Detect a plain data object: no exotic prototype, accessors or symbol keys. */
+function isPlainObject(value: unknown): value is Readonly<Record<string, unknown>> {
+  if (!isRecord(value)) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return (
+    (prototype === Object.prototype || prototype === null) &&
+    Object.getOwnPropertySymbols(value).length === 0
+  );
+}
+
+/*** Read one own data property without invoking accessors; undefined means it is not plain data. */
+function readOwnData(source: object, key: string): Readonly<{ value: unknown }> | undefined {
+  const descriptor = Object.getOwnPropertyDescriptor(source, key);
+  return descriptor !== undefined && 'value' in descriptor
+    ? { value: descriptor.value }
+    : undefined;
+}
+
+/*** Snapshot every listed child as a key/value pair, or report the whole collection unsafe. */
+function snapshotChildren(
+  source: object,
+  keys: readonly string[],
+  path: readonly object[],
+): readonly (readonly [string, SerializableValue])[] | typeof unsafe {
+  const entries = keys.map((key) => {
+    const own = readOwnData(source, key);
+    return [key, own === undefined ? unsafe : snapshotValue(own.value, path)] as const;
+  });
+  const isSafe = (
+    entry: readonly [string, Snapshot],
+  ): entry is readonly [string, SerializableValue] => entry[1] !== unsafe;
+  return entries.every(isSafe) ? entries : unsafe;
+}
+
+/*** Deep-copy serializable data into an independent frozen value; cycles, depth and host objects are unsafe. */
+function snapshotValue(value: unknown, ancestors: readonly object[]): Snapshot {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : unsafe;
+  if (typeof value !== 'object') return unsafe;
+  if (ancestors.length >= maxSnapshotDepth || ancestors.includes(value)) return unsafe;
+  const path = [...ancestors, value];
+  if (Array.isArray(value)) {
+    if (Object.getPrototypeOf(value) !== Array.prototype) return unsafe;
+    const keys = Array.from({ length: value.length }, (_, index) => String(index));
+    const items = snapshotChildren(value, keys, path);
+    return items === unsafe ? unsafe : Object.freeze(items.map(([, item]) => item));
+  }
+  if (!isPlainObject(value)) return unsafe;
+  const entries = snapshotChildren(value, Object.keys(value), path);
+  return entries === unsafe ? unsafe : Object.freeze(Object.fromEntries(entries));
+}
+
+/*** Snapshot optional authorization attributes; undefined input is absent, anything else must be a serializable record. */
+function readAttributes(
+  value: unknown,
+): Readonly<{ ok: false }> | Readonly<{ ok: true; value: AuthorizationAttributes | undefined }> {
+  if (value === undefined) return { ok: true, value: undefined };
+  if (!isPlainObject(value)) return { ok: false };
+  const snapshot = snapshotValue(value, []);
+  return snapshot === unsafe
+    ? { ok: false }
+    : { ok: true, value: snapshot as AuthorizationAttributes };
+}
+
+/*** Snapshot optional principal roles; undefined input is absent, anything else must be a string array. */
+function readRoles(
+  value: unknown,
+): Readonly<{ ok: false }> | Readonly<{ ok: true; value: readonly string[] | undefined }> {
+  if (value === undefined) return { ok: true, value: undefined };
+  const snapshot = snapshotValue(value, []);
+  return Array.isArray(snapshot) && snapshot.every((role) => typeof role === 'string')
+    ? { ok: true, value: snapshot }
+    : { ok: false };
+}
+
+/*** Validate and snapshot the complete principal contract; undefined means it cannot be trusted. */
+function readPrincipal(value: unknown): AuthorizationPrincipal | undefined {
+  if (!isPlainObject(value) || typeof value.id !== 'string') return undefined;
+  const attributes = readAttributes(value.attributes);
+  const roles = readRoles(value.roles);
+  if (!attributes.ok || !roles.ok) return undefined;
+  return Object.freeze({
+    id: value.id,
+    ...(attributes.value === undefined ? {} : { attributes: attributes.value }),
+    ...(roles.value === undefined ? {} : { roles: roles.value }),
+  });
+}
+
 /*** Validate and snapshot a resolved context; undefined means the shape cannot be trusted. */
 function readVerifiedContext(value: unknown): VerifiedStudioContext | undefined {
-  if (!isRecord(value) || !isPrincipal(value.principal)) return undefined;
-  if (typeof value.tenantId !== 'string') return undefined;
-  if (value.attributes !== undefined && !isRecord(value.attributes)) return undefined;
+  if (!isPlainObject(value) || typeof value.tenantId !== 'string') return undefined;
+  const principal = readPrincipal(value.principal);
+  const attributes = readAttributes(value.attributes);
+  if (principal === undefined || !attributes.ok) return undefined;
   return Object.freeze({
-    principal: Object.freeze({ ...value.principal }),
+    principal,
     tenantId: value.tenantId,
-    ...(value.attributes === undefined
-      ? {}
-      : {
-          attributes: Object.freeze({ ...value.attributes }) as VerifiedStudioContext['attributes'],
-        }),
+    ...(attributes.value === undefined ? {} : { attributes: attributes.value }),
   });
 }
 
@@ -133,12 +223,18 @@ async function decideAsync(
 ): Promise<StudioAccessResult<Parameters<CloudStudioCapabilities['issueCredentialAsync']>[0]>> {
   const resource = createAuthorizationResource(context.tenantId, operation.scope);
   if (resource === undefined) return refuse(forbidden);
-  const request = {
+  // Freeze the whole request so a provider cannot alter what credential issuance later receives.
+  const request: AuthorizationDecisionRequest = Object.freeze({
     action: operation.action,
     principal: context.principal,
-    resource,
+    resource: Object.freeze({
+      ...resource,
+      ...(resource.attributes === undefined
+        ? {}
+        : { attributes: Object.freeze({ ...resource.attributes }) }),
+    }),
     ...(context.attributes === undefined ? {} : { context: context.attributes }),
-  };
+  });
   // A malformed or failed provider answer throws inside the guard and is refused as unavailable.
   const decided = await guardAsync(async () => {
     const decision: unknown = await capabilities.authorization.decideAsync(request);

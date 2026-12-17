@@ -445,6 +445,140 @@ test('refuses malformed contexts before authorization or persistence', async () 
   }
 });
 
+/*** Build an object whose property is an accessor rather than plain data. */
+const withAccessor = (): Record<string, unknown> =>
+  Object.defineProperty({}, 'secret', { enumerable: true, get: () => 'x' });
+/*** Build a self-referencing attribute record. */
+const cyclic = (): Record<string, unknown> => {
+  const value: Record<string, unknown> = {};
+  value.self = value;
+  return value;
+};
+
+test('refuses malformed optional principal and attribute fields before any side effect', async () => {
+  const principal = { id: 'user-1' };
+  const malformed: unknown[] = [
+    { principal: { ...principal, roles: 'admin' }, tenantId: 'tenant-a' },
+    { principal: { ...principal, roles: ['admin', 7] }, tenantId: 'tenant-a' },
+    { principal: { ...principal, roles: { 0: 'admin' } }, tenantId: 'tenant-a' },
+    { principal: { ...principal, roles: [null] }, tenantId: 'tenant-a' },
+    { principal: { ...principal, attributes: 'x' }, tenantId: 'tenant-a' },
+    { principal: { ...principal, attributes: ['x'] }, tenantId: 'tenant-a' },
+    { principal: { ...principal, attributes: { team: () => 'x' } }, tenantId: 'tenant-a' },
+    {
+      principal: { ...principal, attributes: { nested: { n: Number.NaN } } },
+      tenantId: 'tenant-a',
+    },
+    {
+      principal: { ...principal, attributes: { nested: [{ u: undefined }] } },
+      tenantId: 'tenant-a',
+    },
+    { principal: { ...principal, attributes: { when: new Date() } }, tenantId: 'tenant-a' },
+    { principal: { ...principal, attributes: cyclic() }, tenantId: 'tenant-a' },
+    { principal: { ...principal, attributes: withAccessor() }, tenantId: 'tenant-a' },
+    { principal, tenantId: 'tenant-a', attributes: { nested: { deep: Symbol('x') } } },
+    { principal, tenantId: 'tenant-a', attributes: { list: [1, { fn: () => 1 }] } },
+    { principal, tenantId: 'tenant-a', attributes: cyclic() },
+    { principal, tenantId: 'tenant-a', attributes: null },
+  ];
+  for (const value of malformed) {
+    const harness = createHarness();
+    const capabilities = {
+      ...harness.capabilities,
+      resolveContextAsync: () => Promise.resolve(value as never),
+    };
+    const response = await createStudioOperationHandlers(
+      createCloudStudioProjectAccess(capabilities),
+    )['projects.list'](request());
+    expect(response.status).toBe(503);
+    expect(harness.events).toEqual([]);
+    expect(harness.decisions).toEqual([]);
+    expect(harness.stores.size).toBe(0);
+  }
+});
+
+test('keeps an independent immutable snapshot of nested context across every decision', async () => {
+  const harness = createHarness();
+  const source = {
+    principal: {
+      id: 'user-1',
+      roles: ['editor'],
+      attributes: { team: { name: 'blue', tags: ['a'] } },
+    },
+    tenantId: 'tenant-a',
+    attributes: { ip: { range: ['10.0.0.1'] } },
+  };
+  const access = createCloudStudioProjectAccess({
+    ...harness.capabilities,
+    resolveContextAsync: () => Promise.resolve(source),
+  });
+  const begun = await access.beginAsync(request());
+  if (!begun.ok) throw new Error('expected a session');
+  const operation = { action: 'projects.list', scope: { kind: 'tenant' } } as const;
+  expect((await begun.value.authorizeAsync(operation)).ok).toBe(true);
+
+  // Mutating every nested level of the resolved source cannot reach later decisions.
+  source.principal.roles.push('admin');
+  source.principal.attributes.team.name = 'red';
+  source.principal.attributes.team.tags.push('b');
+  source.attributes.ip.range.push('10.0.0.2');
+  expect((await begun.value.authorizeAsync(operation)).ok).toBe(true);
+
+  const expected = {
+    principal: {
+      id: 'user-1',
+      roles: ['editor'],
+      attributes: { team: { name: 'blue', tags: ['a'] } },
+    },
+    context: { ip: { range: ['10.0.0.1'] } },
+  };
+  expect(harness.decisions).toHaveLength(2);
+  for (const decision of harness.decisions) {
+    expect(decision.principal).toEqual(expected.principal);
+    expect(decision.context).toEqual(expected.context);
+  }
+});
+
+test('freezes the snapshot so a provider cannot alter later decisions or credentials', async () => {
+  const harness = createHarness();
+  const seen: AuthorizationDecisionRequest[] = [];
+  const access = createCloudStudioProjectAccess({
+    ...harness.capabilities,
+    resolveContextAsync: () =>
+      Promise.resolve({
+        principal: { id: 'user-1', roles: ['editor'], attributes: { team: { name: 'blue' } } },
+        tenantId: 'tenant-a',
+        attributes: { nested: { list: [1] } },
+      }),
+    authorization: {
+      decideAsync: (incoming) => {
+        seen.push(incoming);
+        const attempts = [
+          () => ((incoming as { action: string }).action = 'projects.delete'),
+          () => (incoming.principal.roles as string[]).push('admin'),
+          () => ((incoming.principal.attributes as { team: { name: string } }).team.name = 'red'),
+          () => (incoming.context as { nested: { list: number[] } }).nested.list.push(2),
+          () => ((incoming.resource as { id: string }).id = 'tenant-b'),
+        ];
+        for (const attempt of attempts) expect(attempt).toThrow();
+        return Promise.resolve({ effect: 'allow' });
+      },
+    },
+  });
+  const begun = await access.beginAsync(request());
+  if (!begun.ok) throw new Error('expected a session');
+  const operation = { action: 'projects.list', scope: { kind: 'tenant' } } as const;
+  expect((await begun.value.authorizeAsync(operation)).ok).toBe(true);
+  expect((await begun.value.authorizeAsync(operation)).ok).toBe(true);
+  expect(seen).toHaveLength(2);
+  expect(seen[1]?.principal).toEqual({
+    id: 'user-1',
+    roles: ['editor'],
+    attributes: { team: { name: 'blue' } },
+  });
+  expect(seen[1]?.resource.id).toBe('tenant-a');
+});
+
 test('refuses malformed credential results without creating a repository', async () => {
   const malformed: unknown[] = [
     undefined,
