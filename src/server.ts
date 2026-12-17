@@ -28,17 +28,11 @@ async function startStudioApiAsync(): Promise<void> {
     server,
     createStudioApiComposition({
       access: createLocalStudioProjectAccess({ materializedDirectory, repository }),
-      authorizeAsync: authorizeLocalStudioWorkspace,
     }),
   );
 
   await server.listen({ host: '127.0.0.1', port: 3333 });
   console.info('Studio API listening on http://127.0.0.1:3333');
-}
-
-/*** Authorize the loopback-only Studio workspace; production hosts require their own policy. */
-function authorizeLocalStudioWorkspace(): true {
-  return true;
 }
 
 void startStudioApiAsync();

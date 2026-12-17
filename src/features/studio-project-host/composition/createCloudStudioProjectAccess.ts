@@ -1,4 +1,5 @@
-import type { ProjectRepository } from '@ankhorage/projects';
+import type { AuthorizationDecision } from '@ankhorage/contracts/authorization';
+import type { Project, ProjectRepository } from '@ankhorage/projects';
 
 import { createAuthorizationResource, isQualifyingTenantId } from '../domain/projectResources';
 import type {
@@ -35,6 +36,95 @@ async function guardAsync<T>(
   }
 }
 
+const repositoryMethods = [
+  'createAsync',
+  'deleteAsync',
+  'listAsync',
+  'readAsync',
+  'updateAsync',
+] as const;
+const storageUnavailableMessage = 'Project storage is unavailable.';
+
+/*** Detect a non-array object returned across the injected capability boundary. */
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/*** Check that an injected value is a non-blank string. */
+function isNonBlankString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+/*** Check that an injected value carries a string principal id. */
+function isPrincipal(value: unknown): value is VerifiedStudioContext['principal'] {
+  return isRecord(value) && typeof value.id === 'string';
+}
+
+/*** Check that an injected value is a provider decision object. */
+function isDecision(value: unknown): value is AuthorizationDecision {
+  return isRecord(value);
+}
+
+/*** Validate and snapshot a resolved context; undefined means the shape cannot be trusted. */
+function readVerifiedContext(value: unknown): VerifiedStudioContext | undefined {
+  if (!isRecord(value) || !isPrincipal(value.principal)) return undefined;
+  if (typeof value.tenantId !== 'string') return undefined;
+  if (value.attributes !== undefined && !isRecord(value.attributes)) return undefined;
+  return Object.freeze({
+    principal: Object.freeze({ ...value.principal }),
+    tenantId: value.tenantId,
+    ...(value.attributes === undefined
+      ? {}
+      : {
+          attributes: Object.freeze({ ...value.attributes }) as VerifiedStudioContext['attributes'],
+        }),
+  });
+}
+
+/*** Validate an issued credential result and return its token, or undefined when malformed. */
+function readAccessToken(result: unknown): string | undefined {
+  if (!isRecord(result) || result.ok !== true || !isRecord(result.data)) return undefined;
+  return isNonBlankString(result.data.accessToken) ? result.data.accessToken : undefined;
+}
+
+/*** Check that an injected repository implements the complete owner port. */
+function isProjectRepository(value: unknown): value is ProjectRepository {
+  return (
+    isRecord(value) &&
+    repositoryMethods.every((method) => typeof Reflect.get(value, method) === 'function')
+  );
+}
+
+/*** Hide provider exception detail from cloud callers while letting owner callbacks fail as-is. */
+function sanitizeRepository(repository: ProjectRepository): ProjectRepository {
+  const ownerErrors = new WeakSet<object>();
+  const sanitizeAsync = async <T>(run: () => Promise<T>): Promise<T> => {
+    try {
+      return await run();
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && ownerErrors.has(error)) throw error;
+      throw new Error(storageUnavailableMessage, { cause: error });
+    }
+  };
+  return {
+    createAsync: async (project) => sanitizeAsync(async () => repository.createAsync(project)),
+    deleteAsync: async (id) => sanitizeAsync(async () => repository.deleteAsync(id)),
+    listAsync: async () => sanitizeAsync(async () => repository.listAsync()),
+    readAsync: async (id) => sanitizeAsync(async () => repository.readAsync(id)),
+    updateAsync: async (id, update) =>
+      sanitizeAsync(async () =>
+        repository.updateAsync(id, (project: Project) => {
+          try {
+            return update(project);
+          } catch (error) {
+            if (typeof error === 'object' && error !== null) ownerErrors.add(error);
+            throw error;
+          }
+        }),
+      ),
+  };
+}
+
 /*** Evaluate one operation and allow only an explicit provider allow. */
 async function decideAsync(
   capabilities: CloudStudioCapabilities,
@@ -51,7 +141,8 @@ async function decideAsync(
   };
   // A malformed or failed provider answer throws inside the guard and is refused as unavailable.
   const decided = await guardAsync(async () => {
-    const decision = await capabilities.authorization.decideAsync(request);
+    const decision: unknown = await capabilities.authorization.decideAsync(request);
+    if (!isDecision(decision)) throw new Error('Malformed authorization decision.');
     return { decision, allowed: decision.effect === 'allow' };
   });
   if (!decided.ok) return refuse(unavailable);
@@ -68,13 +159,14 @@ function createGrant(
   return {
     openRepositoryAsync: async (): Promise<StudioAccessResult<ProjectRepository>> => {
       const issued = await guardAsync(async () => capabilities.issueCredentialAsync(allowed));
-      if (!issued.ok || !issued.value.ok) return refuse(unavailable);
-      const { accessToken } = issued.value.data;
-      if (typeof accessToken !== 'string' || accessToken.length === 0) return refuse(unavailable);
+      const accessToken = issued.ok ? readAccessToken(issued.value) : undefined;
+      if (accessToken === undefined) return refuse(unavailable);
       const repository = await guardAsync(async () =>
         Promise.resolve(capabilities.createRepository({ accessToken, tenantId })),
       );
-      return repository.ok ? { ok: true, value: repository.value } : refuse(unavailable);
+      return repository.ok && isProjectRepository(repository.value)
+        ? { ok: true, value: sanitizeRepository(repository.value) }
+        : refuse(unavailable);
     },
   };
 }
@@ -102,7 +194,7 @@ function createSession(
       const workspace = await guardAsync(async () =>
         capabilities.allocateWorkspaceAsync({ projectId, tenantId: context.tenantId }),
       );
-      return workspace.ok && workspace.value.length > 0
+      return workspace.ok && isNonBlankString(workspace.value)
         ? { ok: true, value: workspace.value }
         : refuse(unavailable);
     },
@@ -134,12 +226,10 @@ export function createCloudStudioProjectAccess(
     beginAsync: async (request: StudioApiRequest) => {
       const resolved = await guardAsync(async () => capabilities.resolveContextAsync(request));
       if (!resolved.ok) return refuse(unavailable);
-      const verified = resolved.value;
-      if (
-        verified === undefined ||
-        verified.principal.id.trim().length === 0 ||
-        !isQualifyingTenantId(verified.tenantId)
-      )
+      if (resolved.value === undefined) return refuse(unauthenticated);
+      const verified = readVerifiedContext(resolved.value);
+      if (verified === undefined) return refuse(unavailable);
+      if (verified.principal.id.trim().length === 0 || !isQualifyingTenantId(verified.tenantId))
         return refuse(unauthenticated);
       return { ok: true, value: createSession(capabilities, verified) };
     },

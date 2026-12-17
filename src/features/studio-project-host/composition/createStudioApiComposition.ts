@@ -4,7 +4,7 @@ import { CAPABILITIES as projectCapabilities } from '@ankhorage/projects/capabil
 import { CAPABILITIES as templateCapabilities } from '@ankhorage/templates';
 
 import { createStudioOperationHandlers } from '../application/createStudioOperationHandlers';
-import type { StudioProjectAccess } from '../ports/StudioProjectAccess';
+import type { StudioApiRequest, StudioProjectAccess } from '../ports/StudioProjectAccess';
 
 const studioApiDefinition = {
   id: 'studio-workspace',
@@ -107,25 +107,38 @@ async function preserveFastifyErrorResponseAsync(
   }
 }
 
+/*** Resolve each request's access session once and reuse it for every later step of that request. */
+function createRequestScopedAccess(access: StudioProjectAccess): StudioProjectAccess {
+  // Keyed by the request object itself, so nothing outlives or crosses requests or callers.
+  const sessions = new WeakMap<StudioApiRequest, ReturnType<StudioProjectAccess['beginAsync']>>();
+  return {
+    beginAsync: (request) => {
+      const known = sessions.get(request);
+      if (known !== undefined) return known;
+      const begun = access.beginAsync(request);
+      sessions.set(request, begun);
+      return begun;
+    },
+  };
+}
+
 /*** Require a request whose verified context the access composition can open, before any operation. */
-export function createAuthenticatedRequestPolicy(
+function createAuthenticatedRequestPolicy(
   access: StudioProjectAccess,
 ): ComposeAuthorizedApiRuntimeOptions['authorizeAsync'] {
   return async ({ request }) => (await access.beginAsync(request)).ok;
 }
 
-/*** Create the canonical Studio API composition for one access composition and request policy. */
+/*** Create the canonical Studio API composition; the gate and handlers share one session per request. */
 export function createStudioApiComposition(
-  composition: Readonly<{
-    access: StudioProjectAccess;
-    authorizeAsync: ComposeAuthorizedApiRuntimeOptions['authorizeAsync'];
-  }>,
+  composition: Readonly<{ access: StudioProjectAccess }>,
 ): ComposeAuthorizedApiRuntimeOptions {
-  const handlers = createStudioOperationHandlers(composition.access);
+  const access = createRequestScopedAccess(composition.access);
+  const handlers = createStudioOperationHandlers(access);
   return {
     definition: studioApiDefinition,
     context: { appId: 'studio', projectId: 'workspace' },
-    authorizeAsync: composition.authorizeAsync,
+    authorizeAsync: createAuthenticatedRequestPolicy(access),
     resolveHandler: (request) => {
       const capability = [...projectCapabilities, ...templateCapabilities].find(
         (candidate) => candidate.id === request.declaration.capability,

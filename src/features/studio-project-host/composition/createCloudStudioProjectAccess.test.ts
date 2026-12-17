@@ -14,10 +14,7 @@ import { createStudioOperationHandlers } from '../application/createStudioOperat
 import type { CloudStudioCapabilities } from '../ports/CloudStudioCapabilities';
 import type { StudioApiRequest } from '../ports/StudioProjectAccess';
 import { createCloudStudioProjectAccess } from './createCloudStudioProjectAccess';
-import {
-  createAuthenticatedRequestPolicy,
-  createStudioApiComposition,
-} from './createStudioApiComposition';
+import { createStudioApiComposition } from './createStudioApiComposition';
 
 const directories: string[] = [];
 const tick = async (): Promise<void> => Promise.resolve();
@@ -329,7 +326,8 @@ test('a create credential cannot be reused for save', async () => {
       () => 'resolved',
       (error: unknown) => String(error),
     );
-  expect(outcome).toContain('cannot');
+  expect(outcome).not.toBe('resolved');
+  expect(outcome).not.toContain('credential for');
 });
 
 test('rejects invalid project names and unknown templates before authorization', async () => {
@@ -348,17 +346,178 @@ test('rejects invalid project names and unknown templates before authorization',
   expect(harness.events).toEqual([]);
 });
 
-test('the request policy admits only requests whose verified context resolves', async () => {
-  const allowed = createStudioApiComposition({
-    access: createCloudStudioProjectAccess(createHarness().capabilities),
-    authorizeAsync: createAuthenticatedRequestPolicy(
-      createCloudStudioProjectAccess(createHarness().capabilities),
-    ),
+/*** Run one request through the composed gate and then its operation handler like the runtime does. */
+async function runThroughRuntimeAsync(
+  harness: Harness,
+  operationId: 'projects.list',
+  apiRequest: StudioApiRequest,
+) {
+  const composition = createStudioApiComposition({
+    access: createCloudStudioProjectAccess(harness.capabilities),
   });
-  const denied = createAuthenticatedRequestPolicy(
-    createCloudStudioProjectAccess(createHarness({ tenantId: undefined }).capabilities),
+  const gate = await composition.authorizeAsync({
+    binding: { operationId },
+    context: composition.context,
+    request: apiRequest,
+  } as never);
+  const resolved = composition.resolveHandler({
+    binding: { operationId, operation: { intent: 'read' }, method: 'GET' },
+    declaration: { operationId, capability: operationId },
+    context: composition.context,
+  } as never);
+  const response = gate ? await resolved?.handler(apiRequest as never, {} as never) : undefined;
+  return { gate, response };
+}
+
+test('resolves the verified context once per request across the gate and the handler', async () => {
+  const harness = createHarness();
+  let resolutions = 0;
+  const counting = {
+    ...harness.capabilities,
+    resolveContextAsync: async (incoming: StudioApiRequest) => {
+      resolutions += 1;
+      return harness.capabilities.resolveContextAsync(incoming);
+    },
+  };
+  const counted = { ...harness, capabilities: counting };
+  const first = request();
+  const result = await runThroughRuntimeAsync(counted, 'projects.list', first);
+  expect(result.gate).toBe(true);
+  expect(result.response?.status ?? 200).toBe(200);
+  expect(resolutions).toBe(1);
+  await runThroughRuntimeAsync(counted, 'projects.list', request());
+  expect(resolutions).toBe(2);
+});
+
+test('reuses one request-scoped context: a later change cannot alter an admitted request', async () => {
+  const harness = createHarness();
+  let tenant = 'tenant-a';
+  const capabilities: CloudStudioCapabilities = {
+    ...harness.capabilities,
+    resolveContextAsync: () => Promise.resolve({ principal: { id: 'user-1' }, tenantId: tenant }),
+  };
+  const composition = createStudioApiComposition({
+    access: createCloudStudioProjectAccess(capabilities),
+  });
+  const incoming = request();
+  const gate = { binding: {}, context: composition.context, request: incoming } as never;
+  expect(await composition.authorizeAsync(gate)).toBe(true);
+  tenant = 'tenant-b';
+  expect(await composition.authorizeAsync(gate)).toBe(true);
+  expect(
+    await composition.authorizeAsync({ ...(gate as object), request: request() } as never),
+  ).toBe(true);
+});
+
+test('the request gate admits only requests whose verified context resolves', async () => {
+  const denied = await runThroughRuntimeAsync(
+    createHarness({ tenantId: undefined }),
+    'projects.list',
+    request(),
   );
-  const input = { binding: {}, context: allowed.context, request: request() } as never;
-  expect(await allowed.authorizeAsync(input)).toBe(true);
-  expect(await denied(input)).toBe(false);
+  expect(denied.gate).toBe(false);
+  expect(denied.response).toBeUndefined();
+});
+
+test('refuses malformed contexts before authorization or persistence', async () => {
+  const malformed: unknown[] = [
+    null,
+    'user',
+    { tenantId: 'tenant-a' },
+    { principal: 'user-1', tenantId: 'tenant-a' },
+    { principal: { id: 7 }, tenantId: 'tenant-a' },
+    { principal: { id: 'user-1' }, tenantId: 5 },
+    { principal: { id: 'user-1' } },
+    { principal: { id: 'user-1' }, tenantId: 'tenant-a', attributes: 'x' },
+  ];
+  for (const value of malformed) {
+    const harness = createHarness();
+    const capabilities = {
+      ...harness.capabilities,
+      resolveContextAsync: () => Promise.resolve(value as never),
+    };
+    const response = await createStudioOperationHandlers(
+      createCloudStudioProjectAccess(capabilities),
+    )['projects.list'](request());
+    expect([401, 503]).toContain(response.status ?? 0);
+    expect(harness.events).toEqual([]);
+    expect(harness.stores.size).toBe(0);
+  }
+});
+
+test('refuses malformed credential results without creating a repository', async () => {
+  const malformed: unknown[] = [
+    undefined,
+    null,
+    { ok: true },
+    { ok: true, data: null },
+    { ok: true, data: { accessToken: '' } },
+    { ok: true, data: { accessToken: 5 } },
+    { ok: false, data: { accessToken: 'token' } },
+  ];
+  for (const value of malformed) {
+    const harness = createHarness();
+    let created = 0;
+    const capabilities = {
+      ...harness.capabilities,
+      issueCredentialAsync: () => Promise.resolve(value as never),
+      createRepository: () => {
+        created += 1;
+        return {} as never;
+      },
+    };
+    const response = await createStudioOperationHandlers(
+      createCloudStudioProjectAccess(capabilities),
+    )['projects.list'](request());
+    expect(response.status).toBe(503);
+    expect(created).toBe(0);
+  }
+});
+
+test('refuses malformed repositories as unavailable', async () => {
+  for (const value of [undefined, null, {}, { ...{ createAsync: () => undefined } }]) {
+    const harness = createHarness();
+    const capabilities = { ...harness.capabilities, createRepository: () => value as never };
+    const response = await createStudioOperationHandlers(
+      createCloudStudioProjectAccess(capabilities),
+    )['projects.list'](request());
+    expect(response.status).toBe(503);
+  }
+});
+
+test('refuses malformed workspaces before materialization', async () => {
+  for (const value of [undefined, null, 5, '', '  ']) {
+    const harness = createHarness();
+    const capabilities = {
+      ...harness.capabilities,
+      allocateWorkspaceAsync: () => Promise.resolve(value as never),
+    };
+    const response = await createStudioOperationHandlers(
+      createCloudStudioProjectAccess(capabilities),
+    )['projects.create'](request({ body: { name: 'Demo', template } }));
+    expect(response.status).toBe(503);
+    expect(harness.events.some((event) => event.startsWith('workspace:'))).toBe(false);
+  }
+});
+
+test('sanitizes provider exceptions from cloud repositories', async () => {
+  const harness = createHarness();
+  const capabilities: CloudStudioCapabilities = {
+    ...harness.capabilities,
+    createRepository: () => ({
+      createAsync: () => Promise.resolve(),
+      deleteAsync: () => Promise.resolve(null),
+      listAsync: () => Promise.reject(new Error('postgres://user:secret@db.internal failed')),
+      readAsync: () => Promise.resolve(null),
+      updateAsync: () => Promise.resolve(null),
+    }),
+  };
+  const { response } = await runThroughRuntimeAsync(
+    { ...harness, capabilities },
+    'projects.list',
+    request(),
+  );
+  expect(response?.status).toBe(500);
+  expect(JSON.stringify(response)).not.toContain('secret');
+  expect(JSON.stringify(response)).not.toContain('db.internal');
 });
