@@ -1,0 +1,246 @@
+import {
+  createExpoProjectMaterializer,
+  deriveProjectIdentity,
+  type ProjectRepository,
+  projects,
+} from '@ankhorage/projects';
+import { createTemplateArtifact, listTemplates, resolveTemplate } from '@ankhorage/templates';
+
+import { isCanonicalProjectId } from '../domain/projectResources';
+import type {
+  StudioAccessResult,
+  StudioApiRequest,
+  StudioProjectAccess,
+  StudioProjectAction,
+  StudioProjectScope,
+  StudioProjectSession,
+} from '../ports/StudioProjectAccess';
+
+type ProjectTemplate = Readonly<{ category: string; slug: string }>;
+type CreateProjectRequest = Readonly<{ name?: unknown; template?: unknown }>;
+type SaveProjectRequest = Readonly<{ expectedRevisionId?: unknown; manifest?: unknown }>;
+type StudioResponse = Readonly<{ body: unknown; status?: number }>;
+
+/*** Return the closed refusal response of a denied access result, or run the next step. */
+async function thenAsync<T>(
+  result: StudioAccessResult<T>,
+  next: (value: T) => Promise<StudioResponse>,
+): Promise<StudioResponse> {
+  return result.ok ? next(result.value) : result.denial;
+}
+
+/*** Authorize one persistence operation, then open a repository scoped to exactly that grant. */
+async function withRepositoryAsync(
+  session: StudioProjectSession,
+  action: StudioProjectAction,
+  scope: StudioProjectScope,
+  next: (repository: ProjectRepository) => Promise<StudioResponse>,
+): Promise<StudioResponse> {
+  return thenAsync(await session.authorizeAsync({ action, scope }), async (grant) =>
+    thenAsync(await grant.openRepositoryAsync(), next),
+  );
+}
+
+/*** Open the access session of one request, or return its closed refusal. */
+async function withSessionAsync(
+  access: StudioProjectAccess,
+  request: StudioApiRequest,
+  next: (session: StudioProjectSession) => Promise<StudioResponse>,
+): Promise<StudioResponse> {
+  return thenAsync(await access.beginAsync(request), next);
+}
+
+/*** Bind each Studio workspace operation to its published owner behavior through one access composition. */
+export function createStudioOperationHandlers(access: StudioProjectAccess) {
+  return {
+    'templates.list': async (request: StudioApiRequest) =>
+      withSessionAsync(access, request, () =>
+        Promise.resolve({
+          body: listTemplates().map(({ category, name, selector, slug }) => ({
+            category,
+            name,
+            selector,
+            slug,
+          })),
+        }),
+      ),
+    'projects.list': async (request: StudioApiRequest) =>
+      withSessionAsync(access, request, async (session) =>
+        withRepositoryAsync(session, 'projects.list', { kind: 'tenant' }, async (repository) => ({
+          body: summarizeProjects(await projects.list(repository)),
+        })),
+      ),
+    'projects.create': async (request: StudioApiRequest) =>
+      withSessionAsync(access, request, async (session) => createProjectAsync(session, request)),
+    'projects.read': async (request: StudioApiRequest) =>
+      withProjectAsync(access, request, 'projects.read', async (repository, id) => {
+        const project = await projects.read(repository, id);
+        return project === null ? missingProject() : { body: project };
+      }),
+    'projects.save': async (request: StudioApiRequest) => {
+      const body = (request.body ?? {}) as SaveProjectRequest;
+      if (typeof body.expectedRevisionId !== 'string' || body.manifest === undefined)
+        return invalidRequest('A saved revision and manifest are required.');
+      const { expectedRevisionId, manifest } = body;
+      return withProjectAsync(access, request, 'projects.save', async (repository, id) => {
+        const saved = await projects.save(repository, {
+          expectedRevisionId,
+          id,
+          manifest: manifest as never,
+        });
+        return saved === null ? missingProject() : { body: saved };
+      });
+    },
+    'projects.reload': async (request: StudioApiRequest) =>
+      withProjectAsync(access, request, 'projects.reload', async (repository, id) => {
+        const manifest = await projects.reload(repository, { id });
+        return manifest === null ? missingProject() : { body: manifest };
+      }),
+  };
+}
+
+/*** Run one persistence operation bound to the exact project of the request path. */
+async function withProjectAsync(
+  access: StudioProjectAccess,
+  request: StudioApiRequest,
+  action: StudioProjectAction,
+  run: (repository: ProjectRepository, id: string) => Promise<StudioResponse>,
+): Promise<StudioResponse> {
+  const id = request.params.projectId;
+  if (typeof id !== 'string' || !isCanonicalProjectId(id)) return missingProject();
+  return withSessionAsync(access, request, async (session) =>
+    withRepositoryAsync(session, action, { kind: 'project', projectId: id }, async (repository) =>
+      run(repository, id),
+    ),
+  );
+}
+
+/*** Create, save and materialize one project; every step is authorized before the first side effect. */
+async function createProjectAsync(
+  session: StudioProjectSession,
+  request: StudioApiRequest,
+): Promise<StudioResponse> {
+  const body = (request.body ?? {}) as CreateProjectRequest;
+  const name = readName(body.name);
+  const template = readTemplate(body.template);
+  if (name === undefined || template === undefined)
+    return invalidRequest('A project name and published template are required.');
+  const projectId = deriveProjectId(name);
+  if (projectId === undefined) return invalidRequest('A valid project name is required.');
+  const scope = { kind: 'project', projectId } as const;
+
+  // Decide every required operation first; credentials are issued per step from its own grant.
+  const created = await session.authorizeAsync({ action: 'projects.create', scope });
+  if (!created.ok) return created.denial;
+  const saved = await session.authorizeAsync({ action: 'projects.save', scope });
+  if (!saved.ok) return saved.denial;
+  const materialization = await session.authorizeMaterializationAsync(projectId);
+  if (!materialization.ok) return materialization.denial;
+  const revisionRead = await session.authorizeAsync({ action: 'projects.read', scope });
+  if (!revisionRead.ok) return revisionRead.denial;
+
+  const selectedTemplate = resolveTemplate(template.category as never, template.slug);
+  const artifact = createTemplateArtifact({
+    category: selectedTemplate.category,
+    name,
+    projectSlug: projectId,
+    slug: selectedTemplate.slug,
+  });
+
+  const createRepository = await created.value.openRepositoryAsync();
+  if (!createRepository.ok) return createRepository.denial;
+  const project = await projects.create(createRepository.value, { name });
+  if (project.id !== projectId) throw new Error('Created project identity is not canonical.');
+
+  const saveRepository = await saved.value.openRepositoryAsync();
+  if (!saveRepository.ok) return saveRepository.denial;
+  const savedProject = await projects.save(saveRepository.value, {
+    expectedRevisionId: null,
+    id: project.id,
+    manifest: {
+      ...artifact.manifest,
+      navigator: omitGroupedRootRedirect(artifact.manifest.navigator),
+    } as typeof artifact.manifest,
+  });
+  if (savedProject?.manifest.draft === null || savedProject === null)
+    throw new Error('Newly created project could not be saved.');
+
+  const readRepository = await revisionRead.value.openRepositoryAsync();
+  if (!readRepository.ok) return readRepository.denial;
+  const workspace = await session.allocateWorkspaceAsync(project.id);
+  if (!workspace.ok) return workspace.denial;
+  const materializer = createExpoProjectMaterializer({
+    navigator: {
+      bindings: { guards: {}, screens: {} },
+      expoRouterVersion: '58.1.0',
+      platform: 'web',
+    },
+    targetDirectory: workspace.value,
+    template: { category: selectedTemplate.category, slug: selectedTemplate.slug },
+  });
+  await projects.materialize(readRepository.value, materializer, {
+    id: project.id,
+    revisionId: savedProject.manifest.draft.revisionId,
+  });
+  return { status: 201, body: summarizeProject(savedProject) };
+}
+
+/*** Derive the canonical project identity through the Projects owner, or report an unusable name. */
+function deriveProjectId(name: string): string | undefined {
+  try {
+    return deriveProjectIdentity(name);
+  } catch {
+    return undefined;
+  }
+}
+
+/*** Return the stable not-found response for a missing project identity. */
+function missingProject() {
+  return { status: 404, body: { error: 'project_not_found' } };
+}
+
+/*** Return the stable validation response for malformed workspace input. */
+function invalidRequest(message: string) {
+  return { status: 400, body: { error: message } };
+}
+
+/*** Read one non-empty project name from an untrusted request value. */
+function readName(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+/*** Remove the grouped-template root redirect before standalone materialization. */
+function omitGroupedRootRedirect<
+  T extends { initialRouteName?: string; routes: readonly unknown[] },
+>(navigator: T): Omit<T, 'initialRouteName'> {
+  const { initialRouteName: _initialRouteName, ...withoutInitialRoute } = navigator;
+  return withoutInitialRoute;
+}
+
+/*** Validate one published template selector from an untrusted request value. */
+function readTemplate(value: unknown): ProjectTemplate | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const candidate = value as { category?: unknown; slug?: unknown };
+  if (typeof candidate.category !== 'string' || typeof candidate.slug !== 'string')
+    return undefined;
+  return listTemplates().some(
+    (template) => template.category === candidate.category && template.slug === candidate.slug,
+  )
+    ? { category: candidate.category, slug: candidate.slug }
+    : undefined;
+}
+
+/*** Project the persisted owner record into the frontend's workspace summary. */
+function summarizeProject(project: Awaited<ReturnType<typeof projects.create>>) {
+  return {
+    id: project.id,
+    name: project.name,
+    revisionId: project.manifest.draft?.revisionId ?? null,
+    updatedAt: project.updatedAt,
+  };
+}
+
+/*** Project all persisted owner records into stable workspace summaries. */
+function summarizeProjects(values: readonly Awaited<ReturnType<typeof projects.create>>[]) {
+  return values.map(summarizeProject);
+}
