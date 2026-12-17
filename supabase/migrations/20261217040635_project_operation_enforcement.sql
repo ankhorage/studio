@@ -1,3 +1,20 @@
+-- Canonical @ankhorage/projects 1.0.0 record identity, enforced for every writer. Each predicate is
+-- wrapped in coalesce(..., false) because a CHECK constraint accepts SQL NULL (unknown) results.
+alter table public.projects
+  add constraint projects_tenant_id_valid check (
+    coalesce("tenantId" ~ '\S' and position(':' in "tenantId") = 0, false)
+  ),
+  add constraint projects_project_id_canonical check (
+    coalesce(
+      jsonb_typeof(project -> 'id') = 'string'
+      and (project ->> 'id') ~ '^[a-z0-9]+(-[a-z0-9]+)*$',
+      false
+    )
+  ),
+  add constraint projects_id_matches_identity check (
+    coalesce(id = "tenantId" || ':' || (project ->> 'id'), false)
+  );
+
 create role ankh_projects_enforcer
   nologin
   noinherit
@@ -26,6 +43,7 @@ create policy "projects select authorized operation" on public.projects
       )
       or (
         (select auth.jwt() -> 'ankh_authz' ->> 'action') in (
+          'projects.create',
           'projects.read',
           'projects.reload',
           'projects.save'
@@ -42,8 +60,9 @@ create policy "projects insert authorized operation" on public.projects
   with check (
     (select auth.jwt() -> 'ankh_authz' ->> 'effect') = 'allow'
     and (select auth.jwt() -> 'ankh_authz' ->> 'action') = 'projects.create'
-    and (select auth.jwt() -> 'ankh_authz' -> 'resource' ->> 'kind') = 'tenant'
-    and (select auth.jwt() -> 'ankh_authz' -> 'resource' ->> 'id') = "tenantId"
+    and (select auth.jwt() -> 'ankh_authz' -> 'resource' ->> 'kind') = 'project'
+    and (select auth.jwt() -> 'ankh_authz' -> 'resource' ->> 'id') = id
+    and version = 1
   );
 
 create policy "projects update authorized operation" on public.projects

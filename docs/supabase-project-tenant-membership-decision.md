@@ -43,16 +43,34 @@ derived from browser input or Supabase membership data.
 | Existing Studio Projects API | Credential action | Credential resource | Database allowance |
 | --- | --- | --- | --- |
 | `projects.list` | `projects.list` | `{ kind: 'tenant', id: tenantId }` | Select only rows with that `tenantId`. |
-| `projects.create` | `projects.create` | `{ kind: 'tenant', id: tenantId }` | Insert only a row for that `tenantId`. |
+| `projects.create` | `projects.create` | `{ kind: 'project', id: 'tenantId:projectId' }` | Insert that exact row with `version = 1`, and select that exact row (`return=representation` and duplicate detection). No other row is readable. |
 | `projects.read` | `projects.read` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select that exact row. |
 | `projects.save` | `projects.save` | `{ kind: 'project', id: 'tenantId:projectId' }` | Update that exact row; `id`, `tenantId`, and `incarnation` are not updatable. |
 | `projects.reload` | `projects.reload` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select that exact row. |
 
 `@ankhorage/db-supabase` requests `return=representation` for mutations, and PostgreSQL requires
 a matching `SELECT` policy for an update. The select policy therefore admits the exact same row for
-`projects.save`; it does not admit the tenant's other rows. Projects still supplies its atomic
-`id`, `tenantId`, `version`, and `incarnation` update filters, preserving the published CAS and
-incarnation behavior.
+`projects.save`. Likewise a `projects.create` credential, scoped to the exact new tenant-qualified
+project resource, may select only that record: this covers the returned representation and the
+existing-record read that `@ankhorage/projects` performs to report a duplicate. A create credential
+never grants tenant-wide reads; only `projects.list` does, and it stays tenant-scoped. Projects still
+supplies its atomic `id`, `tenantId`, `version`, and `incarnation` update filters, preserving the
+published CAS and incarnation behavior.
+
+## Record identity
+
+The migration enforces the canonical Projects 1.0.0 identity with `CHECK` constraints that apply to
+every writer on `INSERT` and `UPDATE`:
+
+- `tenantId` is nonempty (not blank) and contains no `:`.
+- `project.id` is a JSON string matching the canonical slug `^[a-z0-9]+(-[a-z0-9]+)*$`.
+- `id` equals `tenantId || ':' || project.id`.
+
+Each predicate is wrapped in `coalesce(..., false)`, so a SQL `NULL` result, such as a missing or
+non-string `project.id`, rejects the row instead of passing the constraint. The insert policy also
+requires the initial `version = 1`. Because `id` and `tenantId` cannot be updated and `project.id` is
+tied to `id`, the project identity cannot drift on update, while `incarnation` remains immutable and
+version increments stay under Projects' CAS filters.
 
 This remains source-only schema enforcement. It adds neither a signer nor trusted-host composition,
 and it makes no authentication or authorization decision. A configured provider remains solely
