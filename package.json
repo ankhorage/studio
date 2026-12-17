@@ -24,7 +24,7 @@
     "@ankhorage/contracts": "^29.4.0",
     "@ankhorage/expo-runtime": "^9.3.12",
     "@ankhorage/navigator": "^3.10.4",
-    "@ankhorage/permissions": "^0.3.36",
+    "@ankhorage/permissions": "^0.3.37",
     "@ankhorage/projects": "^1.1.0",
     "@ankhorage/runtime": "^6.1.6",
     "@ankhorage/templates": "^13.4.26",
