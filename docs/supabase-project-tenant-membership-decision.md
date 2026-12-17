@@ -1,9 +1,9 @@
 # Supabase project authorization decision
 
 The application-owned `public.projects` migration persists the exact published
-`@ankhorage/projects` 0.12.0 record envelope:
+`@ankhorage/projects` 1.0.0 record envelope:
 
-- `id`: tenant-qualified text primary key
+- `id`: tenant-qualified text primary key, `tenantId:projectId`
 - `tenantId`: text
 - `incarnation`: UUID-compatible record identity
 - `version`: integer
@@ -22,24 +22,58 @@ The published provider boundaries establish these responsibilities:
   and revocations.
 - `@ankhorage/projects` receives a server-verified tenant ID and remains independent of both
   providers.
-- `@ankhorage/db-supabase` can forward the verified caller access token to Supabase so RLS evaluates
-  that caller rather than the anonymous role.
+- `@ankhorage/db-supabase` 2.2.0 can issue a short-lived, operation-scoped credential from an
+  explicit provider `allow` decision. It carries a dedicated technical database role and a signed
+  `ankh_authz` claim with the exact action and resource. The trusted host forwards that credential
+  as the adapter's caller-scoped `accessToken`, so RLS evaluates it rather than the anonymous role.
 
-The published `@ankhorage/authz-cerbos` 0.2.0 adapter does not yet expose generic project CRUD,
-tenant-list, or permission-grant/revocation authorization. Its only published decision surface is
-the trusted external API broker's `execute` action. Consequently Studio cannot safely derive RLS
-policies or database grants for project listing, reads, mutations, or authorization administration
-from the configured provider.
+## Database enforcement
 
-The migration therefore enables RLS and revokes direct `anon` and `authenticated` table access;
-it deliberately creates no permissive policy. This is fail-closed schema preparation, not cloud-host
-integration. It prevents direct client access without inventing a Supabase identity mapping,
-hardcoded roles, blanket authenticated-user access, or a service-role bypass.
+The schema provisions `ankh_projects_enforcer`, a no-login, non-inheriting role with no
+administrative attributes and no `BYPASSRLS`. PostgREST may switch into it through the existing
+`authenticator` role. It receives only schema usage plus `SELECT`, `INSERT`, and column-limited
+`UPDATE (version, project)` on `public.projects`. In particular, it cannot change `id`, `tenantId`,
+or `incarnation`, and it has no `DELETE` grant because the current Studio Projects API has no delete
+operation. Direct `anon` and `authenticated` access remains revoked.
 
-The exact owner gap is a published authorization-provider capability that lets a trusted Studio host
-authorize project and tenant list/read/create/update/delete plus grant/revoke operations, and securely
-enforce those decisions for caller-scoped Supabase access. Once available, the host can resolve all
-resource context server-side, authorize each operation before creating the caller-scoped
-`@ankhorage/db-supabase` adapter, and add matching least-privilege RLS policies and grants. That
-future composition must not trust frontend authorization claims or make Projects depend on either
-provider.
+Every policy requires `ankh_authz.effect = allow`, the expected action, and the matching resource
+kind and ID. The resource values below are exact strings supplied by the trusted host; they are not
+derived from browser input or Supabase membership data.
+
+| Existing Studio Projects API | Credential action | Credential resource | Database allowance |
+| --- | --- | --- | --- |
+| `projects.list` | `projects.list` | `{ kind: 'tenant', id: tenantId }` | Select only rows with that `tenantId`. |
+| `projects.create` | `projects.create` | `{ kind: 'project', id: 'tenantId:projectId' }` | Insert that exact row with `version = 1`, and select that exact row (`return=representation` and duplicate detection). No other row is readable. |
+| `projects.read` | `projects.read` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select that exact row. |
+| `projects.save` | `projects.save` | `{ kind: 'project', id: 'tenantId:projectId' }` | Update that exact row; `id`, `tenantId`, and `incarnation` are not updatable. |
+| `projects.reload` | `projects.reload` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select that exact row. |
+
+`@ankhorage/db-supabase` requests `return=representation` for mutations, and PostgreSQL requires
+a matching `SELECT` policy for an update. The select policy therefore admits the exact same row for
+`projects.save`. Likewise a `projects.create` credential, scoped to the exact new tenant-qualified
+project resource, may select only that record: this covers the returned representation and the
+existing-record read that `@ankhorage/projects` performs to report a duplicate. A create credential
+never grants tenant-wide reads; only `projects.list` does, and it stays tenant-scoped. Projects still
+supplies its atomic `id`, `tenantId`, `version`, and `incarnation` update filters, preserving the
+published CAS and incarnation behavior.
+
+## Record identity
+
+The migration enforces the canonical Projects 1.0.0 identity with `CHECK` constraints that apply to
+every writer on `INSERT` and `UPDATE`:
+
+- `tenantId` is nonempty (not blank) and contains no `:`.
+- `project.id` is a JSON string matching the canonical slug `^[a-z0-9]+(-[a-z0-9]+)*$`.
+- `id` equals `tenantId || ':' || project.id`.
+
+Each predicate is wrapped in `coalesce(..., false)`, so a SQL `NULL` result, such as a missing or
+non-string `project.id`, rejects the row instead of passing the constraint. The insert policy also
+requires the initial `version = 1`. Because `id` and `tenantId` cannot be updated and `project.id` is
+tied to `id`, the project identity cannot drift on update, while `incarnation` remains immutable and
+version increments stay under Projects' CAS filters.
+
+This remains source-only schema enforcement. It adds neither a signer nor trusted-host composition,
+and it makes no authentication or authorization decision. A configured provider remains solely
+responsible for resolving the principal and tenant context and issuing a credential only after its
+own explicit allow decision. Studio, Projects, and the migration remain independent of a provider,
+membership table, role catalog, and Cerbos.
