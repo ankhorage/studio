@@ -1,0 +1,165 @@
+import type { ComposeAuthorizedApiRuntimeOptions } from '@ankhorage/api-fastify';
+import type { InternalRestApiDefinition } from '@ankhorage/contracts/data';
+import { CAPABILITIES as projectCapabilities } from '@ankhorage/projects/capabilities';
+import { CAPABILITIES as templateCapabilities } from '@ankhorage/templates';
+
+import { createStudioOperationHandlers } from '../application/createStudioOperationHandlers';
+import type { StudioApiRequest, StudioProjectAccess } from '../ports/StudioProjectAccess';
+
+const studioApiDefinition = {
+  id: 'studio-workspace',
+  origin: 'internal',
+  protocol: 'rest',
+  basePath: '/',
+  endpoints: {
+    templates: {
+      id: 'templates',
+      kind: 'http',
+      path: '/templates',
+      operations: {
+        'templates.list': {
+          id: 'templates.list',
+          protocol: 'http',
+          intent: 'action',
+          method: 'GET',
+        },
+      },
+    },
+    projects: {
+      id: 'projects',
+      kind: 'http',
+      path: '/projects',
+      operations: {
+        'projects.list': {
+          id: 'projects.list',
+          protocol: 'http',
+          intent: 'read',
+          method: 'GET',
+        },
+        'projects.create': {
+          id: 'projects.create',
+          protocol: 'http',
+          intent: 'create',
+          method: 'POST',
+        },
+      },
+    },
+    project: {
+      id: 'project',
+      kind: 'http',
+      path: '/projects/:projectId',
+      operations: {
+        'projects.read': {
+          id: 'projects.read',
+          protocol: 'http',
+          intent: 'read',
+          method: 'GET',
+        },
+        'projects.save': {
+          id: 'projects.save',
+          protocol: 'http',
+          intent: 'update',
+          method: 'PUT',
+        },
+      },
+    },
+    projectReload: {
+      id: 'project-reload',
+      kind: 'http',
+      path: '/projects/:projectId/reload',
+      operations: {
+        'projects.reload': {
+          id: 'projects.reload',
+          protocol: 'http',
+          intent: 'read',
+          method: 'GET',
+        },
+      },
+    },
+  },
+  handlers: {
+    'templates.list': { operationId: 'templates.list', capability: 'templates.list' },
+    'projects.list': { operationId: 'projects.list', capability: 'projects.list' },
+    'projects.create': { operationId: 'projects.create', capability: 'projects.create' },
+    'projects.read': { operationId: 'projects.read', capability: 'projects.read' },
+    'projects.save': { operationId: 'projects.save', capability: 'projects.save' },
+    'projects.reload': { operationId: 'projects.reload', capability: 'projects.reload' },
+  },
+} satisfies InternalRestApiDefinition;
+
+type StudioHandlerResponse = Readonly<{ body: unknown; status?: number }>;
+
+/*** Preserve the workspace server's established Fastify error response for owner failures. */
+async function preserveFastifyErrorResponseAsync(
+  operation: () => Promise<StudioHandlerResponse>,
+): Promise<StudioHandlerResponse> {
+  try {
+    return await operation();
+  } catch (error) {
+    return {
+      body: {
+        error: 'Internal Server Error',
+        message: error instanceof Error ? error.message : 'Internal Server Error',
+        statusCode: 500,
+      },
+      status: 500,
+    };
+  }
+}
+
+/*** Resolve each request's access session once and reuse it for every later step of that request. */
+function createRequestScopedAccess(access: StudioProjectAccess): StudioProjectAccess {
+  // Keyed by the request object itself, so nothing outlives or crosses requests or callers.
+  const sessions = new WeakMap<StudioApiRequest, ReturnType<StudioProjectAccess['beginAsync']>>();
+  return {
+    beginAsync: (request) => {
+      const known = sessions.get(request);
+      if (known !== undefined) return known;
+      const begun = access.beginAsync(request);
+      sessions.set(request, begun);
+      return begun;
+    },
+  };
+}
+
+/*** Require a request whose verified context the access composition can open, before any operation. */
+function createAuthenticatedRequestPolicy(
+  access: StudioProjectAccess,
+): ComposeAuthorizedApiRuntimeOptions['authorizeAsync'] {
+  return async ({ request }) => (await access.beginAsync(request)).ok;
+}
+
+/*** Create the canonical Studio API composition; the gate and handlers share one session per request. */
+export function createStudioApiComposition(
+  composition: Readonly<{ access: StudioProjectAccess }>,
+): ComposeAuthorizedApiRuntimeOptions {
+  const access = createRequestScopedAccess(composition.access);
+  const handlers = createStudioOperationHandlers(access);
+  return {
+    definition: studioApiDefinition,
+    context: { appId: 'studio', projectId: 'workspace' },
+    authorizeAsync: createAuthenticatedRequestPolicy(access),
+    resolveHandler: (request) => {
+      const capability = [...projectCapabilities, ...templateCapabilities].find(
+        (candidate) => candidate.id === request.declaration.capability,
+      );
+      const handler = Object.entries(handlers).find(
+        ([operationId]) => operationId === request.binding.operationId,
+      )?.[1];
+      if (capability === undefined || handler === undefined) return undefined;
+      return {
+        capability,
+        approval: {
+          operationId: request.binding.operationId,
+          intent: request.binding.operation.intent,
+          method: request.binding.method,
+          capabilityId: capability.id,
+          owner: capability.owner,
+          scope: request.context,
+        },
+        handler: async (apiRequest) =>
+          preserveFastifyErrorResponseAsync(async () => handler(apiRequest)),
+      };
+    },
+  };
+}
