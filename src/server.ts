@@ -9,7 +9,8 @@ import {
 import type { InternalRestApiDefinition } from '@ankhorage/contracts/data';
 import {
   createExpoProjectMaterializer,
-  createProjectRepositoryFileSystemAsync,
+  createProjectRepositoryLocalAsync,
+  type ProjectRepository,
   projects,
 } from '@ankhorage/projects';
 import { CAPABILITIES as projectCapabilities } from '@ankhorage/projects/capabilities';
@@ -112,7 +113,7 @@ async function startStudioApiAsync(): Promise<void> {
   await mkdir(dataDirectory, { recursive: true, mode: 0o700 });
   await mkdir(materializedDirectory, { recursive: true, mode: 0o700 });
 
-  const repository = await createProjectRepositoryFileSystemAsync({ directory: dataDirectory });
+  const repository = await createProjectRepositoryLocalAsync({ directory: dataDirectory });
   const server = createFastifyApiServer({ logger: true });
   await registerFastifyCorsAsync(server, {
     origin: ['http://localhost:8081', 'http://127.0.0.1:8081'],
@@ -177,7 +178,7 @@ async function preserveFastifyErrorResponseAsync(
 /*** Bind each Studio workspace operation to its published owner behavior. */
 function createStudioOperationHandlers(input: {
   readonly materializedDirectory: string;
-  readonly repository: Awaited<ReturnType<typeof createProjectRepositoryFileSystemAsync>>;
+  readonly repository: ProjectRepository;
 }) {
   return {
     'templates.list': () => ({
