@@ -15,6 +15,7 @@ import {
   ManifestProvider,
   type RuntimeApiOperationTransport,
   RuntimeRendererConfigProvider,
+  type RuntimeResolveNodePropsArgs,
 } from '@ankhorage/runtime';
 import { ZoraProvider } from '@ankhorage/zora';
 import { Button, ButtonGroup } from '@ankhorage/zora/button';
@@ -122,7 +123,10 @@ function useGeneratedRuntimeRouteContext() {
   return routeContext;
 }
 /** Inject the host-owned web provider configuration required by published Map nodes. */
-function resolveGeneratedRuntimeNodeProps({ node, props }) {
+function resolveGeneratedRuntimeNodeProps({
+  node,
+  props,
+}: RuntimeResolveNodePropsArgs): Record<string, unknown> {
   if (node.type !== 'Map') return props;
 
   const styleUrl = process.env.EXPO_PUBLIC_ANKH_MAP_WEB_STYLE_URL?.trim();
@@ -134,7 +138,7 @@ function resolveGeneratedRuntimeNodeProps({ node, props }) {
   return { ...props, web: { styleUrl, workerUrl } };
 }
 /** Apply the manifest status bar for the active route; expo-status-bar renders nothing on web. */
-function GeneratedRuntimeStatusBar({ route }: { readonly route: string | null }) {
+function GeneratedRuntimeStatusBar({ route }: { readonly route: null | string }) {
   const systemColorScheme = useColorScheme();
   const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, { route, systemColorScheme });
   return <StatusBar hidden={hidden} style={style} />;
