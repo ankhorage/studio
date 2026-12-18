@@ -1,7 +1,7 @@
-import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
+import { type AppManifest, isSerializableValue, parseAppManifest } from '@ankhorage/contracts';
 import { useManifestContext, useRuntimeRendererConfig } from '@ankhorage/runtime';
 import { Text } from '@ankhorage/zora';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplication';
@@ -36,6 +36,13 @@ export function EmbeddedTargetApplication() {
     authoringStateStore.getSnapshot,
     authoringStateStore.getSnapshot,
   );
+  const saveDraft = useCallback(
+    (manifest: AppManifest) => {
+      if (project === undefined || !isSerializableValue(manifest)) return;
+      stateAdapter?.set(['workspace', 'authoring', project.id, 'manifest'], manifest);
+    },
+    [project, stateAdapter],
+  );
 
   if (project === undefined || parsed === undefined) return null;
   if (!parsed.ok) return <Text>{`The project manifest is invalid: ${parsed.message}`}</Text>;
@@ -45,6 +52,7 @@ export function EmbeddedTargetApplication() {
       key={`${project.id}:${project.revisionId ?? ''}`}
       authoringState={authoringState}
       initialManifest={parsed.manifest}
+      onManifestChange={saveDraft}
       onSelectionChange={authoringStateStore.setSelectedComponentId}
     />
   );
@@ -54,20 +62,29 @@ export function EmbeddedTargetApplication() {
 function LiveEmbeddedTargetApplication({
   authoringState,
   initialManifest,
+  onManifestChange,
   onSelectionChange,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly initialManifest: AppManifest;
+  readonly onManifestChange: (manifest: AppManifest) => void;
   readonly onSelectionChange: (componentId: string | undefined) => void;
 }) {
   const [manifest, setManifest] = useState(initialManifest);
+  const updateManifest = useCallback(
+    (updatedManifest: AppManifest) => {
+      setManifest(updatedManifest);
+      onManifestChange(updatedManifest);
+    },
+    [onManifestChange],
+  );
   return (
     <View style={styles.frame}>
       {/* Keying by project gives every project its own Runtime state, theme and navigation. */}
       <EmbeddedTargetRuntime
         authoringState={authoringState}
         manifest={manifest}
-        onManifestChange={setManifest}
+        onManifestChange={updateManifest}
         onSelectionChange={onSelectionChange}
       />
     </View>
