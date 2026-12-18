@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Platform, StyleSheet, TextInput } from 'react-native';
 
-/** Web keeps the host's typography; native styling follows the host's text container. */
+/** Web inherits the host text family; native styling follows the host's text container. */
 const styles = StyleSheet.create({
   input: {
     margin: 0,
     padding: 0,
-    ...Platform.select({ web: { color: 'inherit', font: 'inherit' } }),
+    ...Platform.select({
+      web: { color: 'inherit', fontFamily: 'inherit' },
+    }),
   },
 });
 
