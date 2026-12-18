@@ -38,8 +38,11 @@ export function EmbeddedTargetApplication() {
   );
   const saveDraft = useCallback(
     (manifest: AppManifest) => {
-      if (project === undefined || !isSerializableValue(manifest)) return;
-      stateAdapter?.set(['workspace', 'authoring', project.id, 'manifest'], manifest);
+      if (project?.revisionId === undefined || !isSerializableValue(manifest)) return;
+      stateAdapter?.set(
+        ['workspace', 'authoring', project.id, project.revisionId, 'manifest'],
+        manifest,
+      );
     },
     [project, stateAdapter],
   );
@@ -80,7 +83,7 @@ function LiveEmbeddedTargetApplication({
   );
   return (
     <View style={styles.frame}>
-      {/* Keying by project gives every project its own Runtime state, theme and navigation. */}
+      {/* Keying by project and revision replaces the Runtime state only when its persisted source changes. */}
       <EmbeddedTargetRuntime
         authoringState={authoringState}
         manifest={manifest}

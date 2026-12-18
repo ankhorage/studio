@@ -947,6 +947,11 @@ const manifest: AppManifest = {
                               path: 'id',
                             },
                             {
+                              capability: 'api.studio-workspace.projects.read',
+                              result: 'openProject',
+                              path: 'manifest.draft.revisionId',
+                            },
+                            {
                               kind: 'literal',
                               value: 'manifest',
                             },
