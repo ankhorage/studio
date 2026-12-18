@@ -89,7 +89,7 @@ function useGeneratedRuntimeCapabilityExecutor() {
     () =>
       createRuntimeApiCapabilityExecutor({
         apis: manifest.infra.apis ?? {},
-        operationTransport: createGeneratedRuntimeOperationTransport(undefined, false),
+        operationTransport: createGeneratedRuntimeOperationTransport(undefined, true),
       }),
     [],
   );

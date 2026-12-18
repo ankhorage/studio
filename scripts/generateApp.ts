@@ -18,6 +18,9 @@ const UNUSED_GENERATED_RUNTIME_MODULES: ReadonlySet<string> = new Set([
   'src/generated/runtimeNavigatorAppearance.ts',
 ]);
 
+// Studio targets its manifest's local environment, the only target that enables the explicit local API transport.
+const STUDIO_RUNTIME_ENVIRONMENT = 'local';
+
 const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
   {
     exportName: 'EmbeddedTargetApplication',
@@ -56,6 +59,7 @@ async function generateAppAsync(): Promise<void> {
 
   const shell = resolveExpoRuntimeGeneratedAppScaffold(manifest, runtimePlan, {
     componentRegistryEntries: STUDIO_COMPONENT_REGISTRY_ENTRIES,
+    environment: STUDIO_RUNTIME_ENVIRONMENT,
   }).files.find((file) => file.relativePath === 'src/generated/runtimeShell.tsx');
   if (shell === undefined) {
     throw new Error('Expo Runtime did not generate the required Runtime shell.');
