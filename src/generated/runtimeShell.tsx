@@ -4,6 +4,7 @@ import {
   createExpoRuntimeRouterAdapter,
   parseExpoRuntimeRouteParams,
   resolveExpoRuntimeRouteContext,
+  resolveExpoRuntimeStatusBar,
 } from '@ankhorage/expo-runtime/capability-bridge';
 import { createLocalRuntimeOperationTransport } from '@ankhorage/expo-runtime/local-operation-transport';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
@@ -15,6 +16,7 @@ import {
   type RuntimeApiOperationTransport,
   RuntimeRendererConfigProvider,
 } from '@ankhorage/runtime';
+import { ZoraProvider } from '@ankhorage/zora';
 import { Button, ButtonGroup } from '@ankhorage/zora/button';
 import { Card } from '@ankhorage/zora/card';
 import { Screen } from '@ankhorage/zora/layout';
@@ -23,11 +25,12 @@ import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
 import { Heading, Text } from '@ankhorage/zora/text';
 import { TextInput } from '@ankhorage/zora/text-input';
-import { ZoraProvider } from '@ankhorage/zora/theme';
 import { View } from '@ankhorage/zora/view';
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
+import { useColorScheme } from 'react-native';
 
 import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
 
@@ -63,12 +66,13 @@ function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransp
     });
 }
 
-/** Route declared internal operations to the explicit local host and external operations to an authenticated broker. */
+/** Route declared internal operations to the explicit local host only for the local target; all other declared APIs require the authenticated broker. */
 function createGeneratedRuntimeOperationTransport(
   authenticatedTransport: RuntimeApiOperationTransport | undefined,
+  localInternalTransportEnabled: boolean,
 ): RuntimeApiOperationTransport {
   return (input) =>
-    manifest.infra.apis?.[input.apiId]?.origin === 'internal'
+    localInternalTransportEnabled && manifest.infra.apis?.[input.apiId]?.origin === 'internal'
       ? localRuntimeOperationTransport(input)
       : (authenticatedTransport?.(input) ?? createUnavailableRuntimeOperationTransport()(input));
 }
@@ -85,7 +89,7 @@ function useGeneratedRuntimeCapabilityExecutor() {
     () =>
       createRuntimeApiCapabilityExecutor({
         apis: manifest.infra.apis ?? {},
-        operationTransport: createGeneratedRuntimeOperationTransport(undefined),
+        operationTransport: createGeneratedRuntimeOperationTransport(undefined, false),
       }),
     [],
   );
@@ -117,16 +121,36 @@ function useGeneratedRuntimeRouteContext() {
   );
   return routeContext;
 }
+/** Inject the host-owned web provider configuration required by published Map nodes. */
+function resolveGeneratedRuntimeNodeProps({ node, props }) {
+  if (node.type !== 'Map') return props;
+
+  const styleUrl = process.env.EXPO_PUBLIC_ANKH_MAP_WEB_STYLE_URL?.trim();
+  const workerUrl = process.env.EXPO_PUBLIC_ANKH_MAP_WEB_WORKER_URL?.trim();
+  if (styleUrl === undefined || styleUrl === '' || workerUrl === undefined || workerUrl === '') {
+    return props;
+  }
+
+  return { ...props, web: { styleUrl, workerUrl } };
+}
+/** Apply the manifest status bar for the active route; expo-status-bar renders nothing on web. */
+function GeneratedRuntimeStatusBar({ route }: { readonly route: string | null }) {
+  const systemColorScheme = useColorScheme();
+  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, { route, systemColorScheme });
+  return <StatusBar hidden={hidden} style={style} />;
+}
 /** Render the generated Runtime providers around the application content. */
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
   const { executeCapability, routeContext, stateAdapter } = useGeneratedRuntimeConfig();
   const runtimeConfig = useMemo(
     () => ({
       capabilityValues: { 'navigator.route': routeContext },
+      componentMeta: ZORA_COMPONENT_META,
       executeCapability,
       mediaAssets: manifest.media?.assets,
       registry: runtimeComponentRegistry,
       resolveEventCapability,
+      resolveNodeProps: resolveGeneratedRuntimeNodeProps,
     }),
     [executeCapability, routeContext],
   );
@@ -135,6 +159,7 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       mode={manifest.activeThemeMode}
       themeConfig={manifest.themes[manifest.activeThemeId]}
     >
+      <GeneratedRuntimeStatusBar route={routeContext.route} />
       <ExpoRuntimeProviders providers={[]}>
         <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
           <RuntimeRendererConfigProvider value={runtimeConfig}>
