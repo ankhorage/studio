@@ -927,9 +927,42 @@ const manifest: AppManifest = {
                       path: 'manifest.draft.revisionId',
                     },
                     manifest: {
-                      capability: 'api.studio-workspace.projects.read',
-                      result: 'openProject',
-                      path: 'manifest.draft.manifest',
+                      kind: 'fallback',
+                      value: {
+                        kind: 'state',
+                        path: {
+                          kind: 'array',
+                          items: [
+                            {
+                              kind: 'literal',
+                              value: 'workspace',
+                            },
+                            {
+                              kind: 'literal',
+                              value: 'authoring',
+                            },
+                            {
+                              capability: 'api.studio-workspace.projects.read',
+                              result: 'openProject',
+                              path: 'id',
+                            },
+                            {
+                              capability: 'api.studio-workspace.projects.read',
+                              result: 'openProject',
+                              path: 'manifest.draft.revisionId',
+                            },
+                            {
+                              kind: 'literal',
+                              value: 'manifest',
+                            },
+                          ],
+                        },
+                      },
+                      fallback: {
+                        capability: 'api.studio-workspace.projects.read',
+                        result: 'openProject',
+                        path: 'manifest.draft.manifest',
+                      },
                     },
                   },
                 },
