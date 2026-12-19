@@ -53,6 +53,31 @@ test('keeps lifecycle chapters explicit and unavailable until their owning capab
   ]);
 });
 
+test('uses the Studio project loader as the sole project chapter data owner', () => {
+  expect(manifest.screens['studio-project'].dataLoaders).toEqual([
+    {
+      capability: 'api.studio-workspace.projects.list',
+      result: 'projects',
+    },
+    {
+      capability: 'api.studio-workspace.projects.read',
+      input: {
+        projectId: {
+          capability: 'navigator.route',
+          path: 'params.projectId',
+        },
+      },
+      result: 'openProject',
+    },
+  ]);
+  expect([
+    manifest.screens['studio-build'].dataLoaders,
+    manifest.screens['studio-release'].dataLoaders,
+    manifest.screens['studio-operate'].dataLoaders,
+    manifest.screens['studio-process-engine'].dataLoaders,
+  ]).toEqual([undefined, undefined, undefined, undefined]);
+});
+
 test('saves the current embedded target manifest with the loaded revision', () => {
   const stateAdapter = createRuntimeMemoryStateAdapter();
   const editedManifest = { screens: [{ id: 'reeda', title: 'Good morning, Maya!!' }] };
