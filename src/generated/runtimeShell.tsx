@@ -34,6 +34,7 @@ import { useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
+import { StudioProjectContext as GeneratedApplicationComponent1 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
 
 import runtimeManifest from '../ankh.manifest';
 
@@ -49,6 +50,7 @@ const runtimeComponentRegistry = createZoraComponentRegistry({
   TextInput,
   View,
   EmbeddedTargetApplication: GeneratedApplicationComponent0,
+  StudioProjectContext: GeneratedApplicationComponent1,
 });
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
