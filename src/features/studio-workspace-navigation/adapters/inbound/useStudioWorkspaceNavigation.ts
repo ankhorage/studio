@@ -12,6 +12,7 @@ import { createElement } from 'react';
 
 import { readOpenProject } from '@/features/embedded-target-application/domain/readOpenProject';
 
+import { resolveStudioWorkspaceLoaderScreenId } from '../../domain/resolveStudioWorkspaceLoaderScreenId';
 import {
   resolveStudioWorkspaceProjectId,
   resolveStudioWorkspaceRoute,
@@ -23,7 +24,10 @@ export function StudioWorkspaceRuntimeProvider() {
   const route = resolveStudioWorkspaceRoute(usePathname());
   const { manifest, stateAdapter } = useManifestContext();
   const runtimeConfig = useRuntimeRendererConfig();
-  const screen = readScreen(manifest, route.screenId);
+  const screen = readScreen(
+    manifest,
+    resolveStudioWorkspaceLoaderScreenId({ projectId: route.projectId, screenId: route.screenId }),
+  );
   const executeCapability = composeRuntimeCapabilityExecutor({
     capabilityExecutor: runtimeConfig.executeCapability,
     flowPort: runtimeConfig.flowPort,

@@ -739,22 +739,6 @@ const manifest: AppManifest = {
       name: 'Studio Build',
       title: 'Build',
       description: 'Build is not configured for this project.',
-      dataLoaders: [
-        {
-          capability: 'api.studio-workspace.projects.list',
-          result: 'projects',
-        },
-        {
-          capability: 'api.studio-workspace.projects.read',
-          input: {
-            projectId: {
-              capability: 'navigator.route',
-              path: 'params.projectId',
-            },
-          },
-          result: 'openProject',
-        },
-      ],
       root: {
         id: 'studio-build-root',
         type: 'Screen',
@@ -804,22 +788,6 @@ const manifest: AppManifest = {
       name: 'Studio Release',
       title: 'Release',
       description: 'Release is not configured for this project.',
-      dataLoaders: [
-        {
-          capability: 'api.studio-workspace.projects.list',
-          result: 'projects',
-        },
-        {
-          capability: 'api.studio-workspace.projects.read',
-          input: {
-            projectId: {
-              capability: 'navigator.route',
-              path: 'params.projectId',
-            },
-          },
-          result: 'openProject',
-        },
-      ],
       root: {
         id: 'studio-release-root',
         type: 'Screen',
@@ -869,22 +837,6 @@ const manifest: AppManifest = {
       name: 'Studio Operate',
       title: 'Operate',
       description: 'Operate is not configured for this project.',
-      dataLoaders: [
-        {
-          capability: 'api.studio-workspace.projects.list',
-          result: 'projects',
-        },
-        {
-          capability: 'api.studio-workspace.projects.read',
-          input: {
-            projectId: {
-              capability: 'navigator.route',
-              path: 'params.projectId',
-            },
-          },
-          result: 'openProject',
-        },
-      ],
       root: {
         id: 'studio-operate-root',
         type: 'Screen',
@@ -934,22 +886,6 @@ const manifest: AppManifest = {
       name: 'Studio Process Engine',
       title: 'Process Engine',
       description: 'Process Engine is not configured for this project.',
-      dataLoaders: [
-        {
-          capability: 'api.studio-workspace.projects.list',
-          result: 'projects',
-        },
-        {
-          capability: 'api.studio-workspace.projects.read',
-          input: {
-            projectId: {
-              capability: 'navigator.route',
-              path: 'params.projectId',
-            },
-          },
-          result: 'openProject',
-        },
-      ],
       root: {
         id: 'studio-process-engine-root',
         type: 'Screen',

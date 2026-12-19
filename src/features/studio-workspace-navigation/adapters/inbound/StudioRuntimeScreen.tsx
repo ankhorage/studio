@@ -32,7 +32,9 @@ export function StudioRuntimeScreen({
   if (screen.id !== 'studio-workspace' && resultLifecycle?.openProject === 'error') {
     return <Text>The requested project could not be found.</Text>;
   }
-  if (screen.id !== 'studio-workspace' && loadedProjectId === undefined) return null;
+  if (screen.id !== 'studio-workspace' && loadedProjectId === undefined) {
+    return <Text>Loading project…</Text>;
+  }
   return (
     <RuntimeRenderer
       dataBindings={manifest.dataBindings}

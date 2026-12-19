@@ -28,7 +28,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...config.extra,
     studioApiBase: process.env.EXPO_PUBLIC_API_URL,
   },
-  plugins: ['expo-router', ...STATIC_ICON_PLUGINS, ...(config.plugins ?? [])],
+  plugins: [
+    ['expo-router', { asyncRoutes: { web: 'production' } }],
+    ...STATIC_ICON_PLUGINS,
+    ...(config.plugins ?? []),
+  ],
   experiments: {
     ...config.experiments,
     reactCompiler: true,
