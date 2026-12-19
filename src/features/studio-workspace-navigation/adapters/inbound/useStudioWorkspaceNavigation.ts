@@ -16,6 +16,7 @@ import {
   resolveStudioWorkspaceProjectId,
   resolveStudioWorkspaceRoute,
 } from '../../domain/resolveStudioWorkspaceRoute';
+import { StudioRuntimeScreenLoaderContext } from './StudioRuntimeScreenLoaderContext';
 
 /*** Bind Studio's canonical route manifest to Navigator's published workspace chrome. */
 export function StudioWorkspaceRuntimeProvider() {
@@ -37,9 +38,17 @@ export function StudioWorkspaceRuntimeProvider() {
     screen,
     stateAdapter,
   });
-  return createElement(RuntimeRendererConfigProvider, {
-    children: createElement(StudioWorkspaceNavigation, { route }),
-    value: { resultLifecycle: loaderState.resultLifecycle, resultSlots: loaderState.resultSlots },
+  return createElement(StudioRuntimeScreenLoaderContext, {
+    children: createElement(RuntimeRendererConfigProvider, {
+      children: createElement(StudioWorkspaceNavigation, { route }),
+      value: {
+        executeCapability,
+        resultLifecycle: loaderState.resultLifecycle,
+        resultSlots: loaderState.resultSlots,
+        stateAdapter,
+      },
+    }),
+    value: loaderState.renderVersion,
   });
 }
 
