@@ -7,7 +7,11 @@ import {
   resolveExpoRuntimeGeneratedAppSources,
 } from '@ankhorage/expo-runtime/generated-app';
 import { resolveExpoRuntimePlan } from '@ankhorage/expo-runtime/planning';
-import { createNavigatorPlan, generateNavigator } from '@ankhorage/navigator';
+import {
+  createNavigatorPlan,
+  generateNavigator,
+  generateWorkspaceLayout,
+} from '@ankhorage/navigator';
 
 const root = process.cwd();
 
@@ -27,6 +31,11 @@ const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
     moduleSpecifier:
       '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication',
     type: 'EmbeddedTargetApplication',
+  },
+  {
+    exportName: 'StudioProjectContext',
+    moduleSpecifier: '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext',
+    type: 'StudioProjectContext',
   },
 ] as const;
 
@@ -70,15 +79,83 @@ async function generateAppAsync(): Promise<void> {
       { relativePath: 'src/ankh.manifest.ts', source: createManifestSource(manifest) },
     ]),
     writeGeneratedFilesAsync(
-      runtimeSources.files.filter(
-        (file) => !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath),
-      ),
+      runtimeSources.files
+        .filter((file) => !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath))
+        .map(replaceRuntimeScreenWithStudioRuntimeScreen),
     ),
     writeGeneratedFilesAsync(
-      navigator.files.map((file) => ({ relativePath: file.path, source: file.contents })),
+      createStudioNavigatorFiles(
+        navigator.files.map((file) => ({ relativePath: file.path, source: file.contents })),
+      ),
     ),
     writeGeneratedFilesAsync([{ relativePath: shell.relativePath, source: shell.source }]),
   ]);
+}
+
+/*** Keep the canonical loader result above both Navigator and its routed screen without a second read. */
+function replaceRuntimeScreenWithStudioRuntimeScreen(file: {
+  readonly relativePath: string;
+  readonly source: string;
+}): { readonly relativePath: string; readonly source: string } {
+  if (file.relativePath !== 'src/generated/runtimeManifestScreens.tsx') return file;
+  const runtimeImport = "import { RuntimeScreen } from '@ankhorage/runtime';";
+  const studioImport =
+    "import { StudioRuntimeScreen } from '@/features/studio-workspace-navigation/adapters/inbound/StudioRuntimeScreen';";
+  const runtimeRender = '<RuntimeScreen manifest={manifest} registry={registry} screen={screen} />';
+  const studioRender =
+    '<StudioRuntimeScreen manifest={manifest} registry={registry} screen={screen} />';
+  if (!file.source.includes(runtimeImport) || !file.source.includes(runtimeRender)) {
+    throw new Error('Expo Runtime generated an unexpected Runtime screen module.');
+  }
+  return {
+    relativePath: file.relativePath,
+    source: file.source.replace(runtimeImport, studioImport).replace(runtimeRender, studioRender),
+  };
+}
+
+/** Generate the released Navigator workspace layout around the canonical route screen files. */
+function createStudioNavigatorFiles(
+  files: readonly { readonly relativePath: string; readonly source: string }[],
+): readonly { readonly relativePath: string; readonly source: string }[] {
+  const workspaceLayout = generateWorkspaceLayout({
+    rootDirectory: 'src/app',
+    useWorkspace: {
+      exportName: 'useStudioWorkspaceNavigation',
+      module:
+        '@/features/studio-workspace-navigation/adapters/inbound/useStudioWorkspaceNavigation',
+    },
+  });
+  return [
+    ...files.filter((file) => file.relativePath !== workspaceLayout.path),
+    {
+      relativePath: workspaceLayout.path,
+      source: wrapWorkspaceLayoutWithRuntimeShell(workspaceLayout.contents),
+    },
+  ];
+}
+
+/** Keep Navigator's generated workspace layout inside the generated Runtime provider boundary. */
+function wrapWorkspaceLayoutWithRuntimeShell(source: string): string {
+  const expected =
+    "import { useStudioWorkspaceNavigation as useWorkspaceBinding } from '@/features/studio-workspace-navigation/adapters/inbound/useStudioWorkspaceNavigation';";
+  if (!source.includes(expected)) {
+    throw new Error('Navigator generated an unexpected workspace layout.');
+  }
+  return `import { StudioWorkspaceRuntimeProvider } from '@/features/studio-workspace-navigation/adapters/inbound/useStudioWorkspaceNavigation';
+import { GeneratedRuntimeShell } from '@/generated/runtimeShell';
+
+function WorkspaceContent() {
+  return <StudioWorkspaceRuntimeProvider />;
+}
+
+export default function NavigatorWorkspaceLayout() {
+  return (
+    <GeneratedRuntimeShell>
+      <WorkspaceContent />
+    </GeneratedRuntimeShell>
+  );
+}
+`;
 }
 
 /** Parse the only persisted Studio manifest through the published Contracts boundary. */

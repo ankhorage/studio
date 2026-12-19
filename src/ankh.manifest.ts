@@ -372,10 +372,34 @@ const manifest: AppManifest = {
         screenId: 'studio-workspace',
       },
       {
-        name: 'project',
+        name: 'project-studio',
         path: '/projects/[projectId]',
         expoRouterPath: 'projects/[projectId]',
         screenId: 'studio-project',
+      },
+      {
+        name: 'project-build',
+        path: '/projects/[projectId]/build',
+        expoRouterPath: 'projects/[projectId]/build',
+        screenId: 'studio-build',
+      },
+      {
+        name: 'project-release',
+        path: '/projects/[projectId]/release',
+        expoRouterPath: 'projects/[projectId]/release',
+        screenId: 'studio-release',
+      },
+      {
+        name: 'project-operate',
+        path: '/projects/[projectId]/operate',
+        expoRouterPath: 'projects/[projectId]/operate',
+        screenId: 'studio-operate',
+      },
+      {
+        name: 'project-process-engine',
+        path: '/projects/[projectId]/process-engine',
+        expoRouterPath: 'projects/[projectId]/process-engine',
+        screenId: 'studio-process-engine',
       },
     ],
   },
@@ -656,11 +680,10 @@ const manifest: AppManifest = {
                 },
                 children: [
                   {
-                    id: 'workspace-back',
-                    type: 'Button',
+                    id: 'studio-project-context',
+                    type: 'StudioProjectContext',
                     props: {
-                      children: 'Back',
-                      variant: 'outline',
+                      chapter: 'Studio',
                     },
                   },
                   {
@@ -705,6 +728,266 @@ const manifest: AppManifest = {
                     },
                   },
                 ],
+              },
+            ],
+          },
+        ],
+      },
+    },
+    'studio-build': {
+      id: 'studio-build',
+      name: 'Studio Build',
+      title: 'Build',
+      description: 'Build is not configured for this project.',
+      dataLoaders: [
+        {
+          capability: 'api.studio-workspace.projects.list',
+          result: 'projects',
+        },
+        {
+          capability: 'api.studio-workspace.projects.read',
+          input: {
+            projectId: {
+              capability: 'navigator.route',
+              path: 'params.projectId',
+            },
+          },
+          result: 'openProject',
+        },
+      ],
+      root: {
+        id: 'studio-build-root',
+        type: 'Screen',
+        props: {
+          width: 'wide',
+          scroll: true,
+        },
+        children: [
+          {
+            id: 'studio-build-content',
+            type: 'View',
+            props: {
+              p: 'lg',
+              gap: 'md',
+            },
+            children: [
+              {
+                id: 'studio-build-context',
+                type: 'StudioProjectContext',
+                props: {
+                  chapter: 'Build',
+                },
+              },
+              {
+                id: 'studio-build-heading',
+                type: 'Heading',
+                props: {
+                  text: 'Build',
+                  level: 1,
+                  size: 'h1',
+                },
+              },
+              {
+                id: 'studio-build-unavailable',
+                type: 'Text',
+                props: {
+                  text: 'Build is not available because no Build owner capability is connected to this project.',
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+    'studio-release': {
+      id: 'studio-release',
+      name: 'Studio Release',
+      title: 'Release',
+      description: 'Release is not configured for this project.',
+      dataLoaders: [
+        {
+          capability: 'api.studio-workspace.projects.list',
+          result: 'projects',
+        },
+        {
+          capability: 'api.studio-workspace.projects.read',
+          input: {
+            projectId: {
+              capability: 'navigator.route',
+              path: 'params.projectId',
+            },
+          },
+          result: 'openProject',
+        },
+      ],
+      root: {
+        id: 'studio-release-root',
+        type: 'Screen',
+        props: {
+          width: 'wide',
+          scroll: true,
+        },
+        children: [
+          {
+            id: 'studio-release-content',
+            type: 'View',
+            props: {
+              p: 'lg',
+              gap: 'md',
+            },
+            children: [
+              {
+                id: 'studio-release-context',
+                type: 'StudioProjectContext',
+                props: {
+                  chapter: 'Release',
+                },
+              },
+              {
+                id: 'studio-release-heading',
+                type: 'Heading',
+                props: {
+                  text: 'Release',
+                  level: 1,
+                  size: 'h1',
+                },
+              },
+              {
+                id: 'studio-release-unavailable',
+                type: 'Text',
+                props: {
+                  text: 'Release is not available because no Release owner capability is connected to this project.',
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+    'studio-operate': {
+      id: 'studio-operate',
+      name: 'Studio Operate',
+      title: 'Operate',
+      description: 'Operate is not configured for this project.',
+      dataLoaders: [
+        {
+          capability: 'api.studio-workspace.projects.list',
+          result: 'projects',
+        },
+        {
+          capability: 'api.studio-workspace.projects.read',
+          input: {
+            projectId: {
+              capability: 'navigator.route',
+              path: 'params.projectId',
+            },
+          },
+          result: 'openProject',
+        },
+      ],
+      root: {
+        id: 'studio-operate-root',
+        type: 'Screen',
+        props: {
+          width: 'wide',
+          scroll: true,
+        },
+        children: [
+          {
+            id: 'studio-operate-content',
+            type: 'View',
+            props: {
+              p: 'lg',
+              gap: 'md',
+            },
+            children: [
+              {
+                id: 'studio-operate-context',
+                type: 'StudioProjectContext',
+                props: {
+                  chapter: 'Operate',
+                },
+              },
+              {
+                id: 'studio-operate-heading',
+                type: 'Heading',
+                props: {
+                  text: 'Operate',
+                  level: 1,
+                  size: 'h1',
+                },
+              },
+              {
+                id: 'studio-operate-unavailable',
+                type: 'Text',
+                props: {
+                  text: 'Operate is not available because no Operate owner capability is connected to this project.',
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+    'studio-process-engine': {
+      id: 'studio-process-engine',
+      name: 'Studio Process Engine',
+      title: 'Process Engine',
+      description: 'Process Engine is not configured for this project.',
+      dataLoaders: [
+        {
+          capability: 'api.studio-workspace.projects.list',
+          result: 'projects',
+        },
+        {
+          capability: 'api.studio-workspace.projects.read',
+          input: {
+            projectId: {
+              capability: 'navigator.route',
+              path: 'params.projectId',
+            },
+          },
+          result: 'openProject',
+        },
+      ],
+      root: {
+        id: 'studio-process-engine-root',
+        type: 'Screen',
+        props: {
+          width: 'wide',
+          scroll: true,
+        },
+        children: [
+          {
+            id: 'studio-process-engine-content',
+            type: 'View',
+            props: {
+              p: 'lg',
+              gap: 'md',
+            },
+            children: [
+              {
+                id: 'studio-process-engine-context',
+                type: 'StudioProjectContext',
+                props: {
+                  chapter: 'Process Engine',
+                },
+              },
+              {
+                id: 'studio-process-engine-heading',
+                type: 'Heading',
+                props: {
+                  text: 'Process Engine',
+                  level: 1,
+                  size: 'h1',
+                },
+              },
+              {
+                id: 'studio-process-engine-unavailable',
+                type: 'Text',
+                props: {
+                  text: 'Process Engine is not available because no Process Engine owner capability is connected to this project.',
+                },
               },
             ],
           },
@@ -845,7 +1128,7 @@ const manifest: AppManifest = {
               input: {
                 route: {
                   kind: 'literal',
-                  value: 'project',
+                  value: 'project-studio',
                 },
                 params: {
                   kind: 'object',
@@ -881,7 +1164,7 @@ const manifest: AppManifest = {
               input: {
                 route: {
                   kind: 'literal',
-                  value: 'project',
+                  value: 'project-studio',
                 },
                 params: {
                   kind: 'object',
@@ -1037,7 +1320,7 @@ const manifest: AppManifest = {
               input: {
                 route: {
                   kind: 'literal',
-                  value: 'project',
+                  value: 'project-studio',
                 },
                 params: {
                   kind: 'object',
@@ -1047,24 +1330,6 @@ const manifest: AppManifest = {
                       path: 'id',
                     },
                   },
-                },
-              },
-            },
-          },
-        ],
-      },
-    },
-    'workspace-back': {
-      componentId: 'workspace-back',
-      events: {
-        press: [
-          {
-            target: {
-              capability: 'navigator.navigate',
-              input: {
-                route: {
-                  kind: 'literal',
-                  value: 'index',
                 },
               },
             },

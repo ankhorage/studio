@@ -3,6 +3,56 @@ import { expect, test } from 'bun:test';
 
 import manifest from './ankh.manifest';
 
+test('declares the approved M3 project chapter routes in canonical order', () => {
+  expect(manifest.navigator.routes).toEqual([
+    { name: 'index', path: '/', screenId: 'studio-workspace' },
+    {
+      expoRouterPath: 'projects/[projectId]',
+      name: 'project-studio',
+      path: '/projects/[projectId]',
+      screenId: 'studio-project',
+    },
+    {
+      expoRouterPath: 'projects/[projectId]/build',
+      name: 'project-build',
+      path: '/projects/[projectId]/build',
+      screenId: 'studio-build',
+    },
+    {
+      expoRouterPath: 'projects/[projectId]/release',
+      name: 'project-release',
+      path: '/projects/[projectId]/release',
+      screenId: 'studio-release',
+    },
+    {
+      expoRouterPath: 'projects/[projectId]/operate',
+      name: 'project-operate',
+      path: '/projects/[projectId]/operate',
+      screenId: 'studio-operate',
+    },
+    {
+      expoRouterPath: 'projects/[projectId]/process-engine',
+      name: 'project-process-engine',
+      path: '/projects/[projectId]/process-engine',
+      screenId: 'studio-process-engine',
+    },
+  ]);
+});
+
+test('keeps lifecycle chapters explicit and unavailable until their owning capabilities exist', () => {
+  expect([
+    manifest.screens['studio-build'].description,
+    manifest.screens['studio-release'].description,
+    manifest.screens['studio-operate'].description,
+    manifest.screens['studio-process-engine'].description,
+  ]).toEqual([
+    'Build is not configured for this project.',
+    'Release is not configured for this project.',
+    'Operate is not configured for this project.',
+    'Process Engine is not configured for this project.',
+  ]);
+});
+
 test('saves the current embedded target manifest with the loaded revision', () => {
   const stateAdapter = createRuntimeMemoryStateAdapter();
   const editedManifest = { screens: [{ id: 'reeda', title: 'Good morning, Maya!!' }] };

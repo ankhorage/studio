@@ -1,5 +1,4 @@
 import type { AppManifest } from '@ankhorage/contracts';
-import { RuntimeScreen } from '@ankhorage/runtime';
 import { Button, ButtonGroup } from '@ankhorage/zora/button';
 import { Card } from '@ankhorage/zora/card';
 import { Screen } from '@ankhorage/zora/layout';
@@ -10,6 +9,8 @@ import { TextInput } from '@ankhorage/zora/text-input';
 import { View } from '@ankhorage/zora/view';
 
 import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
+import { StudioProjectContext as GeneratedApplicationComponent1 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
+import { StudioRuntimeScreen } from '@/features/studio-workspace-navigation/adapters/inbound/StudioRuntimeScreen';
 
 import runtimeManifest from '../ankh.manifest';
 
@@ -25,6 +26,7 @@ const registry = createZoraComponentRegistry({
   TextInput,
   View,
   EmbeddedTargetApplication: GeneratedApplicationComponent0,
+  StudioProjectContext: GeneratedApplicationComponent1,
 });
 
 function createManifestScreen(screenId: string) {
@@ -33,9 +35,13 @@ function createManifestScreen(screenId: string) {
     throw new Error(`Generated Runtime screen binding is missing manifest screen '${screenId}'.`);
   }
   return function ManifestScreen() {
-    return <RuntimeScreen manifest={manifest} registry={registry} screen={screen} />;
+    return <StudioRuntimeScreen manifest={manifest} registry={registry} screen={screen} />;
   };
 }
 
-export const ManifestScreen0 = createManifestScreen('studio-project');
-export const ManifestScreen1 = createManifestScreen('studio-workspace');
+export const ManifestScreen0 = createManifestScreen('studio-build');
+export const ManifestScreen1 = createManifestScreen('studio-operate');
+export const ManifestScreen2 = createManifestScreen('studio-process-engine');
+export const ManifestScreen3 = createManifestScreen('studio-project');
+export const ManifestScreen4 = createManifestScreen('studio-release');
+export const ManifestScreen5 = createManifestScreen('studio-workspace');

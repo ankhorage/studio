@@ -34,6 +34,7 @@ import { useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
+import { StudioProjectContext as GeneratedApplicationComponent1 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
 
 import runtimeManifest from '../ankh.manifest';
 
@@ -49,6 +50,7 @@ const runtimeComponentRegistry = createZoraComponentRegistry({
   TextInput,
   View,
   EmbeddedTargetApplication: GeneratedApplicationComponent0,
+  StudioProjectContext: GeneratedApplicationComponent1,
 });
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
@@ -61,7 +63,11 @@ function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransp
   return () =>
     Promise.resolve({
       diagnostics: [
-        { code: 'adapter-error', message: 'The API operation is unavailable.', severity: 'error' },
+        {
+          code: 'adapter-error',
+          message: 'The API operation is unavailable.',
+          severity: 'error',
+        },
       ],
       ok: false,
     });
@@ -140,7 +146,10 @@ function resolveGeneratedRuntimeNodeProps({
 /** Apply the manifest status bar for the active route; expo-status-bar renders nothing on web. */
 function GeneratedRuntimeStatusBar({ route }: { readonly route: null | string }) {
   const systemColorScheme = useColorScheme();
-  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, { route, systemColorScheme });
+  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, {
+    route,
+    systemColorScheme,
+  });
   return <StatusBar hidden={hidden} style={style} />;
 }
 /** Render the generated Runtime providers around the application content. */

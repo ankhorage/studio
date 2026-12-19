@@ -1,16 +1,14 @@
-import { Stack } from 'expo-router';
+import { StudioWorkspaceRuntimeProvider } from '@/features/studio-workspace-navigation/adapters/inbound/useStudioWorkspaceNavigation';
+import { GeneratedRuntimeShell } from '@/generated/runtimeShell';
 
-import { GeneratedRuntimeShell as NavigatorRootLayoutWrapper } from '@/generated/runtimeShell';
+function WorkspaceContent() {
+  return <StudioWorkspaceRuntimeProvider />;
+}
 
-export const unstable_settings = { anchor: 'index' };
-
-export default function NavigatorLayout() {
+export default function NavigatorWorkspaceLayout() {
   return (
-    <NavigatorRootLayoutWrapper>
-      <Stack>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="projects/[projectId]" />
-      </Stack>
-    </NavigatorRootLayoutWrapper>
+    <GeneratedRuntimeShell>
+      <WorkspaceContent />
+    </GeneratedRuntimeShell>
   );
 }
