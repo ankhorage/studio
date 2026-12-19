@@ -3,21 +3,22 @@
   "version": "8.2.23",
   "private": true,
   "type": "module",
-  "main": "expo-router/entry",
   "packageManager": "bun@1.4.5",
+  "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start --web",
-    "start:api": "bun src/server.ts",
-    "dev": "bun run start:api & bun run start",
-    "generate": "bun scripts/generateApp.ts && ankhorage-prettier --write src/ankh.manifest.ts src/generated/runtimeShell.tsx src/generated/runtimeManifestScreens.tsx src/app/_layout.tsx src/app/index.tsx && ankhorage-eslint --fix --max-warnings=0 src/ankh.manifest.ts src/generated/runtimeShell.tsx src/generated/runtimeManifestScreens.tsx src/app/_layout.tsx src/app/index.tsx",
     "build": "bun run check-types",
     "check-types": "tsc --noEmit -p tsconfig.json",
-    "typecheck": "bun run check-types",
-    "lint": "ankhorage-eslint . --max-warnings=0",
-    "format": "ankhorage-prettier --write .",
-    "format:check": "ankhorage-prettier --check .",
-    "knip:check": "ankhorage-knip",
-    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0"
+    "dev": "bun run start:api & bun run start",
+    "devtools:fallow:check": "ankh devtools fallow check",
+    "devtools:format:apply": "ankh devtools format apply",
+    "devtools:format:check": "ankh devtools format check",
+    "devtools:knip:check": "ankh devtools knip check",
+    "devtools:lint:apply": "ankh devtools lint apply",
+    "devtools:lint:check": "ankh devtools lint check",
+    "generate": "bun scripts/generateApp.ts && ankhorage-prettier --write src/ankh.manifest.ts src/generated/runtimeShell.tsx src/generated/runtimeManifestScreens.tsx src/app/_layout.tsx src/app/index.tsx && ankhorage-eslint --fix --max-warnings=0 src/ankh.manifest.ts src/generated/runtimeShell.tsx src/generated/runtimeManifestScreens.tsx src/app/_layout.tsx src/app/index.tsx",
+    "start": "expo start --web",
+    "start:api": "bun src/server.ts",
+    "typecheck": "bun run check-types"
   },
   "dependencies": {
     "@ankhorage/api-fastify": "^0.4.0",
@@ -50,9 +51,9 @@
   },
   "devDependencies": {
     "@ankhorage/devtools": "^3.4.6",
-    "@types/bun": "^1.4.5",
     "@types/node": "^24.19.2",
     "@types/react": "~19.3.3",
+    "@types/bun": "^1.4.5",
     "typescript": "~6.0.3"
   }
 }
