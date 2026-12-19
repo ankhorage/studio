@@ -79,9 +79,9 @@ async function generateAppAsync(): Promise<void> {
       { relativePath: 'src/ankh.manifest.ts', source: createManifestSource(manifest) },
     ]),
     writeGeneratedFilesAsync(
-      runtimeSources.files.filter(
-        (file) => !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath),
-      ),
+      runtimeSources.files
+        .filter((file) => !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath))
+        .map(replaceRuntimeScreenWithStudioRuntimeScreen),
     ),
     writeGeneratedFilesAsync(
       createStudioNavigatorFiles(
@@ -90,6 +90,27 @@ async function generateAppAsync(): Promise<void> {
     ),
     writeGeneratedFilesAsync([{ relativePath: shell.relativePath, source: shell.source }]),
   ]);
+}
+
+/*** Keep the canonical loader result above both Navigator and its routed screen without a second read. */
+function replaceRuntimeScreenWithStudioRuntimeScreen(file: {
+  readonly relativePath: string;
+  readonly source: string;
+}): { readonly relativePath: string; readonly source: string } {
+  if (file.relativePath !== 'src/generated/runtimeManifestScreens.tsx') return file;
+  const runtimeImport = "import { RuntimeScreen } from '@ankhorage/runtime';";
+  const studioImport =
+    "import { StudioRuntimeScreen } from '@/features/studio-workspace-navigation/adapters/inbound/StudioRuntimeScreen';";
+  const runtimeRender = '<RuntimeScreen manifest={manifest} registry={registry} screen={screen} />';
+  const studioRender =
+    '<StudioRuntimeScreen manifest={manifest} registry={registry} screen={screen} />';
+  if (!file.source.includes(runtimeImport) || !file.source.includes(runtimeRender)) {
+    throw new Error('Expo Runtime generated an unexpected Runtime screen module.');
+  }
+  return {
+    relativePath: file.relativePath,
+    source: file.source.replace(runtimeImport, studioImport).replace(runtimeRender, studioRender),
+  };
 }
 
 /** Generate the released Navigator workspace layout around the canonical route screen files. */
@@ -115,13 +136,26 @@ function createStudioNavigatorFiles(
 
 /** Keep Navigator's generated workspace layout inside the generated Runtime provider boundary. */
 function wrapWorkspaceLayoutWithRuntimeShell(source: string): string {
-  const importStatement = "import { GeneratedRuntimeShell } from '@/generated/runtimeShell';\n";
-  const workspaceContent = '<GeneratedRuntimeShell><WorkspaceContent /></GeneratedRuntimeShell>';
-  const expected = 'return <WorkspaceContent />;';
+  const expected =
+    "import { useStudioWorkspaceNavigation as useWorkspaceBinding } from '@/features/studio-workspace-navigation/adapters/inbound/useStudioWorkspaceNavigation';";
   if (!source.includes(expected)) {
     throw new Error('Navigator generated an unexpected workspace layout.');
   }
-  return `${importStatement}${source.replace(expected, `return ${workspaceContent};`)}`;
+  return `import { StudioWorkspaceRuntimeProvider } from '@/features/studio-workspace-navigation/adapters/inbound/useStudioWorkspaceNavigation';
+import { GeneratedRuntimeShell } from '@/generated/runtimeShell';
+
+function WorkspaceContent() {
+  return <StudioWorkspaceRuntimeProvider />;
+}
+
+export default function NavigatorWorkspaceLayout() {
+  return (
+    <GeneratedRuntimeShell>
+      <WorkspaceContent />
+    </GeneratedRuntimeShell>
+  );
+}
+`;
 }
 
 /** Parse the only persisted Studio manifest through the published Contracts boundary. */

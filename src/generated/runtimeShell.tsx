@@ -63,7 +63,11 @@ function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransp
   return () =>
     Promise.resolve({
       diagnostics: [
-        { code: 'adapter-error', message: 'The API operation is unavailable.', severity: 'error' },
+        {
+          code: 'adapter-error',
+          message: 'The API operation is unavailable.',
+          severity: 'error',
+        },
       ],
       ok: false,
     });
@@ -142,7 +146,10 @@ function resolveGeneratedRuntimeNodeProps({
 /** Apply the manifest status bar for the active route; expo-status-bar renders nothing on web. */
 function GeneratedRuntimeStatusBar({ route }: { readonly route: null | string }) {
   const systemColorScheme = useColorScheme();
-  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, { route, systemColorScheme });
+  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, {
+    route,
+    systemColorScheme,
+  });
   return <StatusBar hidden={hidden} style={style} />;
 }
 /** Render the generated Runtime providers around the application content. */

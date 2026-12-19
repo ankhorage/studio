@@ -1,5 +1,4 @@
 import type { AppManifest } from '@ankhorage/contracts';
-import { RuntimeScreen } from '@ankhorage/runtime';
 import { Button, ButtonGroup } from '@ankhorage/zora/button';
 import { Card } from '@ankhorage/zora/card';
 import { Screen } from '@ankhorage/zora/layout';
@@ -11,6 +10,7 @@ import { View } from '@ankhorage/zora/view';
 
 import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
 import { StudioProjectContext as GeneratedApplicationComponent1 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
+import { StudioRuntimeScreen } from '@/features/studio-workspace-navigation/adapters/inbound/StudioRuntimeScreen';
 
 import runtimeManifest from '../ankh.manifest';
 
@@ -35,7 +35,7 @@ function createManifestScreen(screenId: string) {
     throw new Error(`Generated Runtime screen binding is missing manifest screen '${screenId}'.`);
   }
   return function ManifestScreen() {
-    return <RuntimeScreen manifest={manifest} registry={registry} screen={screen} />;
+    return <StudioRuntimeScreen manifest={manifest} registry={registry} screen={screen} />;
   };
 }
 
