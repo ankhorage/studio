@@ -4,12 +4,13 @@ import { Text } from '@ankhorage/zora/text';
 /*** Render the selected project context supplied by the owning Studio project loader. */
 export function StudioProjectContext({ chapter }: { readonly chapter: string }) {
   const { resultSlots } = useRuntimeRendererConfig();
-  return <Text>{`Projects / ${readProjectName(resultSlots?.openProject)} / ${chapter}`}</Text>;
+  const projectName = readProjectName(resultSlots?.openProject);
+  return projectName === undefined ? null : <Text>{`Projects / ${projectName} / ${chapter}`}</Text>;
 }
 
-/*** Read an optional project name from the API result without trusting the transport shape. */
-function readProjectName(value: unknown): string {
-  if (typeof value !== 'object' || value === null) return 'Project';
+/*** Read the persisted project name, leaving the owner's not-found or error state intact when absent. */
+function readProjectName(value: unknown): string | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
   const name: unknown = Reflect.get(value, 'name');
-  return typeof name === 'string' && name !== '' ? name : 'Project';
+  return typeof name === 'string' && name !== '' ? name : undefined;
 }

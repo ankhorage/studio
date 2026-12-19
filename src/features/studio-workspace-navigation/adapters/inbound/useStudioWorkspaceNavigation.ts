@@ -1,16 +1,16 @@
 import type { WorkspaceNavigatorProps } from '@ankhorage/navigator/workspace';
-import { useGlobalSearchParams, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
+
+import { resolveStudioWorkspaceRoute } from '../../domain/resolveStudioWorkspaceRoute';
 
 /*** Bind Studio's canonical route manifest to Navigator's published workspace chrome. */
 export function useStudioWorkspaceNavigation(): WorkspaceNavigatorProps {
-  const pathname = usePathname();
-  const projectId = readProjectId(useGlobalSearchParams().projectId);
-  const activeRouteId = resolveActiveRouteId(pathname);
+  const route = resolveStudioWorkspaceRoute(usePathname());
 
   return {
-    activeRouteId,
-    exit: projectId === undefined ? undefined : { href: '/', label: 'Projects' },
-    routes: createWorkspaceRoutes(projectId),
+    activeRouteId: route.activeRouteId,
+    exit: route.projectId === undefined ? undefined : { href: '/', label: 'Projects' },
+    routes: createWorkspaceRoutes(route.projectId),
     title: 'Studio',
   };
 }
@@ -62,18 +62,4 @@ function createWorkspaceRoutes(projectId: string | undefined): WorkspaceNavigato
       visible: projectId !== undefined,
     },
   ];
-}
-
-/*** Map only canonical Studio URLs to their owning Navigator workspace route identifiers. */
-function resolveActiveRouteId(pathname: string): string {
-  if (pathname.endsWith('/build')) return 'project-build';
-  if (pathname.endsWith('/release')) return 'project-release';
-  if (pathname.endsWith('/operate')) return 'project-operate';
-  if (pathname.endsWith('/process-engine')) return 'project-process-engine';
-  return pathname === '/' ? 'projects' : 'project-studio';
-}
-
-/*** Normalize Expo Router's optional multi-value parameter to one project identifier. */
-function readProjectId(value: string | readonly string[] | undefined): string | undefined {
-  return typeof value === 'string' && value !== '' ? value : undefined;
 }
