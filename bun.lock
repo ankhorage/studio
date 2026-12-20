@@ -11,7 +11,7 @@
         "@ankhorage/navigator": "^3.10.25",
         "@ankhorage/permissions": "^0.4.6",
         "@ankhorage/projects": "^1.6.0",
-        "@ankhorage/runtime": "^6.5.8",
+        "@ankhorage/runtime": "^6.5.9",
         "@ankhorage/templates": "^13.10.8",
         "@ankhorage/zora": "^33.6.2",
         "@expo/metro-runtime": "~58.0.19",
@@ -99,7 +99,7 @@
 
     "@ankhorage/rules-repository": ["@ankhorage/rules-repository@0.7.0", "", { "dependencies": { "@ankhorage/contracts": "^28.7.0", "@ankhorage/rules": "^0.6.0" } }, "sha512-yjZiacE1X6c1G5BrtKrCUJKVOMTMPydy92KEzSuc5av2ZXpzb4Y6RJrLs/W73ZXHsD2T8Z9oZUx6qx2zwlrRxA=="],
 
-    "@ankhorage/runtime": ["@ankhorage/runtime@6.5.8", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.20.0", "@ankhorage/data-sources": "^2.6.6", "@ankhorage/flow": "^0.12.0", "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "react": ">=19.2.0 <20", "react-native": ">=0.86.0 <0.89", "react-native-web": "~0.21.4" }, "optionalPeers": ["react-native-web"] }, "sha512-waJd07dYtGfTCpDfeyxjOsbZ+mnOlPKGUn55lAl3Ek6nc92I65Q506hcQTwA+IDN979xCGpvavbPtv9PrnVGvw=="],
+    "@ankhorage/runtime": ["@ankhorage/runtime@6.5.9", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.21.0", "@ankhorage/data-sources": "^2.6.6", "@ankhorage/flow": "^0.12.0", "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "react": ">=19.2.0 <20", "react-native": ">=0.86.0 <0.89", "react-native-web": "~0.21.4" }, "optionalPeers": ["react-native-web"] }, "sha512-RynaF0eRR91ShHdeOs6RwUte3ehUvdIm9CVkpIxN2dBnq2EkmKrIiIWsRpbEmjT0Cg0YPvVNKBd6nmCNRJQ5Vw=="],
 
     "@ankhorage/secrets": ["@ankhorage/secrets@0.3.2", "", { "dependencies": { "@ankhorage/capability": "^0.2.2", "@ankhorage/contracts": "^26.0.0" } }, "sha512-W6+LozWv47Qqiv4nZLlHHNLfvwbpGpshTLSR0a6YzwiTQc3kOpnQln0MuNAPcEWtuHMxdMleUm0U78nc49X6FQ=="],
 
@@ -2219,6 +2219,8 @@
 
     "@ankhorage/rules-repository/@ankhorage/contracts": ["@ankhorage/contracts@28.7.1", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/utility": "^1.12.0" } }, "sha512-r7tyW24HbbfKjJo7EjKQB/V6RCIMC6TwMrHCmc6OSD0AegvEHcortElYjEE+IQXWAEGJGuCrWX2DfcnJw3gzhQ=="],
 
+    "@ankhorage/runtime/@ankhorage/contracts": ["@ankhorage/contracts@29.21.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.4.2", "@ankhorage/utility": "^1.14.0" } }, "sha512-utR6QX3DEh+C/V4//e28cWly4t8yr820e/3Ru02Y8IemQwlOsZZlbROHnUPYRrK7NFk+gFI7NOZT1omnkwW7dg=="],
+
     "@ankhorage/runtime/@ankhorage/data-sources": ["@ankhorage/data-sources@2.6.6", "", { "dependencies": { "@ankhorage/contracts": "^29.20.0" } }, "sha512-/Yc5OnjJIiEywzfap/2UDxYifChJoEXPob4lsL876NItR9zdZ8cYM75CBfJV4YijS7grDvyogDpDxqjHBo/PHA=="],
 
     "@ankhorage/runtime/@ankhorage/utility": ["@ankhorage/utility@1.14.0", "", { "peerDependencies": { "fastify": "^5.12.5" }, "optionalPeers": ["fastify"] }, "sha512-EuBr6ZZyqkhBtskRrZiDGwPYJKE1/332J94XJf5M05qEhHDm2QU21tVaGQ/yq/DH5WGVWypClGt528mHYj/Vvw=="],
@@ -2479,6 +2481,10 @@
 
     "@ankhorage/rules/@ankhorage/contracts/@ankhorage/color-theory": ["@ankhorage/color-theory@0.3.4", "", { "dependencies": { "@types/culori": "^4.0.1", "culori": "^4.0.2" } }, "sha512-zM4GfmwJFXolPElp9gaGCZ7syIYAq8a1NFsLO9SSgjnrL6ceCsmsko58iFqAXe5XeXe7rsj4ON33dSwJRjeygA=="],
 
+    "@ankhorage/runtime/@ankhorage/contracts/@ankhorage/structure": ["@ankhorage/structure@0.4.3", "", { "dependencies": { "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "typescript": "^6.0.3" }, "optionalPeers": ["typescript"] }, "sha512-1V0YeCJpS0oI+qeBGLQGCgspCORb0cEKvs8cxXhTUOjxZPDcSm0D6am2dJ9B9DfSEWM+IbJUVTgGscm5rdblvw=="],
+
+    "@ankhorage/runtime/@ankhorage/data-sources/@ankhorage/contracts": ["@ankhorage/contracts@29.20.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.4.1", "@ankhorage/utility": "^1.14.0" } }, "sha512-4gVDc8AawXU+VqJ4wF2XHr822H37q2KaQ03edUvpVtdCwuBZ59F9EAM3XLzLUTAEwSuidI1SaotP8o+0/NjhwQ=="],
+
     "@ankhorage/secrets/@ankhorage/contracts/@ankhorage/color-theory": ["@ankhorage/color-theory@0.3.4", "", { "dependencies": { "@types/culori": "^4.0.1", "culori": "^4.0.2" } }, "sha512-zM4GfmwJFXolPElp9gaGCZ7syIYAq8a1NFsLO9SSgjnrL6ceCsmsko58iFqAXe5XeXe7rsj4ON33dSwJRjeygA=="],
 
     "@ankhorage/secrets/@ankhorage/contracts/@ankhorage/utility": ["@ankhorage/utility@1.11.0", "", { "peerDependencies": { "fastify": "^5.12.5" }, "optionalPeers": ["fastify"] }, "sha512-SskvBXAdU1SNmyi4mWn0Dcv1ljzAVlTE3vcdHQaYiPBCONtLjCgfUFUHooBfKZBPvoM+o9848Yk+EJVTSy5vfA=="],
@@ -2587,7 +2593,7 @@
 
     "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/contracts": ["@ankhorage/contracts@29.20.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.4.1", "@ankhorage/utility": "^1.14.0" } }, "sha512-4gVDc8AawXU+VqJ4wF2XHr822H37q2KaQ03edUvpVtdCwuBZ59F9EAM3XLzLUTAEwSuidI1SaotP8o+0/NjhwQ=="],
 
-    "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/runtime": ["@ankhorage/runtime@6.5.8", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.20.0", "@ankhorage/data-sources": "^2.6.6", "@ankhorage/flow": "^0.12.0", "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "react": ">=19.2.0 <20", "react-native": ">=0.86.0 <0.89", "react-native-web": "~0.21.4" }, "optionalPeers": ["react-native-web"] }, "sha512-waJd07dYtGfTCpDfeyxjOsbZ+mnOlPKGUn55lAl3Ek6nc92I65Q506hcQTwA+IDN979xCGpvavbPtv9PrnVGvw=="],
+    "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/runtime": ["@ankhorage/runtime@6.5.9", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.21.0", "@ankhorage/data-sources": "^2.6.6", "@ankhorage/flow": "^0.12.0", "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "react": ">=19.2.0 <20", "react-native": ">=0.86.0 <0.89", "react-native-web": "~0.21.4" }, "optionalPeers": ["react-native-web"] }, "sha512-RynaF0eRR91ShHdeOs6RwUte3ehUvdIm9CVkpIxN2dBnq2EkmKrIiIWsRpbEmjT0Cg0YPvVNKBd6nmCNRJQ5Vw=="],
 
     "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/structure": ["@ankhorage/structure@0.3.0", "", { "dependencies": { "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "typescript": "^6.0.3" }, "optionalPeers": ["typescript"] }, "sha512-gzodeHZb3C4PMCajOdGmNBeO6YSKFnYqMhRdbu3WomYKSXgI+1oWeDzAsdMShNJf5SOoQxeU2GPQiCwQ/8hV8w=="],
 
@@ -2635,6 +2641,8 @@
 
     "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/contracts/@ankhorage/utility": ["@ankhorage/utility@1.14.0", "", { "peerDependencies": { "fastify": "^5.12.5" }, "optionalPeers": ["fastify"] }, "sha512-EuBr6ZZyqkhBtskRrZiDGwPYJKE1/332J94XJf5M05qEhHDm2QU21tVaGQ/yq/DH5WGVWypClGt528mHYj/Vvw=="],
 
+    "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/runtime/@ankhorage/contracts": ["@ankhorage/contracts@29.21.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.4.2", "@ankhorage/utility": "^1.14.0" } }, "sha512-utR6QX3DEh+C/V4//e28cWly4t8yr820e/3Ru02Y8IemQwlOsZZlbROHnUPYRrK7NFk+gFI7NOZT1omnkwW7dg=="],
+
     "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/runtime/@ankhorage/data-sources": ["@ankhorage/data-sources@2.6.6", "", { "dependencies": { "@ankhorage/contracts": "^29.20.0" } }, "sha512-/Yc5OnjJIiEywzfap/2UDxYifChJoEXPob4lsL876NItR9zdZ8cYM75CBfJV4YijS7grDvyogDpDxqjHBo/PHA=="],
 
     "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/runtime/@ankhorage/utility": ["@ankhorage/utility@1.14.0", "", { "peerDependencies": { "fastify": "^5.12.5" }, "optionalPeers": ["fastify"] }, "sha512-EuBr6ZZyqkhBtskRrZiDGwPYJKE1/332J94XJf5M05qEhHDm2QU21tVaGQ/yq/DH5WGVWypClGt528mHYj/Vvw=="],
@@ -2655,8 +2663,14 @@
 
     "ora/chalk/ansi-styles/color-convert/color-name": ["color-name@1.1.3", "", {}, "sha512-72fSenhMw2HZMTVHeCA9KCmpEIbzWiQsjN+BHcBbS9vr1mtt+vJjPdksIBNUmKAW8TFUDPJK5SUU3QhE9NEXDw=="],
 
+    "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/runtime/@ankhorage/contracts/@ankhorage/structure": ["@ankhorage/structure@0.4.3", "", { "dependencies": { "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "typescript": "^6.0.3" }, "optionalPeers": ["typescript"] }, "sha512-1V0YeCJpS0oI+qeBGLQGCgspCORb0cEKvs8cxXhTUOjxZPDcSm0D6am2dJ9B9DfSEWM+IbJUVTgGscm5rdblvw=="],
+
+    "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/runtime/@ankhorage/data-sources/@ankhorage/contracts": ["@ankhorage/contracts@29.20.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.4.1", "@ankhorage/utility": "^1.14.0" } }, "sha512-4gVDc8AawXU+VqJ4wF2XHr822H37q2KaQ03edUvpVtdCwuBZ59F9EAM3XLzLUTAEwSuidI1SaotP8o+0/NjhwQ=="],
+
     "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/studio-authoring/@ankhorage/contracts/@ankhorage/color-theory": ["@ankhorage/color-theory@0.3.4", "", { "dependencies": { "@types/culori": "^4.0.1", "culori": "^4.0.2" } }, "sha512-zM4GfmwJFXolPElp9gaGCZ7syIYAq8a1NFsLO9SSgjnrL6ceCsmsko58iFqAXe5XeXe7rsj4ON33dSwJRjeygA=="],
 
     "@react-native-vector-icons/common/find-up/locate-path/p-locate/p-limit/yocto-queue": ["yocto-queue@1.2.2", "", {}, "sha512-4LCcse/U2MHZ63HAJVE+v71o7yOdIe4cZ70Wpf8D/IyjDKYQLV5GD46B+hSTjJsvV5PztjvHoU580EftxjDZFQ=="],
+
+    "@ankhorage/devtools/@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/runtime/@ankhorage/data-sources/@ankhorage/contracts/@ankhorage/structure": ["@ankhorage/structure@0.4.1", "", { "dependencies": { "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "typescript": "^6.0.3" }, "optionalPeers": ["typescript"] }, "sha512-G0/UeTViK9EKWj/nrnovECdvCkJctdKrfCcINLI/gZtTvpaE3MxTMXpDUtKr8mK5bcAZv+0T8UX2iYz8d3V5yw=="],
   }
 }
