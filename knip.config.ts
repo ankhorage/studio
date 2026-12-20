@@ -6,8 +6,10 @@ export default createKnipConfig({
   ignoreDependencies: [
     '@ankhorage/contracts',
     '@ankhorage/navigator',
+    '@techstark/opencv-js',
     'expo-splash-screen',
     'expo-updates',
+    'sharp',
   ],
   ignoreFiles: [
     '.prettierrc.js',
