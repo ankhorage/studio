@@ -9,6 +9,7 @@ import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplica
 import { createProjectAuthoringStateStore } from '../../domain/createProjectAuthoringStateStore';
 import { readOpenProject } from '../../domain/readOpenProject';
 import { EmbeddedTargetRuntime } from './EmbeddedTargetRuntime';
+import { resolveEmbeddedTarget } from './resolveEmbeddedTarget';
 
 const styles = StyleSheet.create({ frame: { flex: 1, minHeight: 0, overflow: 'hidden' } });
 
@@ -18,15 +19,22 @@ const styles = StyleSheet.create({ frame: { flex: 1, minHeight: 0, overflow: 'hi
  * The project is read from the destination screen's `openProject` loader result instead of a bound
  * prop, because Runtime resolves media references in props and would rewrite the target's own manifest.
  */
-export function EmbeddedTargetApplication({ resultSlot }: { readonly resultSlot?: string }) {
+export function EmbeddedTargetApplication({
+  preview = false,
+  resultSlot,
+}: {
+  readonly preview?: boolean;
+  readonly resultSlot?: string;
+}) {
   const { resultSlots } = useRuntimeRendererConfig();
   const { stateAdapter } = useManifestContext();
   const openProject = readOpenProject(resultSlots?.openProject);
-  const project = readRevisionProject(
-    resultSlot,
-    resultSlots?.[resultSlot ?? 'openProject'],
+  const project = resolveEmbeddedTarget({
     openProject,
-  );
+    preview,
+    resultSlot,
+    value: resultSlots?.[resultSlot ?? 'openProject'],
+  });
   const projectManifest = project?.manifest;
   const parsed = useMemo(
     () => (projectManifest === undefined ? undefined : parseAppManifest(projectManifest)),
@@ -66,25 +74,6 @@ export function EmbeddedTargetApplication({ resultSlot }: { readonly resultSlot?
       }
     />
   );
-}
-
-/*** Read one immutable revision for presentation through the already-open project's canonical identity. */
-function readRevisionProject(
-  resultSlot: string | undefined,
-  value: unknown,
-  openProject: ReturnType<typeof readOpenProject>,
-) {
-  if (resultSlot === undefined) return openProject;
-  const revisionId = readField(value, 'id');
-  const manifest = readField(value, 'manifest');
-  return openProject !== undefined && typeof revisionId === 'string' && manifest !== undefined
-    ? { id: openProject.id, manifest, revisionId }
-    : undefined;
-}
-
-/*** Read one field from an untrusted immutable revision response. */
-function readField(value: unknown, key: string): unknown {
-  return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
 }
 
 /*** Keep inline edits in one live manifest until the existing save and reload flow replaces its source. */

@@ -20,10 +20,12 @@ import {
 import { ZoraProvider } from '@ankhorage/zora';
 import { Button, ButtonGroup } from '@ankhorage/zora/button';
 import { Card } from '@ankhorage/zora/card';
+import { ContentRail } from '@ankhorage/zora/content-rail';
 import { Screen } from '@ankhorage/zora/layout';
 import { MasterDetail } from '@ankhorage/zora/master-detail';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
+import { SearchInput } from '@ankhorage/zora/search-input';
 import { Heading, Text } from '@ankhorage/zora/text';
 import { TextInput } from '@ankhorage/zora/text-input';
 import { View } from '@ankhorage/zora/view';
@@ -43,8 +45,10 @@ const runtimeComponentRegistry = createZoraComponentRegistry({
   Button,
   ButtonGroup,
   Card,
+  ContentRail,
   Screen,
   MasterDetail,
+  SearchInput,
   Heading,
   Text,
   TextInput,

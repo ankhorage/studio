@@ -167,6 +167,20 @@ test('rejects unauthenticated requests before any authorization or persistence',
   expect(harness.events).toEqual([]);
 });
 
+test('inspects a published template through its canonical manifest and asset artifact', async () => {
+  const response = await handlersOf(createHarness())['templates.inspect'](
+    request({ params: template }),
+  );
+
+  expect(response.status ?? 200).toBe(200);
+  expect(response.body).toMatchObject({
+    category: template.category,
+    manifest: { metadata: { slug: template.slug } },
+    slug: template.slug,
+  });
+  expect((response.body as { assets: unknown[] }).assets).toBeArray();
+});
+
 test('requires an explicit allow before issuing a credential or touching persistence', async () => {
   for (const effect of [{ effect: 'deny' }, { effect: 'permit' }, {}] as const) {
     const harness = createHarness({

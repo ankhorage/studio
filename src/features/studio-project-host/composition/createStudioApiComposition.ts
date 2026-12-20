@@ -25,6 +25,19 @@ const studioApiDefinition = {
         },
       },
     },
+    template: {
+      id: 'template',
+      kind: 'http',
+      path: '/templates/:category/:slug',
+      operations: {
+        'templates.inspect': {
+          id: 'templates.inspect',
+          protocol: 'http',
+          intent: 'read',
+          method: 'GET',
+        },
+      },
+    },
     projects: {
       id: 'projects',
       kind: 'http',
@@ -118,6 +131,7 @@ const studioApiDefinition = {
   },
   handlers: {
     'templates.list': { operationId: 'templates.list', capability: 'templates.list' },
+    'templates.inspect': { operationId: 'templates.inspect', capability: 'templates.inspect' },
     'projects.list': { operationId: 'projects.list', capability: 'projects.list' },
     'projects.create': { operationId: 'projects.create', capability: 'projects.create' },
     'projects.read': { operationId: 'projects.read', capability: 'projects.read' },

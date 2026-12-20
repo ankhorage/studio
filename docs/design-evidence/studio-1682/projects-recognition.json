@@ -1,0 +1,2898 @@
+{
+  "owners": {
+    "colorTheory": "0.4.0",
+    "contracts": "29.17.0",
+    "templates": "13.7.8",
+    "zora": "33.3.4",
+    "utility": "0.5.5"
+  },
+  "componentCount": 146,
+  "componentNames": [
+    "AbsoluteView",
+    "Accordion",
+    "AccordionItem",
+    "ActionGroup",
+    "ActivityIndicator",
+    "AppBar",
+    "AppHeader",
+    "AppShell",
+    "Audio",
+    "AudioWaveformProgress",
+    "AuthScreen",
+    "Avatar",
+    "AvatarGroup",
+    "Badge",
+    "BarcodeScannerView",
+    "BottomSheet",
+    "Breadcrumbs",
+    "Button",
+    "ButtonGroup",
+    "Calendar",
+    "CallToActionButton",
+    "CameraPermissionView",
+    "Card",
+    "ChatListItem",
+    "ChatMessageBubble",
+    "Checkbox",
+    "CheckboxGroup",
+    "ChessOpeningBook",
+    "Chessboard",
+    "Chip",
+    "ChipGroup",
+    "CollectionEditor",
+    "ContentRail",
+    "DataTable",
+    "DatePicker",
+    "DescriptionList",
+    "Divider",
+    "EmptyState",
+    "Explorer",
+    "Field",
+    "FileExplorer",
+    "FlatList",
+    "ForgotPasswordForm",
+    "Form",
+    "FormActions",
+    "FormError",
+    "Game",
+    "GameEntity",
+    "GameField",
+    "GameInputZone",
+    "GameMeasurementProbe",
+    "GameTabletop",
+    "Gantt",
+    "Gradient",
+    "Grid",
+    "GridInteractions",
+    "GridLineOverlay",
+    "GridRuler",
+    "GridView",
+    "Heading",
+    "Hero",
+    "Icon",
+    "IconButton",
+    "Image",
+    "KeyboardAvoidingView",
+    "LevelMeter",
+    "Link",
+    "List",
+    "ListItem",
+    "ListSection",
+    "Map",
+    "MasterDetail",
+    "MatrixGrid",
+    "MediaCard",
+    "MediaExplorer",
+    "MetricCard",
+    "MissingElement",
+    "Modal",
+    "OAuthProviderButton",
+    "OAuthProviderList",
+    "OtpForm",
+    "Pagination",
+    "PaletteIconButton",
+    "PaletteItem",
+    "Planner",
+    "PlayingCard",
+    "PlayingCardBack",
+    "PlayingCardHand",
+    "PokerTrainingTable",
+    "Popover",
+    "PopoverMenu",
+    "PostCard",
+    "Pressable",
+    "ProductCard",
+    "ProgressBar",
+    "ProgressRing",
+    "RadioButton",
+    "RadioGroup",
+    "Rating",
+    "Reader",
+    "RichText",
+    "ScannerOverlay",
+    "Scheduler",
+    "Screen",
+    "ScreenSection",
+    "ScrollView",
+    "SearchInput",
+    "SectionHeader",
+    "SectionList",
+    "SegmentedControl",
+    "Select",
+    "SelectableItem",
+    "SelectionProvider",
+    "SignInForm",
+    "SignUpForm",
+    "Skeleton",
+    "SkeletonCard",
+    "SkeletonList",
+    "SkeletonText",
+    "SpatialGrid",
+    "Spectrogram",
+    "SpectrumAnalyzer",
+    "Surface",
+    "Switch",
+    "Tab",
+    "TabList",
+    "TabPanel",
+    "Tabs",
+    "Text",
+    "TextInput",
+    "ThemeModeToggle",
+    "TileGrid",
+    "TimeGrid",
+    "TimePicker",
+    "Timeline",
+    "Toast",
+    "ToastProvider",
+    "Toolbar",
+    "Tooltip",
+    "TreeItem",
+    "TreeView",
+    "Uploader",
+    "Video",
+    "View",
+    "ViewTransition",
+    "Waveform"
+  ],
+  "unresolvedComponentName": "MissingElement",
+  "screen": {
+    "id": "studio-projects",
+    "name": "Studio Projects",
+    "root": {
+      "id": "studio-projects-screen",
+      "type": "MasterDetail",
+      "children": [
+        {
+          "id": "studio-projects-region-002",
+          "type": "Grid",
+          "children": [
+            {
+              "id": "studio-projects-region-001",
+              "type": "MasterDetail",
+              "children": [
+                {
+                  "id": "studio-projects-region-018",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-075",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-083",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "studio-projects-region-003",
+              "type": "MasterDetail",
+              "children": [
+                {
+                  "id": "studio-projects-region-004",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-009",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "studio-projects-region-005",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-006",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-007",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-020",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-022",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-023",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-024",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-028",
+              "type": "PostCard",
+              "children": [
+                {
+                  "id": "studio-projects-region-029",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-032",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-033",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "studio-projects-region-030",
+              "type": "MasterDetail",
+              "children": [
+                {
+                  "id": "studio-projects-region-031",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-034",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "studio-projects-region-039",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-040",
+              "type": "ChatMessageBubble",
+              "children": [
+                {
+                  "id": "studio-projects-region-041",
+                  "type": "ChatMessageBubble",
+                  "children": [
+                    {
+                      "id": "studio-projects-region-043",
+                      "type": "MissingElement",
+                      "props": {
+                        "minimumHeight": 160,
+                        "minimumWidth": 240,
+                        "reason": "No matching ZORA element is available.",
+                        "requestedCapability": "Unresolved interface capability"
+                      }
+                    },
+                    {
+                      "id": "studio-projects-region-058",
+                      "type": "MissingElement",
+                      "props": {
+                        "minimumHeight": 160,
+                        "minimumWidth": 240,
+                        "reason": "No matching ZORA element is available.",
+                        "requestedCapability": "Unresolved interface capability"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "studio-projects-region-042",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-064",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "studio-projects-region-044",
+              "type": "ChatMessageBubble",
+              "children": [
+                {
+                  "id": "studio-projects-region-048",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-051",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "studio-projects-region-045",
+              "type": "ChatMessageBubble",
+              "children": [
+                {
+                  "id": "studio-projects-region-049",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-050",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "studio-projects-region-046",
+              "type": "ChatMessageBubble",
+              "children": [
+                {
+                  "id": "studio-projects-region-047",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                },
+                {
+                  "id": "studio-projects-region-052",
+                  "type": "MissingElement",
+                  "props": {
+                    "minimumHeight": 160,
+                    "minimumWidth": 240,
+                    "reason": "No matching ZORA element is available.",
+                    "requestedCapability": "Unresolved interface capability"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "studio-projects-region-059",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-060",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-061",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-062",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-071",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-080",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-081",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-084",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            },
+            {
+              "id": "studio-projects-region-085",
+              "type": "MissingElement",
+              "props": {
+                "minimumHeight": 160,
+                "minimumWidth": 240,
+                "reason": "No matching ZORA element is available.",
+                "requestedCapability": "Unresolved interface capability"
+              }
+            }
+          ]
+        },
+        {
+          "id": "studio-projects-region-008",
+          "type": "MissingElement",
+          "props": {
+            "minimumHeight": 160,
+            "minimumWidth": 240,
+            "reason": "No matching ZORA element is available.",
+            "requestedCapability": "Unresolved interface capability"
+          }
+        },
+        {
+          "id": "studio-projects-region-019",
+          "type": "MissingElement",
+          "props": {
+            "minimumHeight": 160,
+            "minimumWidth": 240,
+            "reason": "No matching ZORA element is available.",
+            "requestedCapability": "Unresolved interface capability"
+          }
+        },
+        {
+          "id": "studio-projects-region-021",
+          "type": "MissingElement",
+          "props": {
+            "minimumHeight": 160,
+            "minimumWidth": 240,
+            "reason": "No matching ZORA element is available.",
+            "requestedCapability": "Unresolved interface capability"
+          }
+        },
+        {
+          "id": "studio-projects-region-091",
+          "type": "MissingElement",
+          "props": {
+            "minimumHeight": 160,
+            "minimumWidth": 240,
+            "reason": "No matching ZORA element is available.",
+            "requestedCapability": "Unresolved interface capability"
+          }
+        }
+      ]
+    },
+    "title": "Projects"
+  },
+  "graph": {
+    "width": 1672,
+    "height": 941,
+    "root": {
+      "id": "screen",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1672,
+        "height": 941
+      },
+      "arrangement": "none",
+      "repeated": false,
+      "children": [
+        {
+          "id": "region-002",
+          "bounds": {
+            "x": 27,
+            "y": 61,
+            "width": 1233,
+            "height": 809
+          },
+          "arrangement": "grid",
+          "repeated": true,
+          "children": [
+            {
+              "id": "region-001",
+              "bounds": {
+                "x": 27,
+                "y": 61,
+                "width": 216,
+                "height": 809
+              },
+              "arrangement": "vertical",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-018",
+                  "bounds": {
+                    "x": 41,
+                    "y": 138,
+                    "width": 190,
+                    "height": 44
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-075",
+                  "bounds": {
+                    "x": 134,
+                    "y": 622,
+                    "width": 107,
+                    "height": 102
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-083",
+                  "bounds": {
+                    "x": 29,
+                    "y": 704,
+                    "width": 208,
+                    "height": 52
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-003",
+              "bounds": {
+                "x": 262,
+                "y": 73,
+                "width": 193,
+                "height": 38
+              },
+              "arrangement": "vertical",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-004",
+                  "bounds": {
+                    "x": 263,
+                    "y": 73,
+                    "width": 186,
+                    "height": 7
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-009",
+                  "bounds": {
+                    "x": 264,
+                    "y": 75,
+                    "width": 189,
+                    "height": 34
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-005",
+              "bounds": {
+                "x": 482,
+                "y": 73,
+                "width": 337,
+                "height": 36
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-006",
+              "bounds": {
+                "x": 854,
+                "y": 73,
+                "width": 209,
+                "height": 38
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-010",
+                  "bounds": {
+                    "x": 962,
+                    "y": 76,
+                    "width": 98,
+                    "height": 31
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-007",
+              "bounds": {
+                "x": 1203,
+                "y": 73,
+                "width": 38,
+                "height": 38
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-020",
+              "bounds": {
+                "x": 481,
+                "y": 141,
+                "width": 51,
+                "height": 18
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-022",
+              "bounds": {
+                "x": 608,
+                "y": 207,
+                "width": 311,
+                "height": 71
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-025",
+                  "bounds": {
+                    "x": 610,
+                    "y": 208,
+                    "width": 307,
+                    "height": 68
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-023",
+              "bounds": {
+                "x": 935,
+                "y": 207,
+                "width": 307,
+                "height": 69
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-026",
+                  "bounds": {
+                    "x": 937,
+                    "y": 209,
+                    "width": 303,
+                    "height": 67
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-024",
+              "bounds": {
+                "x": 262,
+                "y": 208,
+                "width": 328,
+                "height": 69
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-028",
+              "bounds": {
+                "x": 974,
+                "y": 311,
+                "width": 81,
+                "height": 37
+              },
+              "arrangement": "horizontal",
+              "repeated": true,
+              "children": [
+                {
+                  "id": "region-029",
+                  "bounds": {
+                    "x": 980,
+                    "y": 311,
+                    "width": 69,
+                    "height": 35
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-032",
+                  "bounds": {
+                    "x": 976,
+                    "y": 313,
+                    "width": 38,
+                    "height": 33
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-033",
+                  "bounds": {
+                    "x": 1015,
+                    "y": 313,
+                    "width": 38,
+                    "height": 33
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-030",
+              "bounds": {
+                "x": 1072,
+                "y": 311,
+                "width": 167,
+                "height": 37
+              },
+              "arrangement": "vertical",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-031",
+                  "bounds": {
+                    "x": 1078,
+                    "y": 311,
+                    "width": 160,
+                    "height": 9
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-034",
+                  "bounds": {
+                    "x": 1074,
+                    "y": 313,
+                    "width": 163,
+                    "height": 33
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-039",
+              "bounds": {
+                "x": 270,
+                "y": 349,
+                "width": 183,
+                "height": 36
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-040",
+              "bounds": {
+                "x": 487,
+                "y": 373,
+                "width": 250,
+                "height": 207
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-041",
+                  "bounds": {
+                    "x": 489,
+                    "y": 373,
+                    "width": 246,
+                    "height": 204
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": [
+                    {
+                      "id": "region-043",
+                      "bounds": {
+                        "x": 499,
+                        "y": 382,
+                        "width": 227,
+                        "height": 99
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-058",
+                      "bounds": {
+                        "x": 644,
+                        "y": 531,
+                        "width": 78,
+                        "height": 34
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": [
+                        {
+                          "id": "region-067",
+                          "bounds": {
+                            "x": 644,
+                            "y": 536,
+                            "width": 72,
+                            "height": 29
+                          },
+                          "arrangement": "none",
+                          "repeated": false,
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "region-042",
+                  "bounds": {
+                    "x": 487,
+                    "y": 382,
+                    "width": 10,
+                    "height": 195
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-064",
+                  "bounds": {
+                    "x": 505,
+                    "y": 533,
+                    "width": 130,
+                    "height": 45
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-044",
+              "bounds": {
+                "x": 755,
+                "y": 382,
+                "width": 222,
+                "height": 99
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-048",
+                  "bounds": {
+                    "x": 943,
+                    "y": 385,
+                    "width": 31,
+                    "height": 28
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-051",
+                  "bounds": {
+                    "x": 845,
+                    "y": 413,
+                    "width": 92,
+                    "height": 66
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-045",
+              "bounds": {
+                "x": 1005,
+                "y": 382,
+                "width": 199,
+                "height": 99
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-049",
+                  "bounds": {
+                    "x": 1085,
+                    "y": 392,
+                    "width": 50,
+                    "height": 61
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-050",
+                  "bounds": {
+                    "x": 1052,
+                    "y": 411,
+                    "width": 42,
+                    "height": 70
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-046",
+              "bounds": {
+                "x": 1137,
+                "y": 382,
+                "width": 90,
+                "height": 99
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-047",
+                  "bounds": {
+                    "x": 1193,
+                    "y": 384,
+                    "width": 31,
+                    "height": 29
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-052",
+                  "bounds": {
+                    "x": 1137,
+                    "y": 419,
+                    "width": 42,
+                    "height": 62
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-059",
+              "bounds": {
+                "x": 758,
+                "y": 531,
+                "width": 127,
+                "height": 34
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-060",
+              "bounds": {
+                "x": 896,
+                "y": 531,
+                "width": 78,
+                "height": 34
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-065",
+                  "bounds": {
+                    "x": 898,
+                    "y": 533,
+                    "width": 74,
+                    "height": 30
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-061",
+              "bounds": {
+                "x": 1146,
+                "y": 531,
+                "width": 78,
+                "height": 34
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-066",
+                  "bounds": {
+                    "x": 1148,
+                    "y": 533,
+                    "width": 76,
+                    "height": 30
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "region-062",
+              "bounds": {
+                "x": 1009,
+                "y": 532,
+                "width": 125,
+                "height": 31
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-071",
+              "bounds": {
+                "x": 486,
+                "y": 593,
+                "width": 753,
+                "height": 256
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": [
+                {
+                  "id": "region-072",
+                  "bounds": {
+                    "x": 488,
+                    "y": 593,
+                    "width": 749,
+                    "height": 255
+                  },
+                  "arrangement": "grid",
+                  "repeated": true,
+                  "children": [
+                    {
+                      "id": "region-073",
+                      "bounds": {
+                        "x": 577,
+                        "y": 613,
+                        "width": 56,
+                        "height": 26
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-074",
+                      "bounds": {
+                        "x": 509,
+                        "y": 621,
+                        "width": 61,
+                        "height": 96
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-076",
+                      "bounds": {
+                        "x": 545,
+                        "y": 637,
+                        "width": 107,
+                        "height": 91
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": [
+                        {
+                          "id": "region-078",
+                          "bounds": {
+                            "x": 579,
+                            "y": 661,
+                            "width": 37,
+                            "height": 34
+                          },
+                          "arrangement": "none",
+                          "repeated": false,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "id": "region-079",
+                      "bounds": {
+                        "x": 718,
+                        "y": 692,
+                        "width": 101,
+                        "height": 83
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": [
+                        {
+                          "id": "region-086",
+                          "bounds": {
+                            "x": 719,
+                            "y": 766,
+                            "width": 90,
+                            "height": 9
+                          },
+                          "arrangement": "none",
+                          "repeated": false,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "id": "region-082",
+                      "bounds": {
+                        "x": 520,
+                        "y": 703,
+                        "width": 74,
+                        "height": 25
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-087",
+                      "bounds": {
+                        "x": 1032,
+                        "y": 797,
+                        "width": 81,
+                        "height": 34
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": [
+                        {
+                          "id": "region-089",
+                          "bounds": {
+                            "x": 1034,
+                            "y": 799,
+                            "width": 76,
+                            "height": 32
+                          },
+                          "arrangement": "none",
+                          "repeated": false,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "id": "region-088",
+                      "bounds": {
+                        "x": 1116,
+                        "y": 798,
+                        "width": 108,
+                        "height": 34
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "region-080",
+              "bounds": {
+                "x": 275,
+                "y": 694,
+                "width": 62,
+                "height": 27
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-081",
+              "bounds": {
+                "x": 343,
+                "y": 694,
+                "width": 63,
+                "height": 27
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-084",
+              "bounds": {
+                "x": 275,
+                "y": 728,
+                "width": 93,
+                "height": 28
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            },
+            {
+              "id": "region-085",
+              "bounds": {
+                "x": 374,
+                "y": 728,
+                "width": 50,
+                "height": 28
+              },
+              "arrangement": "none",
+              "repeated": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "region-008",
+          "bounds": {
+            "x": 1283,
+            "y": 74,
+            "width": 368,
+            "height": 788
+          },
+          "arrangement": "none",
+          "repeated": false,
+          "children": [
+            {
+              "id": "region-011",
+              "bounds": {
+                "x": 1285,
+                "y": 77,
+                "width": 364,
+                "height": 783
+              },
+              "arrangement": "grid",
+              "repeated": true,
+              "children": [
+                {
+                  "id": "region-012",
+                  "bounds": {
+                    "x": 1288,
+                    "y": 79,
+                    "width": 38,
+                    "height": 36
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-013",
+                  "bounds": {
+                    "x": 1505,
+                    "y": 80,
+                    "width": 130,
+                    "height": 26
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-014",
+                  "bounds": {
+                    "x": 1615,
+                    "y": 82,
+                    "width": 29,
+                    "height": 28
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                },
+                {
+                  "id": "region-015",
+                  "bounds": {
+                    "x": 1295,
+                    "y": 88,
+                    "width": 343,
+                    "height": 761
+                  },
+                  "arrangement": "grid",
+                  "repeated": true,
+                  "children": [
+                    {
+                      "id": "region-017",
+                      "bounds": {
+                        "x": 1418,
+                        "y": 97,
+                        "width": 99,
+                        "height": 28
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-027",
+                      "bounds": {
+                        "x": 1310,
+                        "y": 261,
+                        "width": 313,
+                        "height": 46
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-035",
+                      "bounds": {
+                        "x": 1310,
+                        "y": 318,
+                        "width": 150,
+                        "height": 41
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": [
+                        {
+                          "id": "region-037",
+                          "bounds": {
+                            "x": 1312,
+                            "y": 319,
+                            "width": 146,
+                            "height": 38
+                          },
+                          "arrangement": "none",
+                          "repeated": false,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "id": "region-036",
+                      "bounds": {
+                        "x": 1473,
+                        "y": 318,
+                        "width": 151,
+                        "height": 41
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": [
+                        {
+                          "id": "region-038",
+                          "bounds": {
+                            "x": 1475,
+                            "y": 320,
+                            "width": 147,
+                            "height": 37
+                          },
+                          "arrangement": "none",
+                          "repeated": false,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "id": "region-053",
+                      "bounds": {
+                        "x": 1311,
+                        "y": 425,
+                        "width": 262,
+                        "height": 37
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-054",
+                      "bounds": {
+                        "x": 1584,
+                        "y": 425,
+                        "width": 40,
+                        "height": 37
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": [
+                        {
+                          "id": "region-055",
+                          "bounds": {
+                            "x": 1584,
+                            "y": 427,
+                            "width": 38,
+                            "height": 33
+                          },
+                          "arrangement": "none",
+                          "repeated": false,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "id": "region-056",
+                      "bounds": {
+                        "x": 1323,
+                        "y": 481,
+                        "width": 39,
+                        "height": 39
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-057",
+                      "bounds": {
+                        "x": 1320,
+                        "y": 516,
+                        "width": 303,
+                        "height": 11
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-063",
+                      "bounds": {
+                        "x": 1312,
+                        "y": 532,
+                        "width": 310,
+                        "height": 51
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": [
+                        {
+                          "id": "region-068",
+                          "bounds": {
+                            "x": 1323,
+                            "y": 536,
+                            "width": 39,
+                            "height": 40
+                          },
+                          "arrangement": "none",
+                          "repeated": false,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "id": "region-069",
+                      "bounds": {
+                        "x": 1310,
+                        "y": 588,
+                        "width": 314,
+                        "height": 51
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": [
+                        {
+                          "id": "region-070",
+                          "bounds": {
+                            "x": 1323,
+                            "y": 592,
+                            "width": 39,
+                            "height": 39
+                          },
+                          "arrangement": "none",
+                          "repeated": false,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "id": "region-077",
+                      "bounds": {
+                        "x": 1311,
+                        "y": 656,
+                        "width": 313,
+                        "height": 75
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    },
+                    {
+                      "id": "region-090",
+                      "bounds": {
+                        "x": 1405,
+                        "y": 827,
+                        "width": 126,
+                        "height": 7
+                      },
+                      "arrangement": "none",
+                      "repeated": false,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "id": "region-016",
+                  "bounds": {
+                    "x": 1288,
+                    "y": 89,
+                    "width": 357,
+                    "height": 767
+                  },
+                  "arrangement": "none",
+                  "repeated": false,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "region-019",
+          "bounds": {
+            "x": 1650,
+            "y": 139,
+            "width": 4,
+            "height": 261
+          },
+          "arrangement": "none",
+          "repeated": false,
+          "children": []
+        },
+        {
+          "id": "region-021",
+          "bounds": {
+            "x": 1279,
+            "y": 143,
+            "width": 5,
+            "height": 650
+          },
+          "arrangement": "none",
+          "repeated": false,
+          "children": []
+        },
+        {
+          "id": "region-091",
+          "bounds": {
+            "x": 529,
+            "y": 885,
+            "width": 728,
+            "height": 56
+          },
+          "arrangement": "none",
+          "repeated": false,
+          "children": []
+        }
+      ]
+    }
+  },
+  "confidence": 0.12211538461538461,
+  "candidates": [
+    {
+      "nodeId": "screen",
+      "componentName": "MasterDetail",
+      "score": 0.8300000000000001
+    },
+    {
+      "nodeId": "screen",
+      "componentName": "Screen",
+      "score": 0.8300000000000001
+    },
+    {
+      "nodeId": "screen",
+      "componentName": "ScreenSection",
+      "score": 0.8300000000000001
+    },
+    {
+      "nodeId": "region-002",
+      "componentName": "Grid",
+      "score": 0.76
+    },
+    {
+      "nodeId": "region-002",
+      "componentName": "ChatListItem",
+      "score": 0.7500000000000001
+    },
+    {
+      "nodeId": "region-002",
+      "componentName": "PostCard",
+      "score": 0.7500000000000001
+    },
+    {
+      "nodeId": "region-001",
+      "componentName": "ChatListItem",
+      "score": 0.6900000000000001
+    },
+    {
+      "nodeId": "region-001",
+      "componentName": "SectionHeader",
+      "score": 0.6900000000000001
+    },
+    {
+      "nodeId": "region-001",
+      "componentName": "DescriptionList",
+      "score": 0.6900000000000001
+    },
+    {
+      "nodeId": "region-018",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-018",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-018",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-075",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-075",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-075",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-083",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-083",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-083",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-003",
+      "componentName": "ChatListItem",
+      "score": 0.6600000000000001
+    },
+    {
+      "nodeId": "region-003",
+      "componentName": "SectionHeader",
+      "score": 0.6600000000000001
+    },
+    {
+      "nodeId": "region-003",
+      "componentName": "DescriptionList",
+      "score": 0.6600000000000001
+    },
+    {
+      "nodeId": "region-004",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-004",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-004",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-009",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-009",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-009",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-005",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-005",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-005",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-006",
+      "componentName": "Game",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-006",
+      "componentName": "Uploader",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-006",
+      "componentName": "AuthScreen",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-007",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-007",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-007",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-020",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-020",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-020",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "group-region-022-region-023",
+      "componentName": "ChatListItem",
+      "score": 0.8600000000000001
+    },
+    {
+      "nodeId": "group-region-022-region-023",
+      "componentName": "Accordion",
+      "score": 0.7
+    },
+    {
+      "nodeId": "group-region-022-region-023",
+      "componentName": "AvatarGroup",
+      "score": 0.7
+    },
+    {
+      "nodeId": "region-022",
+      "componentName": "Game",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-022",
+      "componentName": "Uploader",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-022",
+      "componentName": "AuthScreen",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-023",
+      "componentName": "Game",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-023",
+      "componentName": "Uploader",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-023",
+      "componentName": "AuthScreen",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-024",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-024",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-024",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-028",
+      "componentName": "ChatListItem",
+      "score": 0.89
+    },
+    {
+      "nodeId": "region-028",
+      "componentName": "Accordion",
+      "score": 0.7
+    },
+    {
+      "nodeId": "region-028",
+      "componentName": "AvatarGroup",
+      "score": 0.7
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "AccordionItem",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "Button",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "CallToActionButton",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "PaletteIconButton",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "Button",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "CallToActionButton",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "PaletteIconButton",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "Button",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "CallToActionButton",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "PaletteIconButton",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-029",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "group-region-032-region-033",
+      "componentName": "ChatListItem",
+      "score": 0.8600000000000001
+    },
+    {
+      "nodeId": "group-region-032-region-033",
+      "componentName": "Accordion",
+      "score": 0.7
+    },
+    {
+      "nodeId": "group-region-032-region-033",
+      "componentName": "AvatarGroup",
+      "score": 0.7
+    },
+    {
+      "nodeId": "region-032",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-032",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-032",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-033",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-033",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-033",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-030",
+      "componentName": "ChatListItem",
+      "score": 0.6600000000000001
+    },
+    {
+      "nodeId": "region-030",
+      "componentName": "SectionHeader",
+      "score": 0.6600000000000001
+    },
+    {
+      "nodeId": "region-030",
+      "componentName": "DescriptionList",
+      "score": 0.6600000000000001
+    },
+    {
+      "nodeId": "region-031",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-031",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-031",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-034",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-034",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-034",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-039",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-039",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-039",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-040",
+      "componentName": "ChatListItem",
+      "score": 0.49
+    },
+    {
+      "nodeId": "region-040",
+      "componentName": "EmptyState",
+      "score": 0.49
+    },
+    {
+      "nodeId": "region-040",
+      "componentName": "ChatMessageBubble",
+      "score": 0.49
+    },
+    {
+      "nodeId": "region-041",
+      "componentName": "ChatListItem",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-041",
+      "componentName": "EmptyState",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-041",
+      "componentName": "ChatMessageBubble",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-043",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-043",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-043",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-058",
+      "componentName": "Uploader",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-058",
+      "componentName": "AuthScreen",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-058",
+      "componentName": "ForgotPasswordForm",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-042",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-042",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-042",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-064",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-064",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-064",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "group-region-044-region-045",
+      "componentName": "ChatListItem",
+      "score": 0.8600000000000001
+    },
+    {
+      "nodeId": "group-region-044-region-045",
+      "componentName": "Accordion",
+      "score": 0.7
+    },
+    {
+      "nodeId": "group-region-044-region-045",
+      "componentName": "AvatarGroup",
+      "score": 0.7
+    },
+    {
+      "nodeId": "region-044",
+      "componentName": "ChatListItem",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-044",
+      "componentName": "EmptyState",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-044",
+      "componentName": "ChatMessageBubble",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-048",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-048",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-048",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-051",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-051",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-051",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-045",
+      "componentName": "ChatListItem",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-045",
+      "componentName": "EmptyState",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-045",
+      "componentName": "ChatMessageBubble",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-049",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-049",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-049",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-050",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-050",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-050",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-046",
+      "componentName": "ChatListItem",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-046",
+      "componentName": "EmptyState",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-046",
+      "componentName": "ChatMessageBubble",
+      "score": 0.46
+    },
+    {
+      "nodeId": "region-047",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-047",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-047",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-052",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-052",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-052",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-059",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-059",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-059",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-060",
+      "componentName": "Game",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-060",
+      "componentName": "Uploader",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-060",
+      "componentName": "AuthScreen",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-061",
+      "componentName": "Game",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-061",
+      "componentName": "Uploader",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-061",
+      "componentName": "AuthScreen",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-062",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-062",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-062",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-071",
+      "componentName": "Game",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-071",
+      "componentName": "Uploader",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-071",
+      "componentName": "AuthScreen",
+      "score": 0.4
+    },
+    {
+      "nodeId": "group-region-080-region-081",
+      "componentName": "ChatListItem",
+      "score": 0.8600000000000001
+    },
+    {
+      "nodeId": "group-region-080-region-081",
+      "componentName": "Accordion",
+      "score": 0.7
+    },
+    {
+      "nodeId": "group-region-080-region-081",
+      "componentName": "AvatarGroup",
+      "score": 0.7
+    },
+    {
+      "nodeId": "region-080",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-080",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-080",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-081",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-081",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-081",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-084",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-084",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-084",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-085",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-085",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-085",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-008",
+      "componentName": "Uploader",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-008",
+      "componentName": "AuthScreen",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-008",
+      "componentName": "ForgotPasswordForm",
+      "score": 0.4
+    },
+    {
+      "nodeId": "region-019",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-019",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-019",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-021",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-021",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-021",
+      "componentName": "Audio",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-091",
+      "componentName": "Accordion",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-091",
+      "componentName": "ActivityIndicator",
+      "score": 0.28
+    },
+    {
+      "nodeId": "region-091",
+      "componentName": "Audio",
+      "score": 0.28
+    }
+  ],
+  "diagnostics": [
+    {
+      "kind": "unresolved",
+      "nodeId": "region-018",
+      "message": "Region region-018 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-075",
+      "message": "Region region-075 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-083",
+      "message": "Region region-083 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-004",
+      "message": "Region region-004 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-009",
+      "message": "Region region-009 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-005",
+      "message": "Region region-005 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-006",
+      "message": "Region region-006 remained unresolved; best candidate Game scored 0.40."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-007",
+      "message": "Region region-007 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-020",
+      "message": "Region region-020 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-022",
+      "message": "Region region-022 remained unresolved; best candidate Game scored 0.40."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-023",
+      "message": "Region region-023 remained unresolved; best candidate Game scored 0.40."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-024",
+      "message": "Region region-024 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "structure",
+      "nodeId": "region-029",
+      "message": "No component candidate can satisfy the confidence and parent/child constraints for region-029."
+    },
+    {
+      "kind": "structure",
+      "nodeId": "region-029",
+      "message": "No component candidate can satisfy the confidence and parent/child constraints for region-029."
+    },
+    {
+      "kind": "structure",
+      "nodeId": "region-029",
+      "message": "No component candidate can satisfy the confidence and parent/child constraints for region-029."
+    },
+    {
+      "kind": "structure",
+      "nodeId": "region-029",
+      "message": "No component candidate can satisfy the confidence and parent/child constraints for region-029."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-029",
+      "message": "Region region-029 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-032",
+      "message": "Region region-032 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-033",
+      "message": "Region region-033 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-031",
+      "message": "Region region-031 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-034",
+      "message": "Region region-034 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-039",
+      "message": "Region region-039 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-043",
+      "message": "Region region-043 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-058",
+      "message": "Region region-058 remained unresolved; best candidate Uploader scored 0.40."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-042",
+      "message": "Region region-042 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-064",
+      "message": "Region region-064 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-048",
+      "message": "Region region-048 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-051",
+      "message": "Region region-051 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-049",
+      "message": "Region region-049 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-050",
+      "message": "Region region-050 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-047",
+      "message": "Region region-047 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-052",
+      "message": "Region region-052 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-059",
+      "message": "Region region-059 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-060",
+      "message": "Region region-060 remained unresolved; best candidate Game scored 0.40."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-061",
+      "message": "Region region-061 remained unresolved; best candidate Game scored 0.40."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-062",
+      "message": "Region region-062 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-071",
+      "message": "Region region-071 remained unresolved; best candidate Game scored 0.40."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-080",
+      "message": "Region region-080 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-081",
+      "message": "Region region-081 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-084",
+      "message": "Region region-084 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-085",
+      "message": "Region region-085 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-008",
+      "message": "Region region-008 remained unresolved; best candidate Uploader scored 0.40."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-019",
+      "message": "Region region-019 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-021",
+      "message": "Region region-021 remained unresolved; best candidate Accordion scored 0.28."
+    },
+    {
+      "kind": "unresolved",
+      "nodeId": "region-091",
+      "message": "Region region-091 remained unresolved; best candidate Accordion scored 0.28."
+    }
+  ]
+}

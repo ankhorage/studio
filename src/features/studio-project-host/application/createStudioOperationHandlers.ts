@@ -65,6 +65,8 @@ export function createStudioOperationHandlers(access: StudioProjectAccess) {
           })),
         }),
       ),
+    'templates.inspect': async (request: StudioApiRequest) =>
+      withSessionAsync(access, request, () => Promise.resolve(inspectTemplate(request))),
     'projects.list': async (request: StudioApiRequest) =>
       withSessionAsync(access, request, async (session) =>
         withRepositoryAsync(session, 'projects.list', { kind: 'tenant' }, async (repository) => ({
@@ -99,6 +101,21 @@ export function createStudioOperationHandlers(access: StudioProjectAccess) {
       }),
     ...createProjectHistoryOperationHandlers(access),
   };
+}
+
+/*** Resolve one published template into its canonical manifest and referenced asset artifact. */
+function inspectTemplate(request: StudioApiRequest): StudioResponse {
+  const template = readPublishedTemplate({
+    category: request.params.category,
+    slug: request.params.slug,
+  });
+  if (template === undefined) return missingProject();
+  const selectedTemplate = resolveTemplate(template.category as never, template.slug);
+  const artifact = createTemplateArtifact({
+    category: selectedTemplate.category,
+    slug: selectedTemplate.slug,
+  });
+  return { body: { ...selectedTemplate, ...artifact } };
 }
 
 /*** Run one persistence operation bound to the exact project of the request path. */
