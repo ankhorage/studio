@@ -1,6 +1,5 @@
 import { type ProjectRepository, projects } from '@ankhorage/projects';
 
-import { createStudioProjectMaterializer } from '../../studio-project-host/composition/createStudioProjectMaterializer';
 import { isCanonicalProjectId } from '../../studio-project-host/domain/projectResources';
 import type {
   StudioAccessResult,
@@ -54,7 +53,7 @@ export function createProjectHistoryOperationHandlers(access: StudioProjectAcces
           return thenAsync(await session.allocateWorkspaceAsync(project.id), async (workspace) => {
             const revision = await projects.materialize(
               repository,
-              createStudioProjectMaterializer(workspace),
+              session.createMaterializer(workspace),
               { id: project.id, revisionId },
             );
             return revision === null ? missingProject() : { body: revision };

@@ -2,7 +2,6 @@ import { deriveProjectIdentity, type ProjectRepository, projects } from '@ankhor
 import { createTemplateArtifact, listTemplates, resolveTemplate } from '@ankhorage/templates';
 
 import { createProjectHistoryOperationHandlers } from '../../project-history-host/application/createProjectHistoryOperationHandlers';
-import { createStudioProjectMaterializer } from '../composition/createStudioProjectMaterializer';
 import { isCanonicalProjectId } from '../domain/projectResources';
 import { readPublishedTemplate } from '../domain/readPublishedTemplate';
 import type {
@@ -184,7 +183,7 @@ async function createProjectAsync(
   if (!readRepository.ok) return readRepository.denial;
   const workspace = await session.allocateWorkspaceAsync(project.id);
   if (!workspace.ok) return workspace.denial;
-  const materializer = createStudioProjectMaterializer(workspace.value);
+  const materializer = session.createMaterializer(workspace.value);
   await projects.materialize(readRepository.value, materializer, {
     id: project.id,
     revisionId: savedProject.manifest.draft.revisionId,

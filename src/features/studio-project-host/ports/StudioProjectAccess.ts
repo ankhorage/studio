@@ -1,4 +1,4 @@
-import type { ProjectRepository } from '@ankhorage/projects';
+import type { ProjectMaterializer, ProjectRepository } from '@ankhorage/projects';
 
 /*** Describe the transport-neutral request fields the trusted host reads. */
 export type StudioApiRequest = Readonly<{
@@ -48,6 +48,8 @@ export interface StudioProjectGrant {
 export interface StudioProjectSession {
   /** Allocate an isolated trusted workspace for one project materialization. */
   allocateWorkspaceAsync(projectId: string): Promise<StudioAccessResult<string>>;
+  /** Compose the canonical owner materializer for an already-authorized isolated workspace. */
+  createMaterializer(targetDirectory: string): ProjectMaterializer;
   /** Evaluate one persistence operation without touching persistence. */
   authorizeAsync(
     operation: StudioProjectOperation,
