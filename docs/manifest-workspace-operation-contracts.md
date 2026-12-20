@@ -10,8 +10,12 @@ The root Studio workspace declares the merged #1169 API in `ankh.config.json`. R
 | `api.studio-workspace.projects.read`   | `GET /projects/:projectId`        | `{ projectId }`                               | `openProject`     |
 | `api.studio-workspace.projects.save`   | `PUT /projects/:projectId`        | `{ projectId, expectedRevisionId, manifest }` | `savedProject`    |
 | `api.studio-workspace.projects.reload` | `GET /projects/:projectId/reload` | `{ projectId }`                               | `reloadedProject` |
+| `api.studio-workspace.projects.revision` | `GET /projects/:projectId/revisions/:revisionId` | `{ projectId, revisionId }`                | `previewRevision` |
+| `api.studio-workspace.projects.restore` | `PUT /projects/:projectId/restore` | `{ projectId, expectedRevisionId, revisionId }` | `restoredProject` |
 
-`templates.list` returns published template entries with their `{ category, slug }` selector. `projects.list` and `projects.create` return project summaries. `projects.read` and `projects.save` return the persisted project, including its draft revision; `projects.reload` returns its persisted manifest. `WorkspaceSnapshot` is not an API contract.
+`templates.list` returns published template entries with their `{ category, slug }` selector. `projects.list` and `projects.create` return project summaries. `projects.read` and `projects.save` return the persisted project, including its draft revision; `projects.reload` returns its persisted manifest and immutable revisions; `projects.revision` reads one exact immutable revision. `projects.restore` compare-and-swaps the current draft revision and saves the selected revision as a new immutable revision. `WorkspaceSnapshot` is not an API contract.
+
+Revision materialization remains unavailable. Projects does not yet publish the canonical template provenance required to compose a materializer safely, and Studio must not infer or accept a template selector for a stored revision.
 
 ## Published runtime baseline
 
