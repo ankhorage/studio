@@ -23,7 +23,7 @@
     "@ankhorage/api-fastify": "^0.4.0",
     "@ankhorage/contracts": "^29.19.1",
     "@ankhorage/expo-runtime": "^10.7.0",
-    "@ankhorage/navigator": "^3.10.21",
+    "@ankhorage/navigator": "^3.10.23",
     "@ankhorage/permissions": "^0.4.5",
     "@ankhorage/projects": "^1.6.0",
     "@ankhorage/runtime": "^6.5.6",
