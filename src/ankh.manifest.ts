@@ -449,7 +449,7 @@ const manifest: AppManifest = {
                     id: 'studio-heading',
                     type: 'Heading',
                     props: {
-                      text: 'Ankhorage Studio',
+                      text: 'Projects',
                       level: 1,
                       size: 'h1',
                     },
@@ -458,7 +458,7 @@ const manifest: AppManifest = {
                     id: 'studio-description',
                     type: 'Text',
                     props: {
-                      text: 'Create and open projects from the published Templates catalog.',
+                      text: 'Create a project from a published template or open an existing project.',
                       variant: 'lead',
                     },
                   },
@@ -466,7 +466,9 @@ const manifest: AppManifest = {
                     id: 'create-project-card',
                     type: 'Card',
                     props: {
-                      title: 'New project',
+                      title: 'Create project',
+                      description:
+                        'Choose a published template, name the project, and create it through the Projects owner.',
                     },
                     children: [
                       {
@@ -499,27 +501,59 @@ const manifest: AppManifest = {
                     type: 'Card',
                     props: {
                       title: 'Published templates',
+                      description:
+                        'Select a template to inspect its published identity and use it for a new project.',
                     },
                     children: [
                       {
-                        id: 'templates-list',
-                        type: 'View',
-                        repeat: {
-                          source: {
-                            capability: 'api.studio-workspace.templates.list',
-                            result: 'templates',
-                          },
-                          itemAlias: 'template',
-                          keyPath: 'slug',
+                        id: 'templates-rail',
+                        type: 'ContentRail',
+                        props: {
+                          accessibilityLabel: 'Published template catalog',
+                          itemSize: 'regular',
+                          showControls: true,
                         },
                         children: [
                           {
-                            id: 'template-select',
-                            type: 'Button',
-                            props: {
-                              children: 'Select template',
-                              variant: 'outline',
+                            id: 'templates-list',
+                            type: 'View',
+                            repeat: {
+                              source: {
+                                capability: 'api.studio-workspace.templates.list',
+                                result: 'templates',
+                              },
+                              itemAlias: 'template',
+                              keyPath: 'slug',
+                              empty: [
+                                {
+                                  id: 'templates-empty',
+                                  type: 'Text',
+                                  props: {
+                                    text: 'No published templates are currently available.',
+                                    variant: 'caption',
+                                  },
+                                },
+                              ],
                             },
+                            children: [
+                              {
+                                id: 'template-card',
+                                type: 'Card',
+                                props: {
+                                  tone: 'outline',
+                                },
+                                children: [
+                                  {
+                                    id: 'template-select',
+                                    type: 'Button',
+                                    props: {
+                                      children: 'Select template',
+                                      variant: 'outline',
+                                    },
+                                  },
+                                ],
+                              },
+                            ],
                           },
                         ],
                       },
@@ -529,7 +563,9 @@ const manifest: AppManifest = {
                     id: 'projects-card',
                     type: 'Card',
                     props: {
-                      title: 'Projects',
+                      title: 'Your projects',
+                      description:
+                        'Names and draft revision identifiers come from the Projects owner.',
                     },
                     children: [
                       {
@@ -542,15 +578,43 @@ const manifest: AppManifest = {
                           },
                           itemAlias: 'project',
                           keyPath: 'id',
+                          empty: [
+                            {
+                              id: 'projects-empty',
+                              type: 'Text',
+                              props: {
+                                text: 'No projects have been created yet. Choose a published template to begin.',
+                                variant: 'caption',
+                              },
+                            },
+                          ],
                         },
                         children: [
                           {
-                            id: 'project-open',
-                            type: 'Button',
+                            id: 'project-summary-card',
+                            type: 'Card',
                             props: {
-                              children: 'Open project',
-                              variant: 'outline',
+                              compact: true,
+                              tone: 'outline',
                             },
+                            children: [
+                              {
+                                id: 'project-open',
+                                type: 'Button',
+                                props: {
+                                  children: 'Open project',
+                                  variant: 'outline',
+                                },
+                              },
+                              {
+                                id: 'project-revision',
+                                type: 'Text',
+                                props: {
+                                  text: 'Loading current revision…',
+                                  variant: 'caption',
+                                },
+                              },
+                            ],
                           },
                         ],
                       },
@@ -570,7 +634,7 @@ const manifest: AppManifest = {
                     id: 'studio-empty-heading',
                     type: 'Heading',
                     props: {
-                      text: 'Open a project',
+                      text: 'Template picker',
                       level: 2,
                       size: 'h2',
                     },
@@ -579,7 +643,34 @@ const manifest: AppManifest = {
                     id: 'studio-empty-description',
                     type: 'Text',
                     props: {
-                      text: 'Choose a project to open its application workspace.',
+                      text: 'Browse the live published catalog in the Projects pane and select the template for the new project.',
+                    },
+                  },
+                  {
+                    id: 'template-search-unavailable',
+                    type: 'SearchInput',
+                    props: {
+                      placeholder: 'Search is unavailable with the current Templates catalog.',
+                      value: '',
+                      disabled: true,
+                    },
+                  },
+                  {
+                    id: 'template-search-unavailable-description',
+                    type: 'Text',
+                    props: {
+                      text: 'All published templates are shown. The current owner API does not expose text search.',
+                      variant: 'caption',
+                    },
+                  },
+                  {
+                    id: 'selected-template-preview',
+                    type: 'Card',
+                    props: {
+                      title: 'Choose a published template',
+                      description:
+                        'The current catalog exposes its identity and category; it does not expose preview media.',
+                      tone: 'subtle',
                     },
                   },
                 ],
@@ -1024,6 +1115,117 @@ const manifest: AppManifest = {
             fallback: {
               kind: 'literal',
               value: 'Select a published template.',
+            },
+          },
+        },
+      },
+    },
+    'template-card': {
+      componentId: 'template-card',
+      props: {
+        title: {
+          value: {
+            capability: 'context.template',
+            path: 'name',
+          },
+        },
+        description: {
+          value: {
+            kind: 'string',
+            parts: [
+              {
+                kind: 'literal',
+                value: 'Published category: ',
+              },
+              {
+                capability: 'context.template',
+                path: 'category',
+              },
+            ],
+          },
+        },
+      },
+    },
+    'selected-template-preview': {
+      componentId: 'selected-template-preview',
+      props: {
+        title: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Selected template: ',
+                },
+                {
+                  capability: 'state.selectedTemplate',
+                  path: 'name',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'Choose a published template',
+            },
+          },
+        },
+        description: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Published selector: ',
+                },
+                {
+                  capability: 'state.selectedTemplate',
+                  path: 'category',
+                },
+                {
+                  kind: 'literal',
+                  value: '/',
+                },
+                {
+                  capability: 'state.selectedTemplate',
+                  path: 'slug',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value:
+                'The current catalog exposes its identity and category; it does not expose preview media.',
+            },
+          },
+        },
+      },
+    },
+    'project-revision': {
+      componentId: 'project-revision',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Draft revision: ',
+                },
+                {
+                  capability: 'context.project',
+                  path: 'revisionId',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'No draft revision is currently available.',
             },
           },
         },

@@ -78,6 +78,67 @@ test('uses the Studio project loader as the sole project chapter data owner', ()
   ]).toEqual([undefined, undefined, undefined, undefined]);
 });
 
+test('composes the Projects and Templates owner data into the workspace catalog', () => {
+  const workspace = manifest.screens['studio-workspace'];
+  const bindings = manifest.dataBindings;
+  if (bindings === undefined) throw new Error('Expected workspace data bindings.');
+
+  expect(workspace.dataLoaders).toEqual([
+    { capability: 'api.studio-workspace.templates.list', result: 'templates' },
+    { capability: 'api.studio-workspace.projects.list', result: 'projects' },
+  ]);
+  const workspacePane = workspace.root.children?.[0]?.children?.[0];
+  const templatesCard = workspacePane?.children?.find(({ id }) => id === 'templates-card');
+  const templateRail = templatesCard?.children?.[0];
+  expect(templateRail).toMatchObject({
+    id: 'templates-rail',
+    type: 'ContentRail',
+  });
+  expect(templateRail?.children?.[0]).toMatchObject({
+    id: 'templates-list',
+    repeat: {
+      itemAlias: 'template',
+      keyPath: 'slug',
+      source: { capability: 'api.studio-workspace.templates.list', result: 'templates' },
+    },
+    type: 'View',
+  });
+  expect(bindings['template-card'].props).toEqual({
+    description: {
+      value: {
+        kind: 'string',
+        parts: [
+          { kind: 'literal', value: 'Published category: ' },
+          { capability: 'context.template', path: 'category' },
+        ],
+      },
+    },
+    title: { value: { capability: 'context.template', path: 'name' } },
+  });
+  expect(bindings['project-revision'].props?.text.value).toEqual({
+    fallback: { kind: 'literal', value: 'No draft revision is currently available.' },
+    kind: 'fallback',
+    value: {
+      kind: 'string',
+      parts: [
+        { kind: 'literal', value: 'Draft revision: ' },
+        { capability: 'context.project', path: 'revisionId' },
+      ],
+    },
+  });
+  expect(bindings['selected-template-preview'].props?.title.value).toEqual({
+    fallback: { kind: 'literal', value: 'Choose a published template' },
+    kind: 'fallback',
+    value: {
+      kind: 'string',
+      parts: [
+        { kind: 'literal', value: 'Selected template: ' },
+        { capability: 'state.selectedTemplate', path: 'name' },
+      ],
+    },
+  });
+});
+
 test('saves the current embedded target manifest with the loaded revision', () => {
   const stateAdapter = createRuntimeMemoryStateAdapter();
   const editedManifest = { screens: [{ id: 'reeda', title: 'Good morning, Maya!!' }] };
