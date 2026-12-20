@@ -6,7 +6,9 @@ import {
 } from '@ankhorage/projects';
 import { createTemplateArtifact, listTemplates, resolveTemplate } from '@ankhorage/templates';
 
+import { createProjectHistoryOperationHandlers } from '../../project-history-host/application/createProjectHistoryOperationHandlers';
 import { isCanonicalProjectId } from '../domain/projectResources';
+import { readPublishedTemplate } from '../domain/readPublishedTemplate';
 import type {
   StudioAccessResult,
   StudioApiRequest,
@@ -16,7 +18,6 @@ import type {
   StudioProjectSession,
 } from '../ports/StudioProjectAccess';
 
-type ProjectTemplate = Readonly<{ category: string; slug: string }>;
 type CreateProjectRequest = Readonly<{ name?: unknown; template?: unknown }>;
 type SaveProjectRequest = Readonly<{ expectedRevisionId?: unknown; manifest?: unknown }>;
 type StudioResponse = Readonly<{ body: unknown; status?: number }>;
@@ -96,6 +97,7 @@ export function createStudioOperationHandlers(access: StudioProjectAccess) {
         const manifest = await projects.reload(repository, { id });
         return manifest === null ? missingProject() : { body: manifest };
       }),
+    ...createProjectHistoryOperationHandlers(access),
   };
 }
 
@@ -122,7 +124,7 @@ async function createProjectAsync(
 ): Promise<StudioResponse> {
   const body = (request.body ?? {}) as CreateProjectRequest;
   const name = readName(body.name);
-  const template = readTemplate(body.template);
+  const template = readPublishedTemplate(body.template);
   if (name === undefined || template === undefined)
     return invalidRequest('A project name and published template are required.');
   const projectId = deriveProjectId(name);
@@ -215,19 +217,6 @@ function omitGroupedRootRedirect<
 >(navigator: T): Omit<T, 'initialRouteName'> {
   const { initialRouteName: _initialRouteName, ...withoutInitialRoute } = navigator;
   return withoutInitialRoute;
-}
-
-/*** Validate one published template selector from an untrusted request value. */
-function readTemplate(value: unknown): ProjectTemplate | undefined {
-  if (typeof value !== 'object' || value === null) return undefined;
-  const candidate = value as { category?: unknown; slug?: unknown };
-  if (typeof candidate.category !== 'string' || typeof candidate.slug !== 'string')
-    return undefined;
-  return listTemplates().some(
-    (template) => template.category === candidate.category && template.slug === candidate.slug,
-  )
-    ? { category: candidate.category, slug: candidate.slug }
-    : undefined;
 }
 
 /*** Project the persisted owner record into the frontend's workspace summary. */

@@ -90,9 +90,13 @@ function createHarness(
         readAsync: async (id) => {
           await tick();
           if (
-            !['projects.read', 'projects.reload', 'projects.create'].includes(
-              tokens.get(accessToken) ?? '',
-            )
+            ![
+              'projects.create',
+              'projects.read',
+              'projects.reload',
+              'projects.revision',
+              'projects.restore',
+            ].includes(tokens.get(accessToken) ?? '')
           )
             throw new Error('credential cannot read');
           return resourceFilter(id) ? (store.get(id) ?? null) : null;
@@ -109,8 +113,8 @@ function createHarness(
         },
         updateAsync: async (id, update) => {
           await tick();
-          expectAction('projects.save');
-          events.push('write:save');
+          expect(['projects.restore', 'projects.save']).toContain(tokens.get(accessToken) ?? '');
+          events.push(`write:${String(tokens.get(accessToken)).replace('projects.', '')}`);
           const current = store.get(id);
           if (current === undefined) return null;
           const next = update(current);
@@ -230,6 +234,100 @@ test('binds the exact tenant-qualified project resource for read, save and reloa
     ['projects.reload', 'project', 'tenant-a:demo'],
     ['projects.save', 'project', 'tenant-a:demo'],
   ]);
+});
+
+test('reads immutable history, restores as a new revision and rejects a stale restore pointer', async () => {
+  const harness = createHarness();
+  const handlers = handlersOf(harness);
+  const params = { projectId: 'demo' };
+  await handlers['projects.create'](request({ body: { name: 'Demo', template } }));
+  const initial = harness.stores.get('tenant-a')?.get('demo');
+  if (initial?.manifest.draft === null || initial === undefined)
+    throw new Error('expected project');
+  const firstRevisionId = initial.manifest.draft.revisionId;
+  const originalManifest = initial.manifest.draft.manifest;
+  await handlers['projects.save'](
+    request({
+      params,
+      body: {
+        expectedRevisionId: firstRevisionId,
+        manifest: {
+          ...originalManifest,
+          metadata: { ...originalManifest.metadata, name: 'Changed project' },
+        },
+      },
+    }),
+  );
+  const changed = harness.stores.get('tenant-a')?.get('demo');
+  if (changed?.manifest.draft === null || changed === undefined)
+    throw new Error('expected saved project');
+  const currentRevisionId = changed.manifest.draft.revisionId;
+
+  harness.decisions.splice(0);
+  const history = await handlers['projects.reload'](request({ params }));
+  const revision = await handlers['projects.revision'](
+    request({ params: { ...params, revisionId: firstRevisionId } }),
+  );
+  const restored = await handlers['projects.restore'](
+    request({
+      params,
+      body: { expectedRevisionId: currentRevisionId, revisionId: firstRevisionId },
+    }),
+  );
+  const restoredProject = harness.stores.get('tenant-a')?.get('demo');
+  if (restoredProject?.manifest.draft === null || restoredProject === undefined)
+    throw new Error('expected restored project');
+
+  expect(history.body).toMatchObject({
+    revisions: [{ id: firstRevisionId }, { id: currentRevisionId }],
+  });
+  expect(revision.body).toMatchObject({ id: firstRevisionId, manifest: originalManifest });
+  expect(restored.status ?? 200).toBe(200);
+  expect(restoredProject.manifest.revisions).toHaveLength(3);
+  expect(restoredProject.manifest.draft.revisionId).not.toBe(firstRevisionId);
+  expect(restoredProject.manifest.draft.manifest).toEqual(originalManifest);
+  expect(
+    (
+      await handlers['projects.restore'](
+        request({
+          params,
+          body: { expectedRevisionId: currentRevisionId, revisionId: firstRevisionId },
+        }),
+      )
+    ).status,
+  ).toBe(409);
+  expect(restoredProject.manifest.revisions).toHaveLength(3);
+  expect(harness.decisions.map((decision) => decision.action)).toEqual([
+    'projects.reload',
+    'projects.revision',
+    'projects.restore',
+    'projects.restore',
+  ]);
+});
+
+test('materializes an immutable revision only through the scoped read and materialization decisions', async () => {
+  const harness = createHarness();
+  const handlers = handlersOf(harness);
+  await handlers['projects.create'](request({ body: { name: 'Demo', template } }));
+  const project = harness.stores.get('tenant-a')?.get('demo');
+  if (project?.manifest.draft === null || project === undefined)
+    throw new Error('expected project');
+
+  harness.decisions.splice(0);
+  const response = await handlers['projects.materialize'](
+    request({
+      params: { projectId: 'demo', revisionId: project.manifest.draft.revisionId },
+      body: { template },
+    }),
+  );
+
+  expect(response.status ?? 200).toBe(200);
+  expect(response.body).toMatchObject({ id: project.manifest.draft.revisionId });
+  expect(harness.decisions.map((decision) => decision.action)).toEqual([
+    'projects.materialize',
+    'projects.read',
+  ]);
+  expect(harness.events.some((event) => event.startsWith('workspace:tenant-a:demo'))).toBe(true);
 });
 
 test('rejects non-canonical project identities before authorization', async () => {
