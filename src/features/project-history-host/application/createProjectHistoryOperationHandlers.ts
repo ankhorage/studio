@@ -1,12 +1,6 @@
-import {
-  createExpoProjectMaterializer,
-  type ProjectRepository,
-  projects,
-} from '@ankhorage/projects';
-import { resolveTemplate } from '@ankhorage/templates';
+import { type ProjectRepository, projects } from '@ankhorage/projects';
 
 import { isCanonicalProjectId } from '../../studio-project-host/domain/projectResources';
-import { readPublishedTemplate } from '../../studio-project-host/domain/readPublishedTemplate';
 import type {
   StudioAccessResult,
   StudioApiRequest,
@@ -17,7 +11,6 @@ import type {
 } from '../../studio-project-host/ports/StudioProjectAccess';
 
 type RestoreProjectRequest = Readonly<{ expectedRevisionId: null | string; revisionId: string }>;
-type MaterializeProjectRequest = Readonly<{ template?: unknown }>;
 type StudioResponse = Readonly<{ body: unknown; status?: number }>;
 
 /*** Bind immutable revision history operations to Projects through the trusted Studio access composition. */
@@ -47,11 +40,7 @@ export function createProjectHistoryOperationHandlers(access: StudioProjectAcces
         }
       });
     },
-    'projects.materialize': async (request: StudioApiRequest) => {
-      const template = readMaterializeProjectRequest(request.body);
-      if (template === undefined) return invalidRequest('A published template is required.');
-      return materializeRevisionAsync(access, request, template);
-    },
+    'projects.materialize': () => Promise.resolve(materializationUnavailable()),
   };
 }
 
@@ -124,43 +113,6 @@ async function withRevisionAsync(
   );
 }
 
-/*** Materialize an existing immutable revision only after both required decisions have allowed it. */
-async function materializeRevisionAsync(
-  access: StudioProjectAccess,
-  request: StudioApiRequest,
-  template: NonNullable<ReturnType<typeof readPublishedTemplate>>,
-): Promise<StudioResponse> {
-  const project = readProjectScope(request);
-  const { revisionId } = request.params;
-  if (project === undefined || typeof revisionId !== 'string' || revisionId.length === 0)
-    return missingProject();
-  return withSessionAsync(access, request, async (session) => {
-    const materialization = await session.authorizeMaterializationAsync(project.id);
-    if (!materialization.ok) return materialization.denial;
-    return withRepositoryAsync(session, 'projects.read', project.scope, async (repository) => {
-      const revision = await projects.revision(repository, { id: project.id, revisionId });
-      if (revision === null) return missingProject();
-      const workspace = await session.allocateWorkspaceAsync(project.id);
-      if (!workspace.ok) return workspace.denial;
-      const selectedTemplate = resolveTemplate(template.category as never, template.slug);
-      const materializer = createExpoProjectMaterializer({
-        navigator: {
-          bindings: { guards: {}, screens: {} },
-          expoRouterVersion: '58.1.0',
-          platform: 'web',
-        },
-        targetDirectory: workspace.value,
-        template: { category: selectedTemplate.category, slug: selectedTemplate.slug },
-      });
-      const materialized = await projects.materialize(repository, materializer, {
-        id: project.id,
-        revisionId,
-      });
-      return materialized === null ? missingProject() : { body: materialized };
-    });
-  });
-}
-
 /*** Validate the owner-defined compare-and-swap restore input before persistence. */
 function readRestoreProjectRequest(value: unknown): RestoreProjectRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
@@ -170,12 +122,6 @@ function readRestoreProjectRequest(value: unknown): RestoreProjectRequest | unde
     (candidate.expectedRevisionId === null || typeof candidate.expectedRevisionId === 'string')
     ? { expectedRevisionId: candidate.expectedRevisionId, revisionId: candidate.revisionId }
     : undefined;
-}
-
-/*** Validate the template selector required by the canonical Projects materializer. */
-function readMaterializeProjectRequest(value: unknown) {
-  if (typeof value !== 'object' || value === null) return undefined;
-  return readPublishedTemplate((value as MaterializeProjectRequest).template);
 }
 
 /*** Identify the published Projects compare-and-swap conflict without exposing storage failures. */
@@ -191,6 +137,14 @@ function missingProject(): StudioResponse {
 /*** Return the stable conflict response for a stale compare-and-swap revision pointer. */
 function revisionConflict(): StudioResponse {
   return { status: 409, body: { error: 'project_conflict' } };
+}
+
+/*** Refuse revision materialization until Projects publishes canonical project-template provenance. */
+function materializationUnavailable(): StudioResponse {
+  return {
+    status: 501,
+    body: { error: 'project_materialization_unavailable' },
+  };
 }
 
 /*** Return the stable validation response for malformed history input. */
