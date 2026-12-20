@@ -9,6 +9,7 @@ import type {
   StudioProjectGrant,
   StudioProjectSession,
 } from '../ports/StudioProjectAccess';
+import { createStudioProjectMaterializer } from './createStudioProjectMaterializer';
 
 /*** Wrap a value as an allowed access result. */
 function allow<T>(value: T): Promise<StudioAccessResult<T>> {
@@ -28,6 +29,7 @@ export function createLocalStudioProjectAccess(
       await mkdir(targetDirectory, { mode: 0o700 });
       return { ok: true, value: targetDirectory };
     },
+    createMaterializer: createStudioProjectMaterializer,
   };
   return { beginAsync: () => allow(session) };
 }

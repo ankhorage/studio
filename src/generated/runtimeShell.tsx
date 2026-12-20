@@ -18,44 +18,17 @@ import {
   type RuntimeResolveNodePropsArgs,
 } from '@ankhorage/runtime';
 import { ZoraProvider } from '@ankhorage/zora';
-import { Button, ButtonGroup } from '@ankhorage/zora/button';
-import { Card } from '@ankhorage/zora/card';
-import { ContentRail } from '@ankhorage/zora/content-rail';
-import { Screen } from '@ankhorage/zora/layout';
-import { MasterDetail } from '@ankhorage/zora/master-detail';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
-import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
-import { SearchInput } from '@ankhorage/zora/search-input';
-import { Heading, Text } from '@ankhorage/zora/text';
-import { TextInput } from '@ankhorage/zora/text-input';
-import { View } from '@ankhorage/zora/view';
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
-import { StudioProjectContext as GeneratedApplicationComponent1 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
-
 import runtimeManifest from '../ankh.manifest';
+import { runtimeComponentRegistry } from './runtimeComponentRegistry';
 
 const manifest = runtimeManifest;
-const runtimeComponentRegistry = createZoraComponentRegistry({
-  Button,
-  ButtonGroup,
-  Card,
-  ContentRail,
-  Screen,
-  MasterDetail,
-  SearchInput,
-  Heading,
-  Text,
-  TextInput,
-  View,
-  EmbeddedTargetApplication: GeneratedApplicationComponent0,
-  StudioProjectContext: GeneratedApplicationComponent1,
-});
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
   apis: manifest.infra.apis ?? {},
   bearerToken: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_BEARER_TOKEN,

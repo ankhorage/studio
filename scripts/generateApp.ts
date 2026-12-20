@@ -88,7 +88,9 @@ async function generateAppAsync(): Promise<void> {
         navigator.files.map((file) => ({ relativePath: file.path, source: file.contents })),
       ),
     ),
-    writeGeneratedFilesAsync([{ relativePath: shell.relativePath, source: shell.source }]),
+    writeGeneratedFilesAsync([
+      { relativePath: shell.relativePath, source: replaceRuntimeShellRegistryAlias(shell.source) },
+    ]),
   ]);
 }
 
@@ -101,9 +103,10 @@ function replaceRuntimeScreenWithStudioRuntimeScreen(file: {
   const runtimeImport = "import { RuntimeScreen } from '@ankhorage/runtime';";
   const studioImport =
     "import { StudioRuntimeScreen } from '@/features/studio-workspace-navigation/adapters/inbound/StudioRuntimeScreen';";
-  const runtimeRender = '<RuntimeScreen manifest={manifest} registry={registry} screen={screen} />';
+  const runtimeRender =
+    '<RuntimeScreen manifest={manifest} registry={runtimeComponentRegistry} screen={screen} />';
   const studioRender =
-    '<StudioRuntimeScreen manifest={manifest} registry={registry} screen={screen} />';
+    '<StudioRuntimeScreen manifest={manifest} registry={runtimeComponentRegistry} screen={screen} />';
   if (!file.source.includes(runtimeImport) || !file.source.includes(runtimeRender)) {
     throw new Error('Expo Runtime generated an unexpected Runtime screen module.');
   }
@@ -111,6 +114,16 @@ function replaceRuntimeScreenWithStudioRuntimeScreen(file: {
     relativePath: file.relativePath,
     source: file.source.replace(runtimeImport, studioImport).replace(runtimeRender, studioRender),
   };
+}
+
+/** Remove the owner-generated registry self-alias while retaining its generated registry module import. */
+function replaceRuntimeShellRegistryAlias(source: string): string {
+  const registryImport = "import { runtimeComponentRegistry } from './runtimeComponentRegistry';";
+  const registryAlias = 'const runtimeComponentRegistry = runtimeComponentRegistry;';
+  if (!source.includes(registryImport) || !source.includes(registryAlias)) {
+    throw new Error('Expo Runtime generated an unexpected Runtime shell module.');
+  }
+  return source.replace(`${registryAlias}\n`, '');
 }
 
 /** Generate the released Navigator workspace layout around the canonical route screen files. */

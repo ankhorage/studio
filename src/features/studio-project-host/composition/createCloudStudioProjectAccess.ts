@@ -20,6 +20,7 @@ import type {
   StudioProjectOperation,
   StudioProjectSession,
 } from '../ports/StudioProjectAccess';
+import { createStudioProjectMaterializer } from './createStudioProjectMaterializer';
 
 const unauthenticated: StudioAccessDenial = { status: 401, body: { error: 'unauthenticated' } };
 const forbidden: StudioAccessDenial = { status: 403, body: { error: 'forbidden' } };
@@ -294,6 +295,7 @@ function createSession(
         ? { ok: true, value: workspace.value }
         : refuse(unavailable);
     },
+    createMaterializer: createStudioProjectMaterializer,
   };
 }
 

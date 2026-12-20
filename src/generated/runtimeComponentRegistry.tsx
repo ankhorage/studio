@@ -1,0 +1,29 @@
+import { Button, ButtonGroup } from '@ankhorage/zora/button';
+import { Card } from '@ankhorage/zora/card';
+import { ContentRail } from '@ankhorage/zora/content-rail';
+import { Screen } from '@ankhorage/zora/layout';
+import { MasterDetail } from '@ankhorage/zora/master-detail';
+import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
+import { SearchInput } from '@ankhorage/zora/search-input';
+import { Heading, Text } from '@ankhorage/zora/text';
+import { TextInput } from '@ankhorage/zora/text-input';
+import { View } from '@ankhorage/zora/view';
+
+import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
+import { StudioProjectContext as GeneratedApplicationComponent1 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
+
+export const runtimeComponentRegistry = createZoraComponentRegistry({
+  Button,
+  ButtonGroup,
+  Card,
+  ContentRail,
+  Screen,
+  MasterDetail,
+  SearchInput,
+  Heading,
+  Text,
+  TextInput,
+  View,
+  EmbeddedTargetApplication: GeneratedApplicationComponent0,
+  StudioProjectContext: GeneratedApplicationComponent1,
+});

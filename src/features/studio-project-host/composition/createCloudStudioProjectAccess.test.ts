@@ -96,6 +96,7 @@ function createHarness(
               'projects.reload',
               'projects.revision',
               'projects.restore',
+              'projects.materialize',
             ].includes(tokens.get(accessToken) ?? '')
           )
             throw new Error('credential cannot read');
@@ -319,24 +320,52 @@ test('reads immutable history, restores as a new revision and rejects a stale re
   ]);
 });
 
-test('keeps materialization unavailable until Projects provides canonical template provenance', async () => {
+test('materializes an immutable revision through its persisted template provenance', async () => {
   const harness = createHarness();
   const handlers = handlersOf(harness);
   await handlers['projects.create'](request({ body: { name: 'Demo', template } }));
   const project = harness.stores.get('tenant-a')?.get('demo');
   if (project?.manifest.draft === null || project === undefined)
     throw new Error('expected project');
+  expect(project.template).toEqual({
+    category: template.category,
+    selector: firstTemplate.selector,
+    slug: template.slug,
+  });
 
   harness.decisions.splice(0);
   harness.events.splice(0);
-  const response = await handlers['projects.materialize']();
+  const response = await handlers['projects.materialize'](
+    request({ params: { projectId: project.id, revisionId: project.manifest.draft.revisionId } }),
+  );
+
+  expect(response.status ?? 200).toBe(200);
+  expect(response.body).toMatchObject({ id: project.manifest.draft.revisionId });
+  expect(harness.decisions.map((decision) => decision.action)).toEqual(['projects.materialize']);
+  expect(harness.events).toContain('workspace:tenant-a:demo');
+});
+
+test('keeps legacy projects without verified provenance unavailable for materialization', async () => {
+  const harness = createHarness();
+  const handlers = handlersOf(harness);
+  await handlers['projects.create'](request({ body: { name: 'Legacy', template } }));
+  const persisted = harness.stores.get('tenant-a')?.get('legacy');
+  if (persisted?.manifest.draft === null || persisted === undefined)
+    throw new Error('expected project');
+  const { revisionId } = persisted.manifest.draft;
+  const { template: _template, ...project } = persisted;
+  harness.stores.set('tenant-a', new Map([[project.id, project]]));
+  harness.events.splice(0);
+
+  const response = await handlers['projects.materialize'](
+    request({ params: { projectId: project.id, revisionId } }),
+  );
 
   expect(response).toEqual({
     body: { error: 'project_materialization_unavailable' },
     status: 501,
   });
-  expect(harness.decisions).toEqual([]);
-  expect(harness.events).toEqual([]);
+  expect(harness.events).not.toContain('workspace:tenant-a:legacy');
 });
 
 test('rejects non-canonical project identities before authorization', async () => {

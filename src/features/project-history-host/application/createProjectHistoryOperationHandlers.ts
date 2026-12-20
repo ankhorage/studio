@@ -40,7 +40,27 @@ export function createProjectHistoryOperationHandlers(access: StudioProjectAcces
         }
       });
     },
-    'projects.materialize': () => Promise.resolve(materializationUnavailable()),
+    'projects.materialize': async (request: StudioApiRequest) => {
+      const { revisionId } = request.params;
+      const project = readProjectScope(request);
+      if (project === undefined || typeof revisionId !== 'string' || revisionId.length === 0)
+        return missingProject();
+      return withSessionAsync(access, request, async (session) =>
+        withRepositoryAsync(session, 'projects.materialize', project.scope, async (repository) => {
+          const persisted = await projects.read(repository, project.id);
+          if (persisted === null) return missingProject();
+          if (persisted.template === undefined) return materializationUnavailable();
+          return thenAsync(await session.allocateWorkspaceAsync(project.id), async (workspace) => {
+            const revision = await projects.materialize(
+              repository,
+              session.createMaterializer(workspace),
+              { id: project.id, revisionId },
+            );
+            return revision === null ? missingProject() : { body: revision };
+          });
+        }),
+      );
+    },
   };
 }
 
@@ -139,7 +159,7 @@ function revisionConflict(): StudioResponse {
   return { status: 409, body: { error: 'project_conflict' } };
 }
 
-/*** Refuse revision materialization until Projects publishes canonical project-template provenance. */
+/*** Refuse materialization where a legacy project has no verified template provenance. */
 function materializationUnavailable(): StudioResponse {
   return {
     status: 501,
