@@ -87,6 +87,70 @@ const manifest: AppManifest = {
               },
             },
           },
+          template: {
+            id: 'template',
+            kind: 'http',
+            path: '/templates/:category/:slug',
+            operations: {
+              'templates.inspect': {
+                id: 'templates.inspect',
+                protocol: 'http',
+                intent: 'read',
+                method: 'GET',
+                path: '/templates/:category/:slug',
+                request: {
+                  parameters: [
+                    {
+                      name: 'category',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'slug',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    type: 'object',
+                    required: ['assets', 'category', 'manifest', 'name', 'selector', 'slug'],
+                    properties: {
+                      assets: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                        },
+                      },
+                      category: {
+                        type: 'string',
+                      },
+                      manifest: {
+                        type: 'object',
+                      },
+                      name: {
+                        type: 'string',
+                      },
+                      selector: {
+                        type: 'string',
+                      },
+                      slug: {
+                        type: 'string',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
           projects: {
             id: 'projects',
             kind: 'http',
@@ -262,6 +326,99 @@ const manifest: AppManifest = {
               },
             },
           },
+          'project-revision': {
+            id: 'project-revision',
+            kind: 'http',
+            path: '/projects/:projectId/revisions/:revisionId',
+            operations: {
+              'projects.revision': {
+                id: 'projects.revision',
+                protocol: 'http',
+                intent: 'read',
+                method: 'GET',
+                path: '/projects/:projectId/revisions/:revisionId',
+                request: {
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'revisionId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    ref: {
+                      id: 'ProjectManifestRevision',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          'project-restore': {
+            id: 'project-restore',
+            kind: 'http',
+            path: '/projects/:projectId/restore',
+            operations: {
+              'projects.restore': {
+                id: 'projects.restore',
+                protocol: 'http',
+                intent: 'update',
+                method: 'PUT',
+                path: '/projects/:projectId/restore',
+                request: {
+                  contentType: 'application/json',
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'expectedRevisionId',
+                      location: 'body',
+                      required: true,
+                      schema: {
+                        type: ['string', 'null'],
+                      },
+                    },
+                    {
+                      name: 'revisionId',
+                      location: 'body',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    ref: {
+                      id: 'Project',
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
         schemas: {
           TemplateSelector: {
@@ -329,6 +486,29 @@ const manifest: AppManifest = {
                   },
                 },
               },
+              revisions: {
+                type: 'array',
+                items: {
+                  ref: {
+                    id: 'ProjectManifestRevision',
+                  },
+                },
+              },
+            },
+          },
+          ProjectManifestRevision: {
+            type: 'object',
+            required: ['id', 'manifest', 'savedAt'],
+            properties: {
+              id: {
+                type: 'string',
+              },
+              manifest: {
+                type: 'object',
+              },
+              savedAt: {
+                type: 'string',
+              },
             },
           },
         },
@@ -356,6 +536,14 @@ const manifest: AppManifest = {
           'projects.reload': {
             operationId: 'projects.reload',
             capability: 'projects.reload',
+          },
+          'projects.revision': {
+            operationId: 'projects.revision',
+            capability: 'projects.revision',
+          },
+          'projects.restore': {
+            operationId: 'projects.restore',
+            capability: 'projects.restore',
           },
         },
       },
@@ -669,8 +857,18 @@ const manifest: AppManifest = {
                     props: {
                       title: 'Choose a published template',
                       description:
-                        'The current catalog exposes its identity and category; it does not expose preview media.',
+                        'Select a template to load its published manifest and referenced assets.',
                       tone: 'subtle',
+                    },
+                  },
+                  {
+                    id: 'template-artifact-preview',
+                    type: 'EmbeddedTargetApplication',
+                    props: {
+                      flex: 1,
+                      minHeight: 0,
+                      preview: true,
+                      resultSlot: 'templatePreview',
                     },
                   },
                 ],
@@ -699,6 +897,16 @@ const manifest: AppManifest = {
             },
           },
           result: 'openProject',
+        },
+        {
+          capability: 'api.studio-workspace.projects.reload',
+          input: {
+            projectId: {
+              capability: 'navigator.route',
+              path: 'params.projectId',
+            },
+          },
+          result: 'projectHistory',
         },
       ],
       root: {
@@ -811,11 +1019,107 @@ const manifest: AppManifest = {
                     ],
                   },
                   {
+                    id: 'project-revision-history',
+                    type: 'Card',
+                    props: {
+                      title: 'Revision history',
+                    },
+                    children: [
+                      {
+                        id: 'project-revision-history-description',
+                        type: 'Text',
+                        props: {
+                          text: 'Saved revisions are immutable. Restoring one creates a new revision.',
+                        },
+                      },
+                      {
+                        id: 'project-revisions-list',
+                        type: 'View',
+                        repeat: {
+                          source: {
+                            capability: 'api.studio-workspace.projects.reload',
+                            result: 'projectHistory',
+                            path: 'revisions',
+                          },
+                          itemAlias: 'revision',
+                          keyPath: 'id',
+                        },
+                        children: [
+                          {
+                            id: 'project-revision-row',
+                            type: 'View',
+                            props: {
+                              gap: 'xs',
+                            },
+                            children: [
+                              {
+                                id: 'project-revision-label',
+                                type: 'Text',
+                                props: {
+                                  text: 'Saved revision',
+                                },
+                              },
+                              {
+                                id: 'project-revision-preview',
+                                type: 'Button',
+                                props: {
+                                  children: 'Preview',
+                                  variant: 'outline',
+                                },
+                              },
+                              {
+                                id: 'project-revision-compare',
+                                type: 'Button',
+                                props: {
+                                  children: 'Compare',
+                                  variant: 'outline',
+                                },
+                              },
+                              {
+                                id: 'project-revision-restore',
+                                type: 'Button',
+                                props: {
+                                  children: 'Restore',
+                                  variant: 'outline',
+                                },
+                              },
+                            ],
+                          },
+                        ],
+                      },
+                      {
+                        id: 'project-comparison-label',
+                        type: 'Text',
+                        props: {
+                          text: 'Choose two revisions to compare their canonical previews.',
+                        },
+                      },
+                    ],
+                  },
+                  {
                     id: 'embedded-target-application',
                     type: 'EmbeddedTargetApplication',
                     props: {
                       flex: 1,
                       minHeight: 0,
+                    },
+                  },
+                  {
+                    id: 'embedded-revision-preview',
+                    type: 'EmbeddedTargetApplication',
+                    props: {
+                      flex: 1,
+                      minHeight: 0,
+                      resultSlot: 'previewRevision',
+                    },
+                  },
+                  {
+                    id: 'embedded-revision-comparison',
+                    type: 'EmbeddedTargetApplication',
+                    props: {
+                      flex: 1,
+                      minHeight: 0,
+                      resultSlot: 'comparisonRevision',
                     },
                   },
                 ],
@@ -1099,6 +1403,22 @@ const manifest: AppManifest = {
               },
             },
           },
+          {
+            target: {
+              capability: 'api.studio-workspace.templates.inspect',
+              input: {
+                category: {
+                  capability: 'context.template',
+                  path: 'category',
+                },
+                slug: {
+                  capability: 'context.template',
+                  path: 'slug',
+                },
+              },
+              result: 'templatePreview',
+            },
+          },
         ],
       },
     },
@@ -1197,8 +1517,7 @@ const manifest: AppManifest = {
             },
             fallback: {
               kind: 'literal',
-              value:
-                'The current catalog exposes its identity and category; it does not expose preview media.',
+              value: 'Select a published template to load its canonical preview.',
             },
           },
         },
@@ -1435,6 +1754,146 @@ const manifest: AppManifest = {
             target: {
               capability: 'api.studio-workspace.projects.list',
               result: 'projects',
+            },
+          },
+        ],
+      },
+    },
+    'project-revision-label': {
+      componentId: 'project-revision-label',
+      props: {
+        text: {
+          value: {
+            capability: 'context.revision',
+            path: 'id',
+          },
+        },
+      },
+    },
+    'project-revision-preview': {
+      componentId: 'project-revision-preview',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'api.studio-workspace.projects.revision',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.read',
+                  result: 'openProject',
+                  path: 'id',
+                },
+                revisionId: {
+                  capability: 'context.revision',
+                  path: 'id',
+                },
+              },
+              result: 'previewRevision',
+            },
+          },
+        ],
+      },
+    },
+    'project-revision-compare': {
+      componentId: 'project-revision-compare',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'api.studio-workspace.projects.revision',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.read',
+                  result: 'openProject',
+                  path: 'id',
+                },
+                revisionId: {
+                  capability: 'context.revision',
+                  path: 'id',
+                },
+              },
+              result: 'comparisonRevision',
+            },
+          },
+        ],
+      },
+    },
+    'project-revision-restore': {
+      componentId: 'project-revision-restore',
+      events: {
+        press: [
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.read',
+                result: 'openProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'api.studio-workspace.projects.restore',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.read',
+                  result: 'openProject',
+                  path: 'id',
+                },
+                body: {
+                  kind: 'object',
+                  fields: {
+                    expectedRevisionId: {
+                      capability: 'api.studio-workspace.projects.read',
+                      result: 'openProject',
+                      path: 'manifest.draft.revisionId',
+                    },
+                    revisionId: {
+                      capability: 'context.revision',
+                      path: 'id',
+                    },
+                  },
+                },
+              },
+              result: 'restoredProject',
+            },
+          },
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.restore',
+                result: 'restoredProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'api.studio-workspace.projects.reload',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.restore',
+                  result: 'restoredProject',
+                  path: 'id',
+                },
+              },
+              result: 'projectHistory',
+            },
+          },
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.restore',
+                result: 'restoredProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'api.studio-workspace.projects.read',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.restore',
+                  result: 'restoredProject',
+                  path: 'id',
+                },
+              },
+              result: 'openProject',
             },
           },
         ],

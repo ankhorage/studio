@@ -167,6 +167,20 @@ test('rejects unauthenticated requests before any authorization or persistence',
   expect(harness.events).toEqual([]);
 });
 
+test('inspects a published template through its canonical manifest and asset artifact', async () => {
+  const response = await handlersOf(createHarness())['templates.inspect'](
+    request({ params: template }),
+  );
+
+  expect(response.status ?? 200).toBe(200);
+  expect(response.body).toMatchObject({
+    category: template.category,
+    manifest: { metadata: { slug: template.slug } },
+    slug: template.slug,
+  });
+  expect((response.body as { assets: unknown[] }).assets).toBeArray();
+});
+
 test('requires an explicit allow before issuing a credential or touching persistence', async () => {
   for (const effect of [{ effect: 'deny' }, { effect: 'permit' }, {}] as const) {
     const harness = createHarness({
@@ -305,7 +319,7 @@ test('reads immutable history, restores as a new revision and rejects a stale re
   ]);
 });
 
-test('materializes an immutable revision only through the scoped read and materialization decisions', async () => {
+test('keeps materialization unavailable until Projects provides canonical template provenance', async () => {
   const harness = createHarness();
   const handlers = handlersOf(harness);
   await handlers['projects.create'](request({ body: { name: 'Demo', template } }));
@@ -314,20 +328,15 @@ test('materializes an immutable revision only through the scoped read and materi
     throw new Error('expected project');
 
   harness.decisions.splice(0);
-  const response = await handlers['projects.materialize'](
-    request({
-      params: { projectId: 'demo', revisionId: project.manifest.draft.revisionId },
-      body: { template },
-    }),
-  );
+  harness.events.splice(0);
+  const response = await handlers['projects.materialize']();
 
-  expect(response.status ?? 200).toBe(200);
-  expect(response.body).toMatchObject({ id: project.manifest.draft.revisionId });
-  expect(harness.decisions.map((decision) => decision.action)).toEqual([
-    'projects.materialize',
-    'projects.read',
-  ]);
-  expect(harness.events.some((event) => event.startsWith('workspace:tenant-a:demo'))).toBe(true);
+  expect(response).toEqual({
+    body: { error: 'project_materialization_unavailable' },
+    status: 501,
+  });
+  expect(harness.decisions).toEqual([]);
+  expect(harness.events).toEqual([]);
 });
 
 test('rejects non-canonical project identities before authorization', async () => {

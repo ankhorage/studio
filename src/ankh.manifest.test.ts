@@ -53,7 +53,7 @@ test('keeps lifecycle chapters explicit and unavailable until their owning capab
   ]);
 });
 
-test('uses the Studio project loader as the sole project chapter data owner', () => {
+test('loads the Studio project and its immutable revision history through Projects operations', () => {
   expect(manifest.screens['studio-project'].dataLoaders).toEqual([
     {
       capability: 'api.studio-workspace.projects.list',
@@ -68,6 +68,16 @@ test('uses the Studio project loader as the sole project chapter data owner', ()
         },
       },
       result: 'openProject',
+    },
+    {
+      capability: 'api.studio-workspace.projects.reload',
+      input: {
+        projectId: {
+          capability: 'navigator.route',
+          path: 'params.projectId',
+        },
+      },
+      result: 'projectHistory',
     },
   ]);
   expect([
@@ -136,6 +146,37 @@ test('composes the Projects and Templates owner data into the workspace catalog'
         { capability: 'state.selectedTemplate', path: 'name' },
       ],
     },
+  });
+  expect(bindings['template-select'].events?.press[1]).toMatchObject({
+    target: {
+      capability: 'api.studio-workspace.templates.inspect',
+      result: 'templatePreview',
+    },
+  });
+  expect(workspace.root.children?.[0]?.children?.[1]?.children?.at(-1)).toMatchObject({
+    id: 'template-artifact-preview',
+    props: { preview: true, resultSlot: 'templatePreview' },
+    type: 'EmbeddedTargetApplication',
+  });
+});
+
+test('restores a selected immutable revision with the current draft as its compare-and-swap pointer', () => {
+  const restoreBinding = manifest.dataBindings?.['project-revision-restore'];
+  if (restoreBinding === undefined) throw new Error('Expected the revision restore binding.');
+  const restoreEvent = restoreBinding.events?.press[0];
+  if (restoreEvent?.target.input === undefined)
+    throw new Error('Expected the revision restore binding input.');
+
+  expect(
+    resolveBindingInputMapSync(restoreEvent.target.input, {
+      context: { revision: { id: 'revision-1' } },
+      resultSlots: {
+        openProject: { id: 'reeda', manifest: { draft: { revisionId: 'revision-2' } } },
+      },
+    }),
+  ).toEqual({
+    body: { expectedRevisionId: 'revision-2', revisionId: 'revision-1' },
+    projectId: 'reeda',
   });
 });
 

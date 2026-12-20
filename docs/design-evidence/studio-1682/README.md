@@ -20,7 +20,7 @@ The aggregate confidence was 0.12211538461538461 for Projects, 0.100810810810810
 
 - Projects: show the live Projects list, each project's actual draft revision identifier, an explicit empty state, and the existing authorized open operation.
 - Template Picker: show every live published Templates entry in a `ContentRail`; selecting a card stores the published `category`, `name`, and `slug` used by the existing create operation.
-- Selected-template preview: show the selected published identity and selector text. No illustrative preview is fabricated.
+- Selected-template preview: resolve the selected published template through `resolveTemplate()` and render its `createTemplateArtifact()` manifest through Studio's existing embedded presentation path. The artifact's referenced assets remain canonical owner data; no illustrative preview is fabricated.
 - The approved M3 routes remain unchanged. This change does not modify the Studio #967 revision-history implementation.
 
 ## Exact capability limits
@@ -28,5 +28,5 @@ The aggregate confidence was 0.12211538461538461 for Projects, 0.100810810810810
 The following are real owner/runtime limits, so the manifest keeps them visible rather than introducing a Studio-local substitute.
 
 - Full-text catalog search is unavailable. Studio exposes only `GET /templates` with no query input in `src/features/studio-project-host/composition/createStudioApiComposition.ts`; the installed Contracts binding filter supports equality/existence rules only (`node_modules/@ankhorage/contracts/src/bindings.ts`). The workspace renders a disabled `SearchInput` and explains that all published entries are shown.
-- Visual template previews are unavailable. The Studio host intentionally projects only `category`, `name`, `selector`, and `slug` from `listTemplates()` in `src/features/studio-project-host/application/createStudioOperationHandlers.ts`. No media or preview capability is declared by the published Templates API used here.
+- Visual template previews use the published Templates artifact. `resolveTemplate()` verifies the selected catalog entry and `createTemplateArtifact()` returns its isolated manifest and referenced assets; Studio exposes that artifact at `GET /templates/:category/:slug` and renders the manifest through `EmbeddedTargetApplication`. It does not manufacture image data or add a second renderer.
 - Selected-project persistence across an independent relaunch is unavailable. The installed `AppStateSpec` permits only the in-memory Legend provider with `persistence?: false` (`node_modules/@ankhorage/contracts/src/state.ts`), and Studio declares that exact state provider in `ankh.config.json`. Project routes still load the real selected project from Projects after a URL refresh; no relaunch-persistence claim is made.
