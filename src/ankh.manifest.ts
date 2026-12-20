@@ -419,6 +419,48 @@ const manifest: AppManifest = {
               },
             },
           },
+          'project-materialization': {
+            id: 'project-materialization',
+            kind: 'http',
+            path: '/projects/:projectId/revisions/:revisionId/materialize',
+            operations: {
+              'projects.materialize': {
+                id: 'projects.materialize',
+                protocol: 'http',
+                intent: 'action',
+                method: 'POST',
+                path: '/projects/:projectId/revisions/:revisionId/materialize',
+                request: {
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'revisionId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    ref: {
+                      id: 'ProjectManifestRevision',
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
         schemas: {
           TemplateSelector: {
@@ -544,6 +586,10 @@ const manifest: AppManifest = {
           'projects.restore': {
             operationId: 'projects.restore',
             capability: 'projects.restore',
+          },
+          'projects.materialize': {
+            operationId: 'projects.materialize',
+            capability: 'projects.materialize',
           },
         },
       },
@@ -1080,6 +1126,14 @@ const manifest: AppManifest = {
                                 type: 'Button',
                                 props: {
                                   children: 'Restore',
+                                  variant: 'outline',
+                                },
+                              },
+                              {
+                                id: 'project-revision-materialize',
+                                type: 'Button',
+                                props: {
+                                  children: 'Materialize',
                                   variant: 'outline',
                                 },
                               },
@@ -2009,6 +2063,30 @@ const manifest: AppManifest = {
                   value: 'preview',
                 },
               },
+            },
+          },
+        ],
+      },
+    },
+    'project-revision-materialize': {
+      componentId: 'project-revision-materialize',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'api.studio-workspace.projects.materialize',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.read',
+                  result: 'openProject',
+                  path: 'id',
+                },
+                revisionId: {
+                  capability: 'context.revision',
+                  path: 'id',
+                },
+              },
+              result: 'materializedRevision',
             },
           },
         ],

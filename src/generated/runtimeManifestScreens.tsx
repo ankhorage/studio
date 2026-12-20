@@ -1,37 +1,11 @@
 import type { AppManifest } from '@ankhorage/contracts';
-import { Button, ButtonGroup } from '@ankhorage/zora/button';
-import { Card } from '@ankhorage/zora/card';
-import { ContentRail } from '@ankhorage/zora/content-rail';
-import { Screen } from '@ankhorage/zora/layout';
-import { MasterDetail } from '@ankhorage/zora/master-detail';
-import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
-import { SearchInput } from '@ankhorage/zora/search-input';
-import { Heading, Text } from '@ankhorage/zora/text';
-import { TextInput } from '@ankhorage/zora/text-input';
-import { View } from '@ankhorage/zora/view';
 
-import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
-import { StudioProjectContext as GeneratedApplicationComponent1 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
 import { StudioRuntimeScreen } from '@/features/studio-workspace-navigation/adapters/inbound/StudioRuntimeScreen';
 
 import runtimeManifest from '../ankh.manifest';
+import { runtimeComponentRegistry } from './runtimeComponentRegistry';
 
 const manifest: AppManifest = runtimeManifest;
-const registry = createZoraComponentRegistry({
-  Button,
-  ButtonGroup,
-  Card,
-  ContentRail,
-  Screen,
-  MasterDetail,
-  SearchInput,
-  Heading,
-  Text,
-  TextInput,
-  View,
-  EmbeddedTargetApplication: GeneratedApplicationComponent0,
-  StudioProjectContext: GeneratedApplicationComponent1,
-});
 
 function createManifestScreen(screenId: string) {
   const screen = Object.entries(manifest.screens).find(([id]) => id === screenId)?.[1];
@@ -39,7 +13,13 @@ function createManifestScreen(screenId: string) {
     throw new Error(`Generated Runtime screen binding is missing manifest screen '${screenId}'.`);
   }
   return function ManifestScreen() {
-    return <StudioRuntimeScreen manifest={manifest} registry={registry} screen={screen} />;
+    return (
+      <StudioRuntimeScreen
+        manifest={manifest}
+        registry={runtimeComponentRegistry}
+        screen={screen}
+      />
+    );
   };
 }
 

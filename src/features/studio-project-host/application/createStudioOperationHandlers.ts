@@ -1,12 +1,8 @@
-import {
-  createExpoProjectMaterializer,
-  deriveProjectIdentity,
-  type ProjectRepository,
-  projects,
-} from '@ankhorage/projects';
+import { deriveProjectIdentity, type ProjectRepository, projects } from '@ankhorage/projects';
 import { createTemplateArtifact, listTemplates, resolveTemplate } from '@ankhorage/templates';
 
 import { createProjectHistoryOperationHandlers } from '../../project-history-host/application/createProjectHistoryOperationHandlers';
+import { createStudioProjectMaterializer } from '../composition/createStudioProjectMaterializer';
 import { isCanonicalProjectId } from '../domain/projectResources';
 import { readPublishedTemplate } from '../domain/readPublishedTemplate';
 import type {
@@ -110,7 +106,7 @@ function inspectTemplate(request: StudioApiRequest): StudioResponse {
     slug: request.params.slug,
   });
   if (template === undefined) return missingProject();
-  const selectedTemplate = resolveTemplate(template.category as never, template.slug);
+  const selectedTemplate = resolveTemplate(template.category, template.slug);
   const artifact = createTemplateArtifact({
     category: selectedTemplate.category,
     slug: selectedTemplate.slug,
@@ -158,7 +154,7 @@ async function createProjectAsync(
   const revisionRead = await session.authorizeAsync({ action: 'projects.read', scope });
   if (!revisionRead.ok) return revisionRead.denial;
 
-  const selectedTemplate = resolveTemplate(template.category as never, template.slug);
+  const selectedTemplate = resolveTemplate(template.category, template.slug);
   const artifact = createTemplateArtifact({
     category: selectedTemplate.category,
     name,
@@ -168,7 +164,7 @@ async function createProjectAsync(
 
   const createRepository = await created.value.openRepositoryAsync();
   if (!createRepository.ok) return createRepository.denial;
-  const project = await projects.create(createRepository.value, { name });
+  const project = await projects.create(createRepository.value, { name, template });
   if (project.id !== projectId) throw new Error('Created project identity is not canonical.');
 
   const saveRepository = await saved.value.openRepositoryAsync();
@@ -188,15 +184,7 @@ async function createProjectAsync(
   if (!readRepository.ok) return readRepository.denial;
   const workspace = await session.allocateWorkspaceAsync(project.id);
   if (!workspace.ok) return workspace.denial;
-  const materializer = createExpoProjectMaterializer({
-    navigator: {
-      bindings: { guards: {}, screens: {} },
-      expoRouterVersion: '58.1.0',
-      platform: 'web',
-    },
-    targetDirectory: workspace.value,
-    template: { category: selectedTemplate.category, slug: selectedTemplate.slug },
-  });
+  const materializer = createStudioProjectMaterializer(workspace.value);
   await projects.materialize(readRepository.value, materializer, {
     id: project.id,
     revisionId: savedProject.manifest.draft.revisionId,

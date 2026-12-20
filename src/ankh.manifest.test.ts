@@ -180,6 +180,22 @@ test('restores a selected immutable revision with the current draft as its compa
   });
 });
 
+test('materializes the selected immutable revision through the manifest history UI', () => {
+  const materializeBinding = manifest.dataBindings?.['project-revision-materialize'];
+  if (materializeBinding === undefined)
+    throw new Error('Expected the revision materialization binding.');
+  const materializeEvent = materializeBinding.events?.press[0];
+  if (materializeEvent?.target.input === undefined)
+    throw new Error('Expected the revision materialization binding input.');
+
+  expect(
+    resolveBindingInputMapSync(materializeEvent.target.input, {
+      context: { revision: { id: 'revision-1' } },
+      resultSlots: { openProject: { id: 'reeda' } },
+    }),
+  ).toEqual({ projectId: 'reeda', revisionId: 'revision-1' });
+});
+
 test('saves the current embedded target manifest with the loaded revision', () => {
   const stateAdapter = createRuntimeMemoryStateAdapter();
   const editedManifest = { screens: [{ id: 'reeda', title: 'Good morning, Maya!!' }] };
