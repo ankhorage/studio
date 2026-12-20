@@ -13,6 +13,8 @@ export type StudioProjectAction =
   | 'projects.list'
   | 'projects.materialize'
   | 'projects.read'
+  | 'projects.restore'
+  | 'projects.revision'
   | 'projects.reload'
   | 'projects.save';
 

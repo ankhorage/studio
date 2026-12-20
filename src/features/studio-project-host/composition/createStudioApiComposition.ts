@@ -76,6 +76,45 @@ const studioApiDefinition = {
         },
       },
     },
+    projectRevision: {
+      id: 'project-revision',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId',
+      operations: {
+        'projects.revision': {
+          id: 'projects.revision',
+          protocol: 'http',
+          intent: 'read',
+          method: 'GET',
+        },
+      },
+    },
+    projectRestore: {
+      id: 'project-restore',
+      kind: 'http',
+      path: '/projects/:projectId/restore',
+      operations: {
+        'projects.restore': {
+          id: 'projects.restore',
+          protocol: 'http',
+          intent: 'update',
+          method: 'PUT',
+        },
+      },
+    },
+    projectMaterialization: {
+      id: 'project-materialization',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/materialize',
+      operations: {
+        'projects.materialize': {
+          id: 'projects.materialize',
+          protocol: 'http',
+          intent: 'action',
+          method: 'POST',
+        },
+      },
+    },
   },
   handlers: {
     'templates.list': { operationId: 'templates.list', capability: 'templates.list' },
@@ -84,6 +123,12 @@ const studioApiDefinition = {
     'projects.read': { operationId: 'projects.read', capability: 'projects.read' },
     'projects.save': { operationId: 'projects.save', capability: 'projects.save' },
     'projects.reload': { operationId: 'projects.reload', capability: 'projects.reload' },
+    'projects.revision': { operationId: 'projects.revision', capability: 'projects.revision' },
+    'projects.restore': { operationId: 'projects.restore', capability: 'projects.restore' },
+    'projects.materialize': {
+      operationId: 'projects.materialize',
+      capability: 'projects.materialize',
+    },
   },
 } satisfies InternalRestApiDefinition;
 
