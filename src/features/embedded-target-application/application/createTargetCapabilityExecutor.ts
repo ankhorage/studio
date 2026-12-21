@@ -12,12 +12,25 @@ export interface TargetNavigationPort {
 /*** Execute the target application's capabilities inside its own navigation and API boundary. */
 export function createTargetCapabilityExecutor(input: {
   readonly apiExecutor: RuntimeCapabilityExecutor;
+  readonly authoringExecutor?: RuntimeCapabilityExecutor;
   readonly navigation: TargetNavigationPort;
   readonly navigator: AppNavigatorManifest;
 }): RuntimeCapabilityExecutor {
   return (args) => {
     if (args.capability === 'navigator.navigate') {
       return Promise.resolve(navigateTarget(args.input, input));
+    }
+    if (args.capability.startsWith('templates.manifest.')) {
+      return input.authoringExecutor === undefined
+        ? Promise.resolve(
+            rejected({
+              code: 'missing-adapter',
+              message:
+                'Templates manifest mutation authority is unavailable in this target application.',
+              severity: 'error',
+            }),
+          )
+        : input.authoringExecutor(args);
     }
     return args.capability.startsWith('api.')
       ? input.apiExecutor(args)

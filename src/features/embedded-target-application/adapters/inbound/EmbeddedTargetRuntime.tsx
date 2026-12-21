@@ -28,6 +28,7 @@ import type {
 } from '@/types/embeddedTargetApplication';
 import { blankRecordValues } from '@/utils/blankRecordValues';
 
+import { createTemplateManifestMutationExecutor } from '../../application/createTemplateManifestMutationExecutor';
 import { commitInlineContent } from '../../domain/commitInlineContent';
 import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
 
@@ -39,11 +40,15 @@ export function EmbeddedTargetRuntime({
   manifest,
   onManifestChange,
   onSelectionChange,
+  projectId,
+  revisionId,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly manifest: AppManifest;
   readonly onManifestChange: (manifest: AppManifest) => void;
   readonly onSelectionChange: (componentId: string | undefined) => void;
+  readonly projectId?: string;
+  readonly revisionId?: string;
 }) {
   const inheritedConfig = useRuntimeRendererConfig();
   const [resultSlots, setResultSlots] = useState<RuntimeBindingResultCache>({});
@@ -98,9 +103,22 @@ export function EmbeddedTargetRuntime({
       }),
     [manifest.infra.apis],
   );
+  const authoringExecutor = useMemo(
+    () =>
+      authoringState.mode !== 'edit' || projectId === undefined || revisionId === undefined
+        ? undefined
+        : createTemplateManifestMutationExecutor({
+            manifest,
+            onManifestChange,
+            projectId,
+            revisionId,
+          }),
+    [authoringState.mode, manifest, onManifestChange, projectId, revisionId],
+  );
   const scope = useMemo<EmbeddedTargetScope>(
     () => ({
       apiExecutor,
+      authoringExecutor,
       authoringOverlayAdapter,
       inlineEditing,
       isolation: {
@@ -116,6 +134,7 @@ export function EmbeddedTargetRuntime({
     }),
     [
       apiExecutor,
+      authoringExecutor,
       authoringOverlayAdapter,
       inheritedConfig.bindingContext,
       inheritedConfig.capabilityValues,

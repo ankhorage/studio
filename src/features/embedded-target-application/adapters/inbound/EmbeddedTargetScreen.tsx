@@ -34,6 +34,7 @@ export function EmbeddedTargetScreen({
     () =>
       createTargetCapabilityExecutor({
         apiExecutor: scope.apiExecutor,
+        authoringExecutor: scope.authoringExecutor,
         navigation: {
           navigate: (chain, params) => {
             const [first, ...rest] = chain;
@@ -42,7 +43,7 @@ export function EmbeddedTargetScreen({
         },
         navigator: manifest.navigator,
       }),
-    [manifest.navigator, navigation, scope.apiExecutor],
+    [manifest.navigator, navigation, scope.apiExecutor, scope.authoringExecutor],
   );
   const { authoringOverlayAdapter, inlineEditing } = scope;
   const authoringOverlayConfig = useMemo(

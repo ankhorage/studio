@@ -1,0 +1,335 @@
+import {
+  type AppManifest,
+  type DataSourceDiagnostic,
+  parseAppManifest,
+} from '@ankhorage/contracts';
+import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
+import {
+  appendBindingEvent,
+  moveBindingEvent,
+  removeBindingEvent,
+  removeBindingProp,
+  removeScreen,
+  resolveManifestUiNode,
+  updateManifestUiNodeProperty,
+  upsertBindingProp,
+  upsertScreen,
+} from '@ankhorage/templates/authoring';
+
+const TEMPLATE_MUTATION_PREFIX = 'templates.manifest.';
+
+/*** Compose Studio's explicit, project-scoped authority for published Templates manifest mutations. */
+export function createTemplateManifestMutationExecutor(input: {
+  readonly manifest: AppManifest;
+  readonly onManifestChange: (manifest: AppManifest) => void;
+  readonly projectId: string;
+  readonly revisionId: string;
+}): RuntimeCapabilityExecutor {
+  return (args) => {
+    if (!args.capability.startsWith(TEMPLATE_MUTATION_PREFIX))
+      return Promise.resolve(unavailable());
+    const request = readMutationRequest(args.input, input.projectId, input.revisionId);
+    if (request === undefined)
+      return Promise.resolve(
+        rejected('invalid-input', 'The active project and loaded revision are required.'),
+      );
+    const updated = applyMutation(input.manifest, args.capability, request.payload);
+    if (updated === undefined)
+      return Promise.resolve(
+        rejected(
+          'invalid-input',
+          'The manifest mutation request is not supported for the active draft.',
+        ),
+      );
+    input.onManifestChange(updated);
+    return Promise.resolve({ data: null, ok: true });
+  };
+}
+
+/*** Apply one published Templates operation and retain the draft when its result is invalid or unchanged. */
+function applyMutation(
+  manifest: AppManifest,
+  capability: string,
+  payload: Readonly<Record<string, unknown>>,
+): AppManifest | undefined {
+  const candidate =
+    capability === 'templates.manifest.screen.upsert'
+      ? applyScreenUpsert(manifest, payload)
+      : capability === 'templates.manifest.screen.remove'
+        ? applyScreenRemoval(manifest, payload)
+        : capability === 'templates.manifest.instance-property.update'
+          ? applyInstancePropertyUpdate(manifest, payload)
+          : capability === 'templates.manifest.binding.prop.upsert'
+            ? applyBindingPropUpsert(manifest, payload)
+            : capability === 'templates.manifest.binding.prop.remove'
+              ? applyBindingPropRemoval(manifest, payload)
+              : capability === 'templates.manifest.binding.event.append'
+                ? applyBindingEventAppend(manifest, payload)
+                : capability === 'templates.manifest.binding.event.remove'
+                  ? applyBindingEventRemoval(manifest, payload)
+                  : capability === 'templates.manifest.binding.event.move'
+                    ? applyBindingEventMove(manifest, payload)
+                    : undefined;
+  return candidate === undefined || candidate === manifest || !parseAppManifest(candidate).ok
+    ? undefined
+    : candidate;
+}
+
+/*** Delegate a screen insert or replacement to Templates after checking its serializable identity. */
+function applyScreenUpsert(manifest: AppManifest, payload: Readonly<Record<string, unknown>>) {
+  const screen = readScreen(manifest, payload.screen);
+  return screen === undefined ? undefined : upsertScreen(manifest, screen).manifest;
+}
+
+/*** Delegate removal only when Templates confirms the screen is not routed and was actually removed. */
+function applyScreenRemoval(manifest: AppManifest, payload: Readonly<Record<string, unknown>>) {
+  const screenId = readString(payload, 'screenId');
+  if (screenId === undefined) return undefined;
+  const result = removeScreen(manifest, screenId);
+  return result.ok ? result.manifest : undefined;
+}
+
+/*** Delegate a literal instance property update to Templates' metadata-aware mutation. */
+function applyInstancePropertyUpdate(
+  manifest: AppManifest,
+  payload: Readonly<Record<string, unknown>>,
+) {
+  const nodeId = readString(payload, 'nodeId');
+  const property = readString(payload, 'property');
+  const screenId = readOptionalString(payload, 'screenId');
+  if (nodeId === undefined || property === undefined || screenId === null) return undefined;
+  const result = updateManifestUiNodeProperty(manifest, {
+    nodeId,
+    property,
+    screenId: screenId ?? undefined,
+    value: payload.value,
+  });
+  return result.status === 'updated' ? result.manifest : undefined;
+}
+
+/*** Resolve one qualified node before using Templates to author its prop binding registry entry. */
+function applyBindingPropUpsert(manifest: AppManifest, payload: Readonly<Record<string, unknown>>) {
+  const propName = readString(payload, 'propName');
+  const node = resolveMutationNode(manifest, payload);
+  if (propName === undefined || node === undefined) return undefined;
+  const binding = readPropBinding(manifest, node.id, node.type, propName, payload.binding);
+  return binding === undefined
+    ? undefined
+    : {
+        ...manifest,
+        dataBindings: upsertBindingProp(manifest.dataBindings ?? {}, node, propName, binding),
+      };
+}
+
+/*** Resolve one qualified node before removing its existing prop binding through Templates. */
+function applyBindingPropRemoval(
+  manifest: AppManifest,
+  payload: Readonly<Record<string, unknown>>,
+) {
+  const propName = readString(payload, 'propName');
+  const node = resolveMutationNode(manifest, payload);
+  if (propName === undefined || node === undefined) return undefined;
+  return {
+    ...manifest,
+    dataBindings: removeBindingProp(manifest.dataBindings ?? {}, node, propName),
+  };
+}
+
+/*** Append one event action only after the target node and event name have been resolved in this draft. */
+function applyBindingEventAppend(
+  manifest: AppManifest,
+  payload: Readonly<Record<string, unknown>>,
+) {
+  const eventName = readString(payload, 'eventName');
+  const node = resolveMutationNode(manifest, payload);
+  if (eventName === undefined || node === undefined) return undefined;
+  const binding = readEventBinding(manifest, node.id, node.type, eventName, payload.binding);
+  return binding === undefined
+    ? undefined
+    : {
+        ...manifest,
+        dataBindings: appendBindingEvent(manifest.dataBindings ?? {}, node, eventName, binding),
+      };
+}
+
+/*** Remove one existing event action only after its canonical target node and integer index are verified. */
+function applyBindingEventRemoval(
+  manifest: AppManifest,
+  payload: Readonly<Record<string, unknown>>,
+) {
+  const eventName = readString(payload, 'eventName');
+  const { index } = payload;
+  const node = resolveMutationNode(manifest, payload);
+  if (eventName === undefined || !isSafeInteger(index) || node === undefined) return undefined;
+  return {
+    ...manifest,
+    dataBindings: removeBindingEvent(manifest.dataBindings ?? {}, node, eventName, index),
+  };
+}
+
+/*** Move one existing event action only after both positions address the active draft's binding sequence. */
+function applyBindingEventMove(manifest: AppManifest, payload: Readonly<Record<string, unknown>>) {
+  const eventName = readString(payload, 'eventName');
+  const { sourceIndex } = payload;
+  const { destinationIndex } = payload;
+  const node = resolveMutationNode(manifest, payload);
+  if (
+    eventName === undefined ||
+    !isSafeInteger(sourceIndex) ||
+    !isSafeInteger(destinationIndex) ||
+    node === undefined
+  )
+    return undefined;
+  return {
+    ...manifest,
+    dataBindings: moveBindingEvent(
+      manifest.dataBindings ?? {},
+      node,
+      eventName,
+      sourceIndex,
+      destinationIndex,
+    ),
+  };
+}
+
+/*** Resolve exactly one current manifest node, optionally constrained to the requested loaded screen. */
+function resolveMutationNode(manifest: AppManifest, payload: Readonly<Record<string, unknown>>) {
+  const nodeId = readString(payload, 'nodeId');
+  const screenId = readOptionalString(payload, 'screenId');
+  if (nodeId === undefined || screenId === null) return undefined;
+  const result = resolveManifestUiNode(manifest, nodeId, screenId ?? undefined);
+  return result.status === 'resolved' ? result.resolved.node : undefined;
+}
+
+/*** Decode an input screen through the complete manifest parser before invoking the Templates helper. */
+function readScreen(manifest: AppManifest, value: unknown) {
+  if (!isRecord(value)) return undefined;
+  const screenId = readString(value, 'id');
+  if (screenId === undefined) return undefined;
+  const candidate: unknown = {
+    ...manifest,
+    screens: withRecordEntry<unknown>(manifest.screens, screenId, value),
+  };
+  const parsed = parseAppManifest(candidate);
+  return parsed.ok
+    ? Object.values(parsed.manifest.screens).find(({ id }) => id === screenId)
+    : undefined;
+}
+
+/*** Decode a prop binding through its canonical manifest placement before delegating its mutation. */
+function readPropBinding(
+  manifest: AppManifest,
+  componentId: string,
+  componentType: string,
+  propName: string,
+  value: unknown,
+) {
+  const current = readRecordEntry(manifest.dataBindings ?? {}, componentId);
+  const candidate: unknown = {
+    ...manifest,
+    dataBindings: {
+      ...withRecordEntry<unknown>(manifest.dataBindings ?? {}, componentId, {
+        ...current,
+        componentId,
+        componentType,
+        props: withRecordEntry<unknown>(current?.props ?? {}, propName, value),
+      }),
+    },
+  };
+  const parsed = parseAppManifest(candidate);
+  return parsed.ok
+    ? readRecordEntry(
+        readRecordEntry(parsed.manifest.dataBindings ?? {}, componentId)?.props ?? {},
+        propName,
+      )
+    : undefined;
+}
+
+/*** Decode an event action through its canonical manifest placement before delegating its mutation. */
+function readEventBinding(
+  manifest: AppManifest,
+  componentId: string,
+  componentType: string,
+  eventName: string,
+  value: unknown,
+) {
+  const current = readRecordEntry(manifest.dataBindings ?? {}, componentId);
+  const candidate: unknown = {
+    ...manifest,
+    dataBindings: {
+      ...withRecordEntry<unknown>(manifest.dataBindings ?? {}, componentId, {
+        ...current,
+        componentId,
+        componentType,
+        events: withRecordEntry<unknown>(current?.events ?? {}, eventName, [value]),
+      }),
+    },
+  };
+  const parsed = parseAppManifest(candidate);
+  return parsed.ok
+    ? readRecordEntry(
+        readRecordEntry(parsed.manifest.dataBindings ?? {}, componentId)?.events ?? {},
+        eventName,
+      )?.[0]
+    : undefined;
+}
+
+/*** Read a request whose project and revision prove it belongs to the live Studio draft. */
+function readMutationRequest(value: unknown, projectId: string, revisionId: string) {
+  if (!isRecord(value) || value.projectId !== projectId || value.revisionId !== revisionId)
+    return undefined;
+  const { projectId: _projectId, revisionId: _revisionId, ...payload } = value;
+  return { payload };
+}
+
+/*** Read a required non-empty string field from an untrusted Runtime capability input. */
+function readString(value: Readonly<Record<string, unknown>>, key: string) {
+  const field = readRecordEntry(value, key);
+  return typeof field === 'string' && field.length > 0 ? field : undefined;
+}
+
+/*** Read an optional string field while distinguishing malformed fields from absent fields. */
+function readOptionalString(value: Readonly<Record<string, unknown>>, key: string) {
+  const field = readRecordEntry(value, key);
+  return field === undefined
+    ? undefined
+    : typeof field === 'string' && field.length > 0
+      ? field
+      : null;
+}
+
+/*** Check safe integer input before using it as an event binding sequence index. */
+function isSafeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value);
+}
+
+/*** Check the record boundary without accepting arrays as capability object input. */
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/*** Read one record entry without indexing a dynamic field name. */
+function readRecordEntry<T>(value: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.entries(value).find(([entryKey]) => entryKey === key)?.[1];
+}
+
+/*** Return an immutable record with one validated dynamic entry. */
+function withRecordEntry<T>(value: Readonly<Record<string, T>>, key: string, entry: T) {
+  return Object.fromEntries([
+    ...Object.entries(value).filter(([entryKey]) => entryKey !== key),
+    [key, entry],
+  ]);
+}
+
+/*** Return Runtime's explicit unavailable result when a target has not received host authoring authority. */
+function unavailable() {
+  return rejected(
+    'missing-adapter',
+    'Templates manifest mutation authority is unavailable in this target application.',
+  );
+}
+
+/*** Return one normalized Runtime diagnostic without changing the current draft. */
+function rejected(code: DataSourceDiagnostic['code'], message: string) {
+  return { diagnostics: [{ code, message, severity: 'error' }], ok: false } as const;
+}

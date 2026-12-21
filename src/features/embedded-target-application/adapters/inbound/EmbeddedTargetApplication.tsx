@@ -72,6 +72,8 @@ export function EmbeddedTargetApplication({
       onSelectionChange={
         resultSlot === undefined ? authoringStateStore.setSelectedComponentId : () => undefined
       }
+      projectId={resultSlot === undefined ? project.id : undefined}
+      revisionId={resultSlot === undefined ? project.revisionId : undefined}
     />
   );
 }
@@ -82,11 +84,15 @@ function LiveEmbeddedTargetApplication({
   initialManifest,
   onManifestChange,
   onSelectionChange,
+  projectId,
+  revisionId,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly initialManifest: AppManifest;
   readonly onManifestChange: (manifest: AppManifest) => void;
   readonly onSelectionChange: (componentId: string | undefined) => void;
+  readonly projectId: string | undefined;
+  readonly revisionId: string | undefined;
 }) {
   const [manifest, setManifest] = useState(initialManifest);
   const updateManifest = useCallback(
@@ -104,6 +110,8 @@ function LiveEmbeddedTargetApplication({
         manifest={manifest}
         onManifestChange={updateManifest}
         onSelectionChange={onSelectionChange}
+        projectId={projectId}
+        revisionId={revisionId}
       />
     </View>
   );

@@ -41,6 +41,8 @@ export interface EmbeddedTargetInlineEditing {
 /** Runtime state and ports owned by exactly one mounted target application. */
 export interface EmbeddedTargetScope {
   readonly apiExecutor: RuntimeCapabilityExecutor;
+  /** Present only while Studio owns the active project's edit authority. */
+  readonly authoringExecutor?: RuntimeCapabilityExecutor;
   readonly authoringOverlayAdapter: RuntimeAuthoringOverlayAdapter;
   readonly inlineEditing: EmbeddedTargetInlineEditing;
   /** Hides Studio's inherited Runtime scope from the target without mutating Studio. */
