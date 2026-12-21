@@ -116,11 +116,11 @@ function replaceRuntimeScreenWithStudioRuntimeScreen(file: {
   };
 }
 
-/** Remove the owner-generated registry self-alias while retaining its generated registry module import. */
+/*** Keep Runtime's generated registry import intact across released shell shapes. */
 function replaceRuntimeShellRegistryAlias(source: string): string {
   const registryImport = "import { runtimeComponentRegistry } from './runtimeComponentRegistry';";
   const registryAlias = 'const runtimeComponentRegistry = runtimeComponentRegistry;';
-  if (!source.includes(registryImport) || !source.includes(registryAlias)) {
+  if (!source.includes(registryImport)) {
     throw new Error('Expo Runtime generated an unexpected Runtime shell module.');
   }
   return source.replace(`${registryAlias}\n`, '');

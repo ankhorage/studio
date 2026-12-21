@@ -160,6 +160,45 @@ test('composes the Projects and Templates owner data into the workspace catalog'
   });
 });
 
+test('searches published templates and persists only the selected project identity', () => {
+  expect(manifest.state).toEqual({
+    persistence: { paths: ['workspace.currentProject'] },
+    provider: 'legend',
+  });
+  expect(manifest.localStores).toEqual({
+    consumers: { state: { protection: 'ordinary', store: 'app-state' } },
+    stores: {
+      'app-state': {
+        protection: 'ordinary',
+        providers: { web: { provider: 'indexed-db' } },
+      },
+    },
+  });
+
+  const bindings = manifest.dataBindings;
+  if (bindings === undefined) throw new Error('Expected workspace data bindings.');
+  expect(bindings['template-search'].events?.changeText[1]).toEqual({
+    target: {
+      capability: 'api.studio-workspace.templates.list',
+      input: { query: { capability: 'textInput.changeText', path: 'payload.value' } },
+      result: 'templates',
+    },
+  });
+  expect(bindings['project-open'].events?.press[1]).toEqual({
+    target: {
+      capability: 'state.set',
+      input: {
+        path: { kind: 'literal', value: 'workspace.currentProject' },
+        value: {
+          capability: 'api.studio-workspace.projects.read',
+          path: 'id',
+          result: 'selectedProject',
+        },
+      },
+    },
+  });
+});
+
 test('restores a selected immutable revision with the current draft as its compare-and-swap pointer', () => {
   const restoreBinding = manifest.dataBindings?.['project-revision-restore'];
   if (restoreBinding === undefined) throw new Error('Expected the revision restore binding.');

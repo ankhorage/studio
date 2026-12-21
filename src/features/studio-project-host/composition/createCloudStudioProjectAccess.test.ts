@@ -7,7 +7,7 @@ import type {
   AuthorizationDecisionRequest,
 } from '@ankhorage/contracts/authorization';
 import type { Project, ProjectRepository } from '@ankhorage/projects';
-import { listTemplates } from '@ankhorage/templates';
+import { listTemplates, searchTemplates } from '@ankhorage/templates';
 import { afterEach, expect, test } from 'bun:test';
 
 import { createStudioOperationHandlers } from '../application/createStudioOperationHandlers';
@@ -180,6 +180,22 @@ test('inspects a published template through its canonical manifest and asset art
     slug: template.slug,
   });
   expect((response.body as { assets: unknown[] }).assets).toBeArray();
+});
+
+test('searches the published template catalog through the declared host query', async () => {
+  const response = await handlersOf(createHarness())['templates.list'](
+    request({ query: { query: firstTemplate.slug } }),
+  );
+
+  expect(response.status ?? 200).toBe(200);
+  expect(response.body).toEqual(
+    searchTemplates(firstTemplate.slug).map(({ category, name, selector, slug }) => ({
+      category,
+      name,
+      selector,
+      slug,
+    })),
+  );
 });
 
 test('requires an explicit allow before issuing a credential or touching persistence', async () => {

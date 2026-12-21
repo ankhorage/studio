@@ -27,7 +27,27 @@ const manifest: AppManifest = {
   activeThemeMode: 'light',
   state: {
     provider: 'legend',
-    persistence: false,
+    persistence: {
+      paths: ['workspace.currentProject'],
+    },
+  },
+  localStores: {
+    stores: {
+      'app-state': {
+        protection: 'ordinary',
+        providers: {
+          web: {
+            provider: 'indexed-db',
+          },
+        },
+      },
+    },
+    consumers: {
+      state: {
+        protection: 'ordinary',
+        store: 'app-state',
+      },
+    },
   },
   infra: {
     environments: {
@@ -60,6 +80,18 @@ const manifest: AppManifest = {
                 intent: 'read',
                 method: 'GET',
                 path: '/templates',
+                request: {
+                  parameters: [
+                    {
+                      name: 'query',
+                      location: 'query',
+                      required: false,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                  ],
+                },
                 response: {
                   status: 200,
                   schema: {
@@ -881,19 +913,18 @@ const manifest: AppManifest = {
                     },
                   },
                   {
-                    id: 'template-search-unavailable',
+                    id: 'template-search',
                     type: 'SearchInput',
                     props: {
-                      placeholder: 'Search is unavailable with the current Templates catalog.',
+                      placeholder: 'Search published templates',
                       value: '',
-                      disabled: true,
                     },
                   },
                   {
-                    id: 'template-search-unavailable-description',
+                    id: 'template-search-description',
                     type: 'Text',
                     props: {
-                      text: 'All published templates are shown. The current owner API does not expose text search.',
+                      text: 'Search the published Templates catalog by name, category, slug, or selector.',
                       variant: 'caption',
                     },
                   },
@@ -1417,6 +1448,54 @@ const manifest: AppManifest = {
         ],
       },
     },
+    'template-search': {
+      componentId: 'template-search',
+      props: {
+        value: {
+          value: {
+            kind: 'fallback',
+            value: {
+              capability: 'state.templateSearch',
+            },
+            fallback: {
+              kind: 'literal',
+              value: '',
+            },
+          },
+        },
+      },
+      events: {
+        changeText: [
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'templateSearch',
+                },
+                value: {
+                  capability: 'textInput.changeText',
+                  path: 'payload.value',
+                },
+              },
+            },
+          },
+          {
+            target: {
+              capability: 'api.studio-workspace.templates.list',
+              input: {
+                query: {
+                  capability: 'textInput.changeText',
+                  path: 'payload.value',
+                },
+              },
+              result: 'templates',
+            },
+          },
+        ],
+      },
+    },
     'template-select': {
       componentId: 'template-select',
       props: {
@@ -1635,6 +1714,35 @@ const manifest: AppManifest = {
           },
           {
             target: {
+              capability: 'api.studio-workspace.projects.read',
+              input: {
+                projectId: {
+                  capability: 'api.studio-workspace.projects.create',
+                  result: 'createdProject',
+                  path: 'id',
+                },
+              },
+              result: 'selectedProject',
+            },
+          },
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.currentProject',
+                },
+                value: {
+                  capability: 'api.studio-workspace.projects.read',
+                  result: 'selectedProject',
+                  path: 'id',
+                },
+              },
+            },
+          },
+          {
+            target: {
               capability: 'navigator.navigate',
               input: {
                 route: {
@@ -1645,8 +1753,8 @@ const manifest: AppManifest = {
                   kind: 'object',
                   fields: {
                     projectId: {
-                      capability: 'api.studio-workspace.projects.create',
-                      result: 'createdProject',
+                      capability: 'api.studio-workspace.projects.read',
+                      result: 'selectedProject',
                       path: 'id',
                     },
                   },
@@ -1671,6 +1779,34 @@ const manifest: AppManifest = {
         press: [
           {
             target: {
+              capability: 'api.studio-workspace.projects.read',
+              input: {
+                projectId: {
+                  capability: 'context.project',
+                  path: 'id',
+                },
+              },
+              result: 'selectedProject',
+            },
+          },
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.currentProject',
+                },
+                value: {
+                  capability: 'api.studio-workspace.projects.read',
+                  result: 'selectedProject',
+                  path: 'id',
+                },
+              },
+            },
+          },
+          {
+            target: {
               capability: 'navigator.navigate',
               input: {
                 route: {
@@ -1681,7 +1817,8 @@ const manifest: AppManifest = {
                   kind: 'object',
                   fields: {
                     projectId: {
-                      capability: 'context.project',
+                      capability: 'api.studio-workspace.projects.read',
+                      result: 'selectedProject',
                       path: 'id',
                     },
                   },
@@ -1967,6 +2104,34 @@ const manifest: AppManifest = {
         press: [
           {
             target: {
+              capability: 'api.studio-workspace.projects.read',
+              input: {
+                projectId: {
+                  capability: 'context.project',
+                  path: 'id',
+                },
+              },
+              result: 'selectedProject',
+            },
+          },
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.currentProject',
+                },
+                value: {
+                  capability: 'api.studio-workspace.projects.read',
+                  result: 'selectedProject',
+                  path: 'id',
+                },
+              },
+            },
+          },
+          {
+            target: {
               capability: 'navigator.navigate',
               input: {
                 route: {
@@ -1977,7 +2142,8 @@ const manifest: AppManifest = {
                   kind: 'object',
                   fields: {
                     projectId: {
-                      capability: 'context.project',
+                      capability: 'api.studio-workspace.projects.read',
+                      result: 'selectedProject',
                       path: 'id',
                     },
                   },
