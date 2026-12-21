@@ -5,6 +5,7 @@ export type StudioApiRequest = Readonly<{
   body?: unknown;
   headers: Readonly<Record<string, string>>;
   params: Readonly<Record<string, string>>;
+  query?: Readonly<Record<string, string | readonly string[] | undefined>>;
 }>;
 
 /*** Name every project action a Studio operation may be authorized for. */

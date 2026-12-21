@@ -1,5 +1,10 @@
 import { deriveProjectIdentity, type ProjectRepository, projects } from '@ankhorage/projects';
-import { createTemplateArtifact, listTemplates, resolveTemplate } from '@ankhorage/templates';
+import {
+  createTemplateArtifact,
+  listTemplates,
+  resolveTemplate,
+  searchTemplates,
+} from '@ankhorage/templates';
 
 import { createProjectHistoryOperationHandlers } from '../../project-history-host/application/createProjectHistoryOperationHandlers';
 import { isCanonicalProjectId } from '../domain/projectResources';
@@ -52,12 +57,7 @@ export function createStudioOperationHandlers(access: StudioProjectAccess) {
     'templates.list': async (request: StudioApiRequest) =>
       withSessionAsync(access, request, () =>
         Promise.resolve({
-          body: listTemplates().map(({ category, name, selector, slug }) => ({
-            category,
-            name,
-            selector,
-            slug,
-          })),
+          body: listTemplateSummaries(request),
         }),
       ),
     'templates.inspect': async (request: StudioApiRequest) =>
@@ -96,6 +96,28 @@ export function createStudioOperationHandlers(access: StudioProjectAccess) {
       }),
     ...createProjectHistoryOperationHandlers(access),
   };
+}
+
+/*** Read an optional non-blank catalog query without widening the published search contract. */
+function readTemplateQuery(request: StudioApiRequest): string | undefined {
+  const query = request.query?.query;
+  return typeof query === 'string' && query.trim().length > 0 ? query : undefined;
+}
+
+/*** List all published templates or delegate a supplied query to the Templates owner. */
+function listTemplateSummaries(request: StudioApiRequest) {
+  const query = readTemplateQuery(request);
+  return (query === undefined ? listTemplates() : searchTemplates(query)).map(toTemplateSummary);
+}
+
+/*** Project published catalog entries onto Studio's declared transport shape. */
+function toTemplateSummary({
+  category,
+  name,
+  selector,
+  slug,
+}: ReturnType<typeof listTemplates>[number]) {
+  return { category, name, selector, slug };
 }
 
 /*** Resolve one published template into its canonical manifest and referenced asset artifact. */

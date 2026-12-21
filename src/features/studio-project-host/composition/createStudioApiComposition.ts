@@ -22,6 +22,16 @@ const studioApiDefinition = {
           protocol: 'http',
           intent: 'action',
           method: 'GET',
+          request: {
+            parameters: [
+              {
+                name: 'query',
+                location: 'query',
+                required: false,
+                schema: { type: 'string' },
+              },
+            ],
+          },
         },
       },
     },
