@@ -55,14 +55,21 @@ type GeneratedRuntimeStatePersistenceStatus = 'failed' | 'hydrating' | 'ready' |
 
 /** Resolve the declared ordinary Store provider for selected application state. */
 function createGeneratedRuntimeStateAdapter() {
+  const persistence = manifest.state?.persistence;
   const reference = manifest.localStores?.consumers?.state;
   const store = reference === undefined ? undefined : manifest.localStores?.stores[reference.store];
   const provider = resolveGeneratedRuntimeStateStoreProvider(store?.providers);
-  if (reference === undefined || provider !== 'indexed-db') return undefined;
+  if (
+    persistence === undefined ||
+    persistence === false ||
+    reference === undefined ||
+    provider !== 'indexed-db'
+  )
+    return undefined;
   return createLegendStateAdapter({
     persistence: {
       key: 'state',
-      paths: manifest.state?.persistence?.paths ?? [],
+      paths: persistence.paths,
       store: createIndexedDbStore({
         databaseName: manifest.metadata.slug,
         storeName: reference.store,
@@ -110,7 +117,7 @@ function useGeneratedRuntimeStateAdapter() {
       void subscription.unsubscribe();
     };
   }, [stateAdapter]);
-  return { stateAdapter: stateAdapter!, statePersistenceStatus };
+  return { stateAdapter, statePersistenceStatus };
 }
 /** Render explicit selected-state persistence progress and failure boundaries. */
 function GeneratedRuntimeStatePersistenceBoundary({
