@@ -1,0 +1,51 @@
+import type { AppManifest } from '@ankhorage/contracts';
+import { expect, test } from 'bun:test';
+
+import { createEmbeddedTargetNavigator } from './createEmbeddedTargetNavigator';
+import { createLiveAuthoringConfiguration } from './createLiveAuthoringConfiguration';
+
+const manifest = {
+  activeThemeId: 'default',
+  infra: {
+    environments: {
+      local: { deployment: { compute: { provider: 'local' }, runtime: { provider: 'minikube' } } },
+    },
+    modules: {},
+  },
+  metadata: {
+    category: 'developer_tools',
+    name: 'Project',
+    slug: 'project',
+    themeId: 'default',
+    version: '1.0.0',
+  },
+  navigator: { routes: [{ name: 'home', screenId: 'home' }], type: 'stack' },
+  screens: { home: { id: 'home', name: 'Home', root: { id: 'home-root', type: 'Screen' } } },
+  settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
+  themes: {
+    default: {
+      dark: { harmony: 'analogous', primaryColor: '#000000' },
+      id: 'default',
+      light: { harmony: 'analogous', primaryColor: '#ffffff' },
+      name: 'Default',
+      tokens: {
+        radii: { card: 8 },
+        shadows: { card: 4 },
+        spacing: { page: 16 },
+        typography: { sizes: { body: 16 } },
+      },
+    },
+  },
+} satisfies AppManifest;
+
+test('registers screen detail from the canonical screen registry before a screen is selected', () => {
+  const configuration = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1');
+  const navigator = createEmbeddedTargetNavigator(manifest, configuration);
+
+  expect(navigator.routes.find(({ name }) => name === 'screen-detail')).toEqual({
+    expoRouterPath: 'ankh/screens/[screenId]',
+    name: 'screen-detail',
+    path: '/ankh/screens/[screenId]',
+    screenId: 'screen-detail',
+  });
+});

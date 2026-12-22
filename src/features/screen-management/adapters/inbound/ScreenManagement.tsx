@@ -52,34 +52,13 @@ export function ScreenManagement({
           screen ID for presentation only.
         </Text>
       </View>
-      <ContentRail
-        accessibilityLabel="Screen cards"
-        itemSize="wide"
-        nextLabel="Show next screen card"
-        previousLabel="Show previous screen card"
-        showControls
-      >
-        {cards.map((card) => (
-          <ScreenCard
-            card={card}
-            key={card.id}
-            onRemove={scope.authoringExecutor === undefined ? undefined : removeScreen}
-            onSelect={onSelectScreen}
-          />
-        ))}
-      </ContentRail>
-      <View gap="s">
-        <Heading level={2} size="h2">
-          Screen browser
-        </Heading>
-        <Carousel
-          autoPlay={false}
-          loop={false}
-          nextLabel="Show next screen"
-          previousLabel="Show previous screen"
-          showArrows
-          showIndicators
-          transition="none"
+      <View when={{ base: false, md: true }}>
+        <ContentRail
+          accessibilityLabel="Screen cards"
+          itemSize="wide"
+          nextLabel="Show next screen card"
+          previousLabel="Show previous screen card"
+          showControls
         >
           {cards.map((card) => (
             <ScreenCard
@@ -89,7 +68,32 @@ export function ScreenManagement({
               onSelect={onSelectScreen}
             />
           ))}
-        </Carousel>
+        </ContentRail>
+      </View>
+      <View gap="s" when={{ base: true, md: false }}>
+        <Heading level={2} size="h2">
+          Screen browser
+        </Heading>
+        <View minHeight={320} width="100%">
+          <Carousel
+            autoPlay={false}
+            loop={false}
+            nextLabel="Show next screen"
+            previousLabel="Show previous screen"
+            showArrows
+            showIndicators
+            transition="none"
+          >
+            {cards.map((card) => (
+              <ScreenCard
+                card={card}
+                key={card.id}
+                onRemove={scope.authoringExecutor === undefined ? undefined : removeScreen}
+                onSelect={onSelectScreen}
+              />
+            ))}
+          </Carousel>
+        </View>
       </View>
       <Text emphasis="muted" variant="caption">
         Reordering, drag, and swipe are unavailable because ScreenRegistry does not publish ordered
