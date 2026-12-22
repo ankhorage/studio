@@ -2,7 +2,6 @@ import type { AppManifest, StateAdapter } from '@ankhorage/contracts';
 import { createExpoRuntimeEventCapabilityResolver } from '@ankhorage/expo-runtime/capability-bridge';
 import { resolveExpoRuntimePlan } from '@ankhorage/expo-runtime/planning';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
-import { resolveExpoRouterRoute } from '@ankhorage/navigator';
 import { EmbeddedNavigator } from '@ankhorage/navigator/embedded';
 import {
   createRuntimeApiCapabilityExecutor,
@@ -31,7 +30,9 @@ import { blankRecordValues } from '@/utils/blankRecordValues';
 
 import { createTemplateManifestMutationExecutor } from '../../application/createTemplateManifestMutationExecutor';
 import { commitInlineContent } from '../../domain/commitInlineContent';
+import { createEmbeddedTargetNavigator } from '../../domain/createEmbeddedTargetNavigator';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
+import { isEmbeddedTargetAuthoringRoute } from '../../domain/isEmbeddedTargetAuthoringRoute';
 import { EmbeddedTargetAuthoringRoute } from './EmbeddedTargetAuthoringRoute';
 import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
 
@@ -129,31 +130,10 @@ export function EmbeddedTargetRuntime({
           }),
     [authoringState.selectedComponentId, manifest, projectId, revisionId],
   );
-  const navigator = useMemo(() => {
-    if (authoringConfiguration === undefined) return manifest.navigator;
-    const routes = authoringConfiguration.routes.flatMap((route) => {
-      if (route.availability !== 'manifest-ready') return [];
-      const resolved = resolveExpoRouterRoute({
-        id: route.id,
-        parameters:
-          route.id === 'screen-detail'
-            ? [{ location: 'path', name: 'screenId' }]
-            : route.id === 'properties' || route.id === 'bindings'
-              ? [{ location: 'path', name: 'nodeId' }]
-              : [],
-        pathname: route.pathname,
-      });
-      return [
-        {
-          expoRouterPath: resolved.expoRouterPath,
-          name: route.id,
-          path: resolved.pathname,
-          screenId: route.id,
-        },
-      ];
-    });
-    return { ...manifest.navigator, routes: [...manifest.navigator.routes, ...routes] };
-  }, [authoringConfiguration, manifest.navigator]);
+  const navigator = useMemo(
+    () => createEmbeddedTargetNavigator(manifest, authoringConfiguration),
+    [authoringConfiguration, manifest],
+  );
   const scope = useMemo<EmbeddedTargetScope>(
     () => ({
       apiExecutor,
@@ -208,10 +188,9 @@ export function EmbeddedTargetRuntime({
           >
             <EmbeddedNavigator
               manifest={navigator}
-              renderScreen={({ screenId }) =>
-                authoringConfiguration?.routes.some(
-                  ({ availability, id }) => availability === 'manifest-ready' && id === screenId,
-                ) ? (
+              renderScreen={({ route, screenId }) =>
+                authoringConfiguration !== undefined &&
+                isEmbeddedTargetAuthoringRoute(route, authoringConfiguration.routes) ? (
                   <EmbeddedTargetAuthoringRoute
                     authoringStateAdapter={authoringStateAdapter}
                     scope={scope}

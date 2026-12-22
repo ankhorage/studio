@@ -128,6 +128,20 @@ test('delivers independent screen registry and theme surfaces without a selected
   expect(route(configuration, 'theme-pattern')?.availability).toBe('unavailable');
 });
 
+test('leaves an invalid parameterized screen detail explicitly unavailable', () => {
+  const configuration = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1', {
+    screenId: 'missing-screen',
+  });
+
+  expect(route(configuration, 'screen-detail')).toEqual({
+    availability: 'unavailable',
+    id: 'screen-detail',
+    pathname: '/ankh/screens/:screenId',
+    reason:
+      'The owner has not supplied selected screen metadata and screen requirements with Runtime state paths.',
+  });
+});
+
 test('retains absent optional theme sections as unavailable owner states', () => {
   const { tokens: _tokens, ...themeWithoutTokens } = manifest.themes.default;
   const configuration = createLiveAuthoringConfiguration(
