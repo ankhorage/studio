@@ -1,7 +1,8 @@
-import type { AppManifest } from '@ankhorage/contracts';
+import type { AppManifest, StateAdapter } from '@ankhorage/contracts';
 import { createExpoRuntimeEventCapabilityResolver } from '@ankhorage/expo-runtime/capability-bridge';
 import { resolveExpoRuntimePlan } from '@ankhorage/expo-runtime/planning';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
+import { resolveExpoRouterRoute } from '@ankhorage/navigator';
 import { EmbeddedNavigator } from '@ankhorage/navigator/embedded';
 import {
   createRuntimeApiCapabilityExecutor,
@@ -30,6 +31,8 @@ import { blankRecordValues } from '@/utils/blankRecordValues';
 
 import { createTemplateManifestMutationExecutor } from '../../application/createTemplateManifestMutationExecutor';
 import { commitInlineContent } from '../../domain/commitInlineContent';
+import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
+import { EmbeddedTargetAuthoringRoute } from './EmbeddedTargetAuthoringRoute';
 import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
 
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
@@ -42,6 +45,7 @@ export function EmbeddedTargetRuntime({
   onSelectionChange,
   projectId,
   revisionId,
+  stateAdapter: authoringStateAdapter,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly manifest: AppManifest;
@@ -49,6 +53,7 @@ export function EmbeddedTargetRuntime({
   readonly onSelectionChange: (componentId: string | undefined) => void;
   readonly projectId?: string;
   readonly revisionId?: string;
+  readonly stateAdapter: StateAdapter | undefined;
 }) {
   const inheritedConfig = useRuntimeRendererConfig();
   const [resultSlots, setResultSlots] = useState<RuntimeBindingResultCache>({});
@@ -115,6 +120,33 @@ export function EmbeddedTargetRuntime({
           }),
     [authoringState.mode, manifest, onManifestChange, projectId, revisionId],
   );
+  const authoringConfiguration = useMemo(
+    () =>
+      projectId === undefined || revisionId === undefined
+        ? undefined
+        : createLiveAuthoringConfiguration(manifest, projectId, revisionId),
+    [manifest, projectId, revisionId],
+  );
+  const navigator = useMemo(() => {
+    if (authoringConfiguration === undefined) return manifest.navigator;
+    const routes = authoringConfiguration.routes.flatMap((route) => {
+      if (route.availability !== 'manifest-ready') return [];
+      const resolved = resolveExpoRouterRoute({
+        id: route.id,
+        parameters: [],
+        pathname: route.pathname,
+      });
+      return [
+        {
+          expoRouterPath: resolved.expoRouterPath,
+          name: route.id,
+          path: resolved.pathname,
+          screenId: route.id,
+        },
+      ];
+    });
+    return { ...manifest.navigator, routes: [...manifest.navigator.routes, ...routes] };
+  }, [authoringConfiguration, manifest.navigator]);
   const scope = useMemo<EmbeddedTargetScope>(
     () => ({
       apiExecutor,
@@ -127,9 +159,13 @@ export function EmbeddedTargetRuntime({
         resultSlots: blankRecordValues(inheritedConfig.resultSlots),
       },
       manifest,
+      navigator,
+      projectId,
       registry,
       resolveEventCapability,
       resultSlots,
+      revisionId,
+      selectedComponentId: authoringState.selectedComponentId,
       writeResultSlot,
     }),
     [
@@ -141,8 +177,12 @@ export function EmbeddedTargetRuntime({
       inheritedConfig.resultSlots,
       inlineEditing,
       manifest,
+      navigator,
+      projectId,
       registry,
       resultSlots,
+      revisionId,
+      authoringState.selectedComponentId,
       writeResultSlot,
     ],
   );
@@ -160,10 +200,20 @@ export function EmbeddedTargetRuntime({
             selectedComponentId={authoringState.selectedComponentId}
           >
             <EmbeddedNavigator
-              manifest={manifest.navigator}
-              renderScreen={({ screenId }) => (
-                <EmbeddedTargetScreen scope={scope} screenId={screenId} />
-              )}
+              manifest={navigator}
+              renderScreen={({ screenId }) =>
+                authoringConfiguration?.routes.some(
+                  ({ availability, id }) => availability === 'manifest-ready' && id === screenId,
+                ) ? (
+                  <EmbeddedTargetAuthoringRoute
+                    authoringStateAdapter={authoringStateAdapter}
+                    scope={scope}
+                    screenId={screenId}
+                  />
+                ) : (
+                  <EmbeddedTargetScreen scope={scope} screenId={screenId} />
+                )
+              }
             />
           </RuntimeAuthoringOverlay>
         </ManifestProvider>
