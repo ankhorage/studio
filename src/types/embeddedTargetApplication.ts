@@ -1,4 +1,5 @@
 import type { AppManifest } from '@ankhorage/contracts';
+import type { AppNavigatorManifest } from '@ankhorage/contracts/navigator';
 import type {
   ComponentRegistry,
   RuntimeAuthoringMode,
@@ -51,8 +52,12 @@ export interface EmbeddedTargetScope {
     'bindingContext' | 'capabilityValues' | 'resultSlots'
   >;
   readonly manifest: AppManifest;
+  readonly navigator: AppNavigatorManifest;
+  readonly projectId?: string;
   readonly registry: ComponentRegistry;
   readonly resolveEventCapability: RuntimeEventCapabilityResolver;
   readonly resultSlots: RuntimeBindingResultCache;
+  readonly revisionId?: string;
+  readonly selectedComponentId?: string;
   readonly writeResultSlot: RuntimeBindingResultWriter;
 }

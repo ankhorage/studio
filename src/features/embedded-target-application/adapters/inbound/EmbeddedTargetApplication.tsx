@@ -1,7 +1,12 @@
-import { type AppManifest, isSerializableValue, parseAppManifest } from '@ankhorage/contracts';
+import {
+  type AppManifest,
+  isSerializableValue,
+  parseAppManifest,
+  type StateAdapter,
+} from '@ankhorage/contracts';
 import { useManifestContext, useRuntimeRendererConfig } from '@ankhorage/runtime';
 import { Text } from '@ankhorage/zora';
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplication';
@@ -72,6 +77,7 @@ export function EmbeddedTargetApplication({
       onSelectionChange={
         resultSlot === undefined ? authoringStateStore.setSelectedComponentId : () => undefined
       }
+      stateAdapter={stateAdapter}
       projectId={resultSlot === undefined ? project.id : undefined}
       revisionId={resultSlot === undefined ? project.revisionId : undefined}
     />
@@ -86,6 +92,7 @@ function LiveEmbeddedTargetApplication({
   onSelectionChange,
   projectId,
   revisionId,
+  stateAdapter,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly initialManifest: AppManifest;
@@ -93,8 +100,22 @@ function LiveEmbeddedTargetApplication({
   readonly onSelectionChange: (componentId: string | undefined) => void;
   readonly projectId: string | undefined;
   readonly revisionId: string | undefined;
+  readonly stateAdapter: StateAdapter | undefined;
 }) {
   const [manifest, setManifest] = useState(initialManifest);
+  useEffect(() => {
+    if (
+      projectId === undefined ||
+      revisionId === undefined ||
+      stateAdapter === undefined ||
+      !isSerializableValue(initialManifest)
+    )
+      return;
+    stateAdapter.set(
+      ['workspace', 'authoring', projectId, revisionId, 'manifest'],
+      initialManifest,
+    );
+  }, [initialManifest, projectId, revisionId, stateAdapter]);
   const updateManifest = useCallback(
     (updatedManifest: AppManifest) => {
       setManifest(updatedManifest);
@@ -112,6 +133,7 @@ function LiveEmbeddedTargetApplication({
         onSelectionChange={onSelectionChange}
         projectId={projectId}
         revisionId={revisionId}
+        stateAdapter={stateAdapter}
       />
     </View>
   );

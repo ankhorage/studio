@@ -41,9 +41,9 @@ export function EmbeddedTargetScreen({
             resolveRootNavigation(navigation).navigate(first, createNestedParams(rest, params));
           },
         },
-        navigator: manifest.navigator,
+        navigator: scope.navigator,
       }),
-    [manifest.navigator, navigation, scope.apiExecutor, scope.authoringExecutor],
+    [navigation, scope.apiExecutor, scope.authoringExecutor, scope.navigator],
   );
   const { authoringOverlayAdapter, inlineEditing } = scope;
   const authoringOverlayConfig = useMemo(
