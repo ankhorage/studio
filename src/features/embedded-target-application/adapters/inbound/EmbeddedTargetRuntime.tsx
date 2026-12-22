@@ -30,9 +30,11 @@ import { blankRecordValues } from '@/utils/blankRecordValues';
 
 import { createTemplateManifestMutationExecutor } from '../../application/createTemplateManifestMutationExecutor';
 import { commitInlineContent } from '../../domain/commitInlineContent';
+import { createAuthoringNavigationItems } from '../../domain/createAuthoringNavigationItems';
 import { createEmbeddedTargetNavigator } from '../../domain/createEmbeddedTargetNavigator';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { isEmbeddedTargetAuthoringRoute } from '../../domain/isEmbeddedTargetAuthoringRoute';
+import { EmbeddedTargetAuthoringNavigation } from './EmbeddedTargetAuthoringNavigation';
 import { EmbeddedTargetAuthoringRoute } from './EmbeddedTargetAuthoringRoute';
 import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
 
@@ -134,6 +136,17 @@ export function EmbeddedTargetRuntime({
     () => createEmbeddedTargetNavigator(manifest, authoringConfiguration),
     [authoringConfiguration, manifest],
   );
+  const authoringNavigationItems = useMemo(
+    () =>
+      authoringState.mode !== 'edit' || authoringConfiguration === undefined
+        ? []
+        : createAuthoringNavigationItems(
+            navigator,
+            authoringConfiguration.routes,
+            authoringState.selectedComponentId,
+          ),
+    [authoringConfiguration, authoringState.mode, authoringState.selectedComponentId, navigator],
+  );
   const scope = useMemo<EmbeddedTargetScope>(
     () => ({
       apiExecutor,
@@ -188,18 +201,20 @@ export function EmbeddedTargetRuntime({
           >
             <EmbeddedNavigator
               manifest={navigator}
-              renderScreen={({ route, screenId }) =>
-                authoringConfiguration !== undefined &&
-                isEmbeddedTargetAuthoringRoute(route, authoringConfiguration.routes) ? (
-                  <EmbeddedTargetAuthoringRoute
-                    authoringStateAdapter={authoringStateAdapter}
-                    scope={scope}
-                    screenId={screenId}
-                  />
-                ) : (
-                  <EmbeddedTargetScreen scope={scope} screenId={screenId} />
-                )
-              }
+              renderScreen={({ route, screenId }) => (
+                <EmbeddedTargetAuthoringNavigation items={authoringNavigationItems}>
+                  {authoringConfiguration !== undefined &&
+                  isEmbeddedTargetAuthoringRoute(route, authoringConfiguration.routes) ? (
+                    <EmbeddedTargetAuthoringRoute
+                      authoringStateAdapter={authoringStateAdapter}
+                      scope={scope}
+                      screenId={screenId}
+                    />
+                  ) : (
+                    <EmbeddedTargetScreen scope={scope} screenId={screenId} />
+                  )}
+                </EmbeddedTargetAuthoringNavigation>
+              )}
             />
           </RuntimeAuthoringOverlay>
         </ManifestProvider>

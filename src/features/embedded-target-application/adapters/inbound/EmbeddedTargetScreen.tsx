@@ -6,17 +6,15 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useMemo } from 'react';
 
-import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
+import type {
+  EmbeddedTargetNavigation,
+  EmbeddedTargetScope,
+} from '@/types/embeddedTargetApplication';
 
 import { createTargetCapabilityExecutor } from '../../application/createTargetCapabilityExecutor';
 import { resolveInlineContentSlot } from '../../domain/resolveInlineContentSlot';
+import { resolveRootNavigation } from '../../utils/resolveRootNavigation';
 import { createInlineEditingNodePropsResolver } from './createInlineEditingNodePropsResolver';
-
-/** The subset of the inner navigation object the target host relies on. */
-interface TargetNavigation {
-  getParent(): TargetNavigation | undefined;
-  navigate(name: string, params?: object): void;
-}
 
 /*** Render one target screen with route parameters and navigation bound to the inner Navigator. */
 export function EmbeddedTargetScreen({
@@ -26,7 +24,7 @@ export function EmbeddedTargetScreen({
   readonly scope: EmbeddedTargetScope;
   readonly screenId: string;
 }) {
-  const navigation = useNavigation<TargetNavigation>();
+  const navigation = useNavigation<EmbeddedTargetNavigation>();
   const route = useRoute();
   const { manifest } = scope;
   const screen = Object.values(manifest.screens).find(({ id }) => id === screenId);
@@ -106,12 +104,6 @@ export function EmbeddedTargetScreen({
       <RuntimeScreen manifest={manifest} registry={scope.registry} screen={screen} />
     </RuntimeRendererConfigProvider>
   );
-}
-
-/*** Find the outermost navigation object of the isolated target tree. */
-function resolveRootNavigation(navigation: TargetNavigation): TargetNavigation {
-  const parent = navigation.getParent();
-  return parent === undefined ? navigation : resolveRootNavigation(parent);
 }
 
 /*** Nest leaf params under each remaining parent route as React Navigation expects. */

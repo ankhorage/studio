@@ -17,6 +17,19 @@ export interface EmbeddedTargetAuthoringState {
   readonly selectedComponentId?: string;
 }
 
+/** The subset of an embedded navigation object the target host relies on. */
+export interface EmbeddedTargetNavigation {
+  getParent(): EmbeddedTargetNavigation | undefined;
+  navigate(name: string, params?: object): void;
+}
+
+/** One Edit control that opens a registered authoring route. */
+export interface EmbeddedTargetAuthoringNavigationItem {
+  readonly label: string;
+  readonly params?: { readonly nodeId?: string };
+  readonly routeName: string;
+}
+
 /** A node qualified by the canonical manifest screen that renders it. */
 export interface EmbeddedTargetSelection {
   readonly nodeId: string;
