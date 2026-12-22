@@ -27,6 +27,12 @@ const manifest = {
       id: 'default',
       light: { harmony: 'analogous', primaryColor: '#ffffff' },
       name: 'Default',
+      tokens: {
+        radii: { card: 8 },
+        shadows: { card: 4 },
+        spacing: { page: 16 },
+        typography: { sizes: { body: 16 } },
+      },
     },
   },
 } satisfies AppManifest;
@@ -40,9 +46,6 @@ test('delivers canonical screen and node routes from their actual route paramete
       screenId: 'home',
     },
   );
-  if (screenConfiguration === undefined)
-    throw new Error('Expected the route screen configuration.');
-
   expect(screenConfiguration.routes.find(({ id }) => id === 'screens')).toEqual({
     availability: 'manifest-ready',
     id: 'screens',
@@ -62,7 +65,6 @@ test('delivers canonical screen and node routes from their actual route paramete
   const nodeConfiguration = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1', {
     nodeId: 'home-root',
   });
-  if (nodeConfiguration === undefined) throw new Error('Expected the route node configuration.');
   expect(nodeConfiguration.routes.find(({ id }) => id === 'properties')).toEqual({
     availability: 'manifest-ready',
     id: 'properties',
@@ -98,6 +100,50 @@ test('delivers canonical screen and node routes from their actual route paramete
   });
 });
 
-test('withholds authoring routes without an actual canonical screen or node context', () => {
-  expect(createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1')).toBeUndefined();
+test('delivers independent screen registry and theme surfaces without a selected screen or node', () => {
+  const configuration = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1');
+  expect(route(configuration, 'screens')).toEqual({
+    availability: 'manifest-ready',
+    id: 'screens',
+    pathname: '/ankh/screens',
+  });
+  expect(route(configuration, 'theme')).toEqual({
+    availability: 'manifest-ready',
+    id: 'theme',
+    pathname: '/ankh/theme',
+  });
+  expect(route(configuration, 'theme-colors')).toEqual({
+    availability: 'manifest-ready',
+    id: 'theme-colors',
+    pathname: '/ankh/theme/colors',
+  });
+  expect(route(configuration, 'theme-typography')?.availability).toBe('manifest-ready');
+  expect(route(configuration, 'theme-spacing')?.availability).toBe('manifest-ready');
+  expect(route(configuration, 'theme-radii')?.availability).toBe('manifest-ready');
+  expect(route(configuration, 'theme-shadows')?.availability).toBe('manifest-ready');
+  expect(route(configuration, 'screen-detail')?.availability).toBe('unavailable');
+  expect(route(configuration, 'properties')?.availability).toBe('unavailable');
+  expect(route(configuration, 'bindings')?.availability).toBe('unavailable');
+  expect(route(configuration, 'theme-component')?.availability).toBe('unavailable');
+  expect(route(configuration, 'theme-pattern')?.availability).toBe('unavailable');
 });
+
+test('retains absent optional theme sections as unavailable owner states', () => {
+  const { tokens: _tokens, ...themeWithoutTokens } = manifest.themes.default;
+  const configuration = createLiveAuthoringConfiguration(
+    { ...manifest, themes: { default: themeWithoutTokens } },
+    'project-1',
+    'revision-1',
+  );
+  expect(route(configuration, 'theme-typography')?.availability).toBe('unavailable');
+  expect(route(configuration, 'theme-spacing')?.availability).toBe('unavailable');
+  expect(route(configuration, 'theme-radii')?.availability).toBe('unavailable');
+  expect(route(configuration, 'theme-shadows')?.availability).toBe('unavailable');
+});
+
+function route(
+  configuration: NonNullable<ReturnType<typeof createLiveAuthoringConfiguration>>,
+  id: string,
+) {
+  return configuration.routes.find((route) => route.id === id);
+}
