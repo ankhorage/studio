@@ -30,6 +30,7 @@ export function createLiveAuthoringConfiguration(
           },
           screenRequirements: screen.requires ?? {},
         }),
+    mediaManifest: manifest,
     screenRegistry: manifest.screens,
     statePaths: {
       screenRegistry: [...manifestPath, 'screens'],
