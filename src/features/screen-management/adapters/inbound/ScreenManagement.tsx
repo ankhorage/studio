@@ -74,7 +74,7 @@ export function ScreenManagement({
         <Heading level={2} size="h2">
           Screen browser
         </Heading>
-        <View minHeight={320} width="100%">
+        <View height={320} width="100%">
           <Carousel
             autoPlay={false}
             loop={false}

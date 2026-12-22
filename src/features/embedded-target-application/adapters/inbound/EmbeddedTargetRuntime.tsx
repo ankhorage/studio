@@ -32,6 +32,7 @@ import { createTemplateManifestMutationExecutor } from '../../application/create
 import { commitInlineContent } from '../../domain/commitInlineContent';
 import { createEmbeddedTargetNavigator } from '../../domain/createEmbeddedTargetNavigator';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
+import { isEmbeddedTargetAuthoringRoute } from '../../domain/isEmbeddedTargetAuthoringRoute';
 import { EmbeddedTargetAuthoringRoute } from './EmbeddedTargetAuthoringRoute';
 import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
 
@@ -187,10 +188,9 @@ export function EmbeddedTargetRuntime({
           >
             <EmbeddedNavigator
               manifest={navigator}
-              renderScreen={({ screenId }) =>
-                authoringConfiguration?.routes.some(
-                  ({ availability, id }) => availability === 'manifest-ready' && id === screenId,
-                ) || screenId === 'screen-detail' ? (
+              renderScreen={({ route, screenId }) =>
+                authoringConfiguration !== undefined &&
+                isEmbeddedTargetAuthoringRoute(route, authoringConfiguration.routes) ? (
                   <EmbeddedTargetAuthoringRoute
                     authoringStateAdapter={authoringStateAdapter}
                     scope={scope}
