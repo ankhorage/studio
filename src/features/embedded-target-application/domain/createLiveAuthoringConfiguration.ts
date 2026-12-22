@@ -1,5 +1,8 @@
 import type { AppManifest } from '@ankhorage/contracts';
-import { createAnkhAuthoringConfiguration } from '@ankhorage/templates/authoring';
+import {
+  createAnkhAuthoringConfiguration,
+  resolveManifestUiNode,
+} from '@ankhorage/templates/authoring';
 
 const AUTHORING_STATE_PREFIX = ['workspace', 'authoring'] as const;
 
@@ -8,11 +11,15 @@ export function createLiveAuthoringConfiguration(
   manifest: AppManifest,
   projectId: string,
   revisionId: string,
+  target: { readonly nodeId?: string; readonly screenId?: string } = {},
 ) {
-  const [screen] = Object.values(manifest.screens);
+  const screen = resolveAuthoringScreen(manifest, target);
+  if (screen === undefined) return undefined;
+  const node = resolveAuthoringNode(manifest, target);
   const theme = manifest.themes[manifest.activeThemeId];
   const manifestPath = [...AUTHORING_STATE_PREFIX, projectId, revisionId, 'manifest'];
   const configuration = createAnkhAuthoringConfiguration({
+    ...(node === undefined ? {} : { componentDataBindingRegistry: manifest.dataBindings ?? {} }),
     screenMetadata: {
       ...(screen.description === undefined ? {} : { description: screen.description }),
       id: screen.id,
@@ -26,20 +33,38 @@ export function createLiveAuthoringConfiguration(
       screenRegistry: [...manifestPath, 'screens'],
       screenRequirements: [...manifestPath, 'screens', screen.id, 'requires'],
       theme: [...manifestPath, 'themes', manifest.activeThemeId],
+      ...(node === undefined
+        ? {}
+        : {
+            componentDataBindingRegistry: [...manifestPath, 'dataBindings'],
+            uiNode: [...manifestPath, ...node.path.split('.')],
+          }),
     },
     theme,
+    ...(node === undefined ? {} : { uiNode: node.node }),
   });
-  return {
-    ...configuration,
-    routes: configuration.routes.map((route) =>
-      route.availability === 'manifest-ready' && route.id !== 'screens' && route.id !== 'theme'
-        ? {
-            ...route,
-            availability: 'unavailable' as const,
-            reason:
-              'Parameterized authoring route delivery is unavailable until Expo Runtime aligns Templates and Navigator pathnames.',
-          }
-        : route,
-    ),
-  };
+  return configuration;
+}
+
+/*** Resolve the exact route-selected screen or the unambiguous selected node owner; never choose an arbitrary screen. */
+function resolveAuthoringScreen(
+  manifest: AppManifest,
+  target: { readonly nodeId?: string; readonly screenId?: string },
+) {
+  if (target.screenId !== undefined) return manifest.screens[target.screenId];
+  if (target.nodeId === undefined) return undefined;
+  const resolution = resolveManifestUiNode(manifest, target.nodeId);
+  return resolution.status === 'resolved'
+    ? manifest.screens[resolution.resolved.screenId]
+    : undefined;
+}
+
+/*** Resolve one route-selected node through Templates before exposing its value or state path. */
+function resolveAuthoringNode(
+  manifest: AppManifest,
+  target: { readonly nodeId?: string; readonly screenId?: string },
+) {
+  if (target.nodeId === undefined) return undefined;
+  const resolution = resolveManifestUiNode(manifest, target.nodeId, target.screenId);
+  return resolution.status === 'resolved' ? resolution.resolved : undefined;
 }
