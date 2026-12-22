@@ -34,12 +34,17 @@ const manifest = {
   },
 } satisfies AppManifest;
 
-function createItems(target: AppManifest, selectedComponentId?: string) {
+function createItems(
+  target: AppManifest,
+  selectedComponentId?: string,
+  mode: 'edit' | 'preview' = 'edit',
+) {
   const configuration = createLiveAuthoringConfiguration(target, 'project-1', 'revision-1', {
     nodeId: selectedComponentId,
   });
   return createAuthoringNavigationItems(
-    createEmbeddedTargetNavigator(target, configuration),
+    createEmbeddedTargetNavigator(target, configuration, mode),
+    target.navigator,
     configuration.routes,
     selectedComponentId,
   );
@@ -72,4 +77,18 @@ test('offers nothing when the target navigator can only mount its initial route'
   const slot = { ...manifest, navigator: { ...manifest.navigator, type: 'slot' as const } };
 
   expect(createItems(slot)).toEqual([]);
+});
+
+test('offers nothing in Preview', () => {
+  expect(createItems(manifest, 'home-root', 'preview')).toEqual([]);
+});
+
+test('opens a parameterized route under its registered name when the target uses the route ID', () => {
+  const navigator = { routes: [{ name: 'properties', screenId: 'home' }], type: 'tabs' as const };
+
+  expect(createItems({ ...manifest, navigator }, 'home-root')).toContainEqual({
+    label: 'Properties',
+    params: { nodeId: 'home-root' },
+    routeName: 'ankh:properties',
+  });
 });

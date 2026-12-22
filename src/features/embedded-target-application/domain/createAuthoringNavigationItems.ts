@@ -13,6 +13,7 @@ import { isEmbeddedTargetAuthoringRoute } from './isEmbeddedTargetAuthoringRoute
  */
 export function createAuthoringNavigationItems(
   navigator: AppNavigatorManifest,
+  targetNavigator: AppNavigatorManifest,
   authoringRoutes: readonly AnkhAuthoringRoute[],
   selectedComponentId: string | undefined,
 ): readonly EmbeddedTargetAuthoringNavigationItem[] {
@@ -27,7 +28,7 @@ export function createAuthoringNavigationItems(
     if (parameterNames.some((name) => name !== 'nodeId')) return [];
     if (needsNode && selectedComponentId === undefined) return [];
     const route = navigator.routes.find((candidate) =>
-      isEmbeddedTargetAuthoringRoute(candidate, [authoringRoute]),
+      isEmbeddedTargetAuthoringRoute(candidate, [authoringRoute], targetNavigator),
     );
     if (route === undefined) return [];
     return [

@@ -50,7 +50,7 @@ const manifest = {
 
 test('distinguishes the parameterized authoring screen-detail route from a target screen with the same ID', () => {
   const configuration = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1');
-  const navigator = createEmbeddedTargetNavigator(manifest, configuration);
+  const navigator = createEmbeddedTargetNavigator(manifest, configuration, 'edit');
   const targetRoute = navigator.routes.find(({ name }) => name === 'target-detail');
   const authoringRoute = navigator.routes.find(
     ({ name, path }) => name === 'screen-detail' && path === '/ankh/screens/[screenId]',
@@ -59,6 +59,10 @@ test('distinguishes the parameterized authoring screen-detail route from a targe
   if (targetRoute === undefined || authoringRoute === undefined)
     throw new Error('Expected both the target and authoring detail routes.');
 
-  expect(isEmbeddedTargetAuthoringRoute(targetRoute, configuration.routes)).toBe(false);
-  expect(isEmbeddedTargetAuthoringRoute(authoringRoute, configuration.routes)).toBe(true);
+  expect(
+    isEmbeddedTargetAuthoringRoute(targetRoute, configuration.routes, manifest.navigator),
+  ).toBe(false);
+  expect(
+    isEmbeddedTargetAuthoringRoute(authoringRoute, configuration.routes, manifest.navigator),
+  ).toBe(true);
 });
