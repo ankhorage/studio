@@ -322,6 +322,33 @@ const manifest: AppManifest = {
                   },
                 },
               },
+              'projects.delete': {
+                id: 'projects.delete',
+                protocol: 'http',
+                intent: 'delete',
+                method: 'DELETE',
+                path: '/projects/:projectId',
+                request: {
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    ref: {
+                      id: 'ProjectSummary',
+                    },
+                  },
+                },
+              },
             },
           },
           'project-reload': {
@@ -607,6 +634,10 @@ const manifest: AppManifest = {
             operationId: 'projects.save',
             capability: 'projects.save',
           },
+          'projects.delete': {
+            operationId: 'projects.delete',
+            capability: 'projects.delete',
+          },
           'projects.reload': {
             operationId: 'projects.reload',
             capability: 'projects.reload',
@@ -880,6 +911,14 @@ const manifest: AppManifest = {
                                   variant: 'caption',
                                 },
                               },
+                              {
+                                id: 'project-delete-request',
+                                type: 'Button',
+                                props: {
+                                  children: 'Delete project',
+                                  variant: 'outline',
+                                },
+                              },
                             ],
                           },
                         ],
@@ -946,6 +985,51 @@ const manifest: AppManifest = {
                       minHeight: 0,
                       preview: true,
                       resultSlot: 'templatePreview',
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: 'project-delete-confirmation',
+            type: 'Modal',
+            props: {
+              visible: false,
+              transparent: true,
+              animationType: 'fade',
+            },
+            children: [
+              {
+                id: 'project-delete-confirmation-card',
+                type: 'Card',
+                props: {
+                  title: 'Delete project?',
+                  description: 'This permanently removes the selected project and its revisions.',
+                },
+                children: [
+                  {
+                    id: 'project-delete-confirmation-name',
+                    type: 'Text',
+                    props: {
+                      text: 'No project is selected for deletion.',
+                      variant: 'caption',
+                    },
+                  },
+                  {
+                    id: 'project-delete-cancel',
+                    type: 'Button',
+                    props: {
+                      children: 'Cancel',
+                      variant: 'outline',
+                    },
+                  },
+                  {
+                    id: 'project-delete-confirm',
+                    type: 'Button',
+                    props: {
+                      children: 'Delete project',
+                      variant: 'solid',
                     },
                   },
                 ],
@@ -1681,6 +1765,248 @@ const manifest: AppManifest = {
             },
           },
         },
+      },
+    },
+    'project-delete-request': {
+      componentId: 'project-delete-request',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectPendingDeletion',
+                },
+                value: {
+                  capability: 'context.project',
+                  path: 'id',
+                },
+              },
+            },
+          },
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectDeletionDialogOpen',
+                },
+                value: {
+                  kind: 'literal',
+                  value: true,
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'project-delete-confirmation': {
+      componentId: 'project-delete-confirmation',
+      props: {
+        visible: {
+          value: {
+            kind: 'fallback',
+            value: {
+              capability: 'state.workspace.projectDeletionDialogOpen',
+            },
+            fallback: {
+              kind: 'literal',
+              value: false,
+            },
+          },
+        },
+      },
+      events: {
+        requestClose: [
+          {
+            target: {
+              capability: 'state.delete',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectPendingDeletion',
+                },
+              },
+            },
+          },
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectDeletionDialogOpen',
+                },
+                value: {
+                  kind: 'literal',
+                  value: false,
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'project-delete-confirmation-name': {
+      componentId: 'project-delete-confirmation-name',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Project: ',
+                },
+                {
+                  capability: 'state.workspace.projectPendingDeletion',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'No project is selected for deletion.',
+            },
+          },
+        },
+      },
+    },
+    'project-delete-cancel': {
+      componentId: 'project-delete-cancel',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'state.delete',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectPendingDeletion',
+                },
+              },
+            },
+          },
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectDeletionDialogOpen',
+                },
+                value: {
+                  kind: 'literal',
+                  value: false,
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'project-delete-confirm': {
+      componentId: 'project-delete-confirm',
+      events: {
+        press: [
+          {
+            when: {
+              source: {
+                capability: 'state.workspace.projectPendingDeletion',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'api.studio-workspace.projects.delete',
+              input: {
+                projectId: {
+                  capability: 'state.workspace.projectPendingDeletion',
+                },
+              },
+              result: 'deletedProject',
+            },
+          },
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.delete',
+                result: 'deletedProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'api.studio-workspace.projects.list',
+              result: 'projects',
+            },
+          },
+          {
+            when: {
+              source: {
+                capability: 'state.workspace.currentProject',
+              },
+              operator: 'eq',
+              value: {
+                capability: 'api.studio-workspace.projects.delete',
+                result: 'deletedProject',
+                path: 'id',
+              },
+            },
+            target: {
+              capability: 'state.delete',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.currentProject',
+                },
+              },
+            },
+          },
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.delete',
+                result: 'deletedProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'state.delete',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectPendingDeletion',
+                },
+              },
+            },
+          },
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.delete',
+                result: 'deletedProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectDeletionDialogOpen',
+                },
+                value: {
+                  kind: 'literal',
+                  value: false,
+                },
+              },
+            },
+          },
+        ],
       },
     },
     'create-project': {

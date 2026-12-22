@@ -70,6 +70,11 @@ export function createStudioOperationHandlers(access: StudioProjectAccess) {
       ),
     'projects.create': async (request: StudioApiRequest) =>
       withSessionAsync(access, request, async (session) => createProjectAsync(session, request)),
+    'projects.delete': async (request: StudioApiRequest) =>
+      withProjectAsync(access, request, 'projects.delete', async (repository, id) => {
+        const deleted = await projects.delete(repository, id);
+        return deleted === null ? missingProject() : { body: summarizeProject(deleted) };
+      }),
     'projects.read': async (request: StudioApiRequest) =>
       withProjectAsync(access, request, 'projects.read', async (repository, id) => {
         const project = await projects.read(repository, id);

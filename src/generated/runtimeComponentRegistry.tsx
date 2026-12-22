@@ -3,6 +3,7 @@ import { Card } from '@ankhorage/zora/card';
 import { ContentRail } from '@ankhorage/zora/content-rail';
 import { Screen } from '@ankhorage/zora/layout';
 import { MasterDetail } from '@ankhorage/zora/master-detail';
+import { Modal } from '@ankhorage/zora/modal';
 import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
 import { SearchInput } from '@ankhorage/zora/search-input';
 import { Heading, Text } from '@ankhorage/zora/text';
@@ -19,6 +20,7 @@ export const runtimeComponentRegistry = createZoraComponentRegistry({
   ContentRail,
   Screen,
   MasterDetail,
+  Modal,
   SearchInput,
   Heading,
   Text,

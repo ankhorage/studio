@@ -11,6 +11,7 @@ export type StudioApiRequest = Readonly<{
 /*** Name every project action a Studio operation may be authorized for. */
 export type StudioProjectAction =
   | 'projects.create'
+  | 'projects.delete'
   | 'projects.list'
   | 'projects.materialize'
   | 'projects.read'
