@@ -88,6 +88,37 @@ test('loads the Studio project and its immutable revision history through Projec
   ]).toEqual([undefined, undefined, undefined, undefined]);
 });
 
+test('declares the Package Updater through the authorized APM host operations', () => {
+  const api = manifest.infra.apis?.['studio-workspace'];
+  const project = manifest.screens['studio-project'];
+  if (api === undefined) throw new Error('Expected Studio workspace manifest.');
+
+  expect(project.root.children?.[0]?.children?.[1]?.children).toContainEqual({
+    id: 'package-updater',
+    type: 'PackageUpdater',
+  });
+  expect(api.endpoints['project-update-status'].operations['apm.status']).toMatchObject({
+    method: 'GET',
+    path: '/projects/:projectId/updates/status',
+  });
+  expect(api.endpoints['project-update-plan'].operations['apm.plan']).toMatchObject({
+    method: 'POST',
+    path: '/projects/:projectId/updates/plan',
+  });
+  expect(api.endpoints['project-update-apply'].operations['apm.apply']).toMatchObject({
+    method: 'POST',
+    path: '/projects/:projectId/updates/apply',
+  });
+  expect(api.endpoints['project-update-recover'].operations['apm.recover']).toMatchObject({
+    method: 'POST',
+    path: '/projects/:projectId/updates/recover',
+  });
+  expect(api.endpoints['project-update-verify'].operations['apm.verify']).toMatchObject({
+    method: 'POST',
+    path: '/projects/:projectId/updates/verify',
+  });
+});
+
 test('composes the Projects and Templates owner data into the workspace catalog', () => {
   const workspace = manifest.screens['studio-workspace'];
   const bindings = manifest.dataBindings;

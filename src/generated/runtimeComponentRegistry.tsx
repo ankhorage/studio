@@ -11,7 +11,8 @@ import { TextInput } from '@ankhorage/zora/text-input';
 import { View } from '@ankhorage/zora/view';
 
 import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
-import { StudioProjectContext as GeneratedApplicationComponent1 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
+import { PackageUpdater as GeneratedApplicationComponent1 } from '@/features/project-updates/adapters/inbound/PackageUpdater';
+import { StudioProjectContext as GeneratedApplicationComponent2 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
 
 export const runtimeComponentRegistry = createZoraComponentRegistry({
   Button,
@@ -27,5 +28,6 @@ export const runtimeComponentRegistry = createZoraComponentRegistry({
   TextInput,
   View,
   EmbeddedTargetApplication: GeneratedApplicationComponent0,
-  StudioProjectContext: GeneratedApplicationComponent1,
+  PackageUpdater: GeneratedApplicationComponent1,
+  StudioProjectContext: GeneratedApplicationComponent2,
 });

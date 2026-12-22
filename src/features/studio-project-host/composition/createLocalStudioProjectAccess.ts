@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { ProjectRepository } from '@ankhorage/projects';
@@ -29,7 +29,23 @@ export function createLocalStudioProjectAccess(
       await mkdir(targetDirectory, { mode: 0o700 });
       return { ok: true, value: targetDirectory };
     },
+    resolveMaterializedProjectRootAsync: async (projectId) => {
+      const targetDirectory = join(input.materializedDirectory, projectId);
+      try {
+        const packageManifest = await stat(join(targetDirectory, 'package.json'));
+        return packageManifest.isFile()
+          ? { ok: true, value: targetDirectory }
+          : { ok: false, denial: unavailableMaterialization };
+      } catch {
+        return { ok: false, denial: unavailableMaterialization };
+      }
+    },
     createMaterializer: createStudioProjectMaterializer,
   };
   return { beginAsync: () => allow(session) };
 }
+
+const unavailableMaterialization = {
+  status: 503,
+  body: { error: 'project_update_unavailable' },
+} as const;
