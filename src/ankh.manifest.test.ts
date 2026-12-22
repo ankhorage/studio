@@ -199,6 +199,71 @@ test('searches published templates and persists only the selected project identi
   });
 });
 
+test('requires confirmation before deleting a project and refreshes only after owner success', () => {
+  const bindings = manifest.dataBindings;
+  const workspace = manifest.screens['studio-workspace'];
+  const workspaceApis = manifest.infra.apis;
+  if (bindings === undefined || workspaceApis === undefined)
+    throw new Error('Expected workspace manifest bindings and API.');
+  const workspaceApi = workspaceApis['studio-workspace'];
+  const workspaceChildren = workspace.root.children ?? [];
+
+  expect(workspaceApi.endpoints.project.operations['projects.delete']).toMatchObject({
+    id: 'projects.delete',
+    intent: 'delete',
+    method: 'DELETE',
+    path: '/projects/:projectId',
+  });
+  expect(workspaceChildren.find(({ id }) => id === 'project-delete-confirmation')).toMatchObject({
+    type: 'Modal',
+  });
+
+  const request = bindings['project-delete-request'];
+  const confirm = bindings['project-delete-confirm'];
+  const cancel = bindings['project-delete-cancel'];
+  const requestEvents = request.events?.press;
+  const confirmEvents = confirm.events?.press;
+  if (requestEvents === undefined || confirmEvents === undefined)
+    throw new Error('Expected delete request and confirmation bindings.');
+
+  expect(requestEvents.map(({ target }) => target.capability)).toEqual(['state.set', 'state.set']);
+  expect(cancel.events?.press.map(({ target }) => target.capability)).toEqual([
+    'state.delete',
+    'state.set',
+  ]);
+  expect(confirmEvents[0]).toMatchObject({
+    target: { capability: 'api.studio-workspace.projects.delete', result: 'deletedProject' },
+    when: { operator: 'exists' },
+  });
+  expect(confirmEvents[1]).toMatchObject({
+    target: { capability: 'api.studio-workspace.projects.list', result: 'projects' },
+    when: {
+      operator: 'exists',
+      source: { capability: 'api.studio-workspace.projects.delete', result: 'deletedProject' },
+    },
+  });
+  expect(confirmEvents[2]).toMatchObject({
+    target: { capability: 'state.delete' },
+    when: {
+      operator: 'eq',
+      source: { capability: 'state.workspace.currentProject' },
+      value: {
+        capability: 'api.studio-workspace.projects.delete',
+        result: 'deletedProject',
+        path: 'id',
+      },
+    },
+  });
+
+  const [deleteEvent] = confirmEvents;
+  if (deleteEvent.target.input === undefined) throw new Error('Expected deletion operation input.');
+  const stateAdapter = createRuntimeMemoryStateAdapter();
+  stateAdapter.set(['workspace', 'projectPendingDeletion'], 'reeda');
+  expect(resolveBindingInputMapSync(deleteEvent.target.input, { stateAdapter })).toEqual({
+    projectId: 'reeda',
+  });
+});
+
 test('restores a selected immutable revision with the current draft as its compare-and-swap pointer', () => {
   const restoreBinding = manifest.dataBindings?.['project-revision-restore'];
   if (restoreBinding === undefined) throw new Error('Expected the revision restore binding.');

@@ -122,9 +122,14 @@ function createHarness(
           store.set(id, next);
           return next;
         },
-        deleteAsync: async () => {
+        deleteAsync: async (id) => {
           await tick();
-          throw new Error('no delete');
+          expectAction('projects.delete');
+          events.push('write:delete');
+          if (!resourceFilter(id)) return null;
+          const project = store.get(id) ?? null;
+          store.delete(id);
+          return project;
         },
       };
       return repository;
@@ -251,7 +256,7 @@ test('binds the exact tenant resource and ignores request-supplied tenant data',
   expect(harness.issued[0]).toBe(harness.decisions[0]);
 });
 
-test('binds the exact tenant-qualified project resource for read, save and reload', async () => {
+test('binds the exact tenant-qualified project resource for read, save, reload and delete', async () => {
   const harness = createHarness();
   const handlers = handlersOf(harness);
   const params = { projectId: 'demo' };
@@ -260,11 +265,35 @@ test('binds the exact tenant-qualified project resource for read, save and reloa
   await handlers['projects.save'](
     request({ params, body: { expectedRevisionId: 'r1', manifest: {} } }),
   );
+  await handlers['projects.delete'](request({ params }));
   expect(harness.decisions.map((d) => [d.action, d.resource.kind, d.resource.id])).toEqual([
     ['projects.read', 'project', 'tenant-a:demo'],
     ['projects.reload', 'project', 'tenant-a:demo'],
     ['projects.save', 'project', 'tenant-a:demo'],
+    ['projects.delete', 'project', 'tenant-a:demo'],
   ]);
+});
+
+test('deletes only an authorized project and retains other projects', async () => {
+  const harness = createHarness();
+  const handlers = handlersOf(harness);
+  await handlers['projects.create'](request({ body: { name: 'First', template } }));
+  await handlers['projects.create'](request({ body: { name: 'Second', template } }));
+
+  const deleted = await handlers['projects.delete'](request({ params: { projectId: 'first' } }));
+
+  expect(deleted.body).toMatchObject({ id: 'first', name: 'First' });
+  expect(harness.events).toContain('write:delete');
+  expect([...(harness.stores.get('tenant-a')?.keys() ?? [])]).toEqual(['second']);
+
+  const denied = createHarness({ deny: ['projects.delete'] });
+  await handlersOf(denied)['projects.create'](request({ body: { name: 'Protected', template } }));
+  const refused = await handlersOf(denied)['projects.delete'](
+    request({ params: { projectId: 'protected' } }),
+  );
+  expect(refused.status).toBe(403);
+  expect(denied.stores.get('tenant-a')?.has('protected')).toBe(true);
+  expect(denied.events).not.toContain('write:delete');
 });
 
 test('reads immutable history, restores as a new revision and rejects a stale restore pointer', async () => {

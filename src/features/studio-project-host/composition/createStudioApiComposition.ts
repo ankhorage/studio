@@ -84,6 +84,12 @@ const studioApiDefinition = {
           intent: 'update',
           method: 'PUT',
         },
+        'projects.delete': {
+          id: 'projects.delete',
+          protocol: 'http',
+          intent: 'delete',
+          method: 'DELETE',
+        },
       },
     },
     projectReload: {
@@ -146,6 +152,7 @@ const studioApiDefinition = {
     'projects.create': { operationId: 'projects.create', capability: 'projects.create' },
     'projects.read': { operationId: 'projects.read', capability: 'projects.read' },
     'projects.save': { operationId: 'projects.save', capability: 'projects.save' },
+    'projects.delete': { operationId: 'projects.delete', capability: 'projects.delete' },
     'projects.reload': { operationId: 'projects.reload', capability: 'projects.reload' },
     'projects.revision': { operationId: 'projects.revision', capability: 'projects.revision' },
     'projects.restore': { operationId: 'projects.restore', capability: 'projects.restore' },
