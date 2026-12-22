@@ -5,6 +5,7 @@ import { ContentRail } from '@ankhorage/zora/content-rail';
 import { Heading, Text } from '@ankhorage/zora/text';
 import { View } from '@ankhorage/zora/view';
 import { useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 
@@ -13,7 +14,7 @@ import {
   type ScreenManagementCard,
 } from '../../domain/createScreenManagementModel';
 
-/*** Present the active draft's unordered screen registry through supported card, rail, and arrow-controlled carousel surfaces. */
+/*** Present the active draft's unordered screen registry through supported card, rail, and swipeable, arrow-controlled carousel surfaces. */
 export function ScreenManagement({
   scope,
   onSelectScreen,
@@ -74,30 +75,34 @@ export function ScreenManagement({
         <Heading level={2} size="h2">
           Screen browser
         </Heading>
+        <Text>Swipe or use the arrows to browse screens.</Text>
         <View height={320} width="100%">
-          <Carousel
-            autoPlay={false}
-            loop={false}
-            nextLabel="Show next screen"
-            previousLabel="Show previous screen"
-            showArrows
-            showIndicators
-            transition="none"
-          >
-            {cards.map((card) => (
-              <ScreenCard
-                card={card}
-                key={card.id}
-                onRemove={scope.authoringExecutor === undefined ? undefined : removeScreen}
-                onSelect={onSelectScreen}
-              />
-            ))}
-          </Carousel>
+          {/* Native Carousel swipe recognition requires a gesture root, which the app shell does not provide. */}
+          <GestureHandlerRootView>
+            <Carousel
+              autoPlay={false}
+              loop={false}
+              nextLabel="Show next screen"
+              previousLabel="Show previous screen"
+              showArrows
+              showIndicators
+              transition="none"
+            >
+              {cards.map((card) => (
+                <ScreenCard
+                  card={card}
+                  key={card.id}
+                  onRemove={scope.authoringExecutor === undefined ? undefined : removeScreen}
+                  onSelect={onSelectScreen}
+                />
+              ))}
+            </Carousel>
+          </GestureHandlerRootView>
         </View>
       </View>
       <Text emphasis="muted" variant="caption">
-        Reordering, drag, and swipe are unavailable because ScreenRegistry does not publish ordered
-        owner semantics. Screen creation requires an owner-supplied screen specification.
+        Reordering and drag are unavailable because ScreenRegistry does not publish ordered owner
+        semantics. Screen creation requires an owner-supplied screen specification.
       </Text>
       {mutationMessage === undefined ? null : <Text>{mutationMessage}</Text>}
     </View>
