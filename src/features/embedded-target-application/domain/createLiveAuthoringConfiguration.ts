@@ -6,7 +6,7 @@ import {
 
 const AUTHORING_STATE_PREFIX = ['workspace', 'authoring'] as const;
 
-/*** Project the active draft through Templates while retaining only the authoring routes Studio can deliver live. */
+/*** Project the active draft through Templates, with independent owner contexts available on their own routes. */
 export function createLiveAuthoringConfiguration(
   manifest: AppManifest,
   projectId: string,
@@ -14,25 +14,32 @@ export function createLiveAuthoringConfiguration(
   target: { readonly nodeId?: string; readonly screenId?: string } = {},
 ) {
   const screen = resolveAuthoringScreen(manifest, target);
-  if (screen === undefined) return undefined;
   const node = resolveAuthoringNode(manifest, target);
   const theme = manifest.themes[manifest.activeThemeId];
   const manifestPath = [...AUTHORING_STATE_PREFIX, projectId, revisionId, 'manifest'];
   const configuration = createAnkhAuthoringConfiguration({
     ...(node === undefined ? {} : { componentDataBindingRegistry: manifest.dataBindings ?? {} }),
-    screenMetadata: {
-      ...(screen.description === undefined ? {} : { description: screen.description }),
-      id: screen.id,
-      name: screen.name,
-      ...(screen.title === undefined ? {} : { title: screen.title }),
-    },
+    ...(screen === undefined
+      ? {}
+      : {
+          screenMetadata: {
+            ...(screen.description === undefined ? {} : { description: screen.description }),
+            id: screen.id,
+            name: screen.name,
+            ...(screen.title === undefined ? {} : { title: screen.title }),
+          },
+          screenRequirements: screen.requires ?? {},
+        }),
     screenRegistry: manifest.screens,
-    screenRequirements: screen.requires ?? {},
     statePaths: {
-      screenMetadata: [...manifestPath, 'screens', screen.id],
       screenRegistry: [...manifestPath, 'screens'],
-      screenRequirements: [...manifestPath, 'screens', screen.id, 'requires'],
       theme: [...manifestPath, 'themes', manifest.activeThemeId],
+      ...(screen === undefined
+        ? {}
+        : {
+            screenMetadata: [...manifestPath, 'screens', screen.id],
+            screenRequirements: [...manifestPath, 'screens', screen.id, 'requires'],
+          }),
       ...(node === undefined
         ? {}
         : {

@@ -33,8 +33,6 @@ export function EmbeddedTargetAuthoringRoute({
     revisionId,
     routeParameters,
   );
-  if (configuration === undefined)
-    return <Text>{`Authoring route '${screenId}' has no current canonical screen context.`}</Text>;
   const route = configuration.routes.find(({ id }) => id === screenId);
   if (route === undefined) return <Text>{`Authoring route '${screenId}' is unavailable.`}</Text>;
   const resolvedRoute = resolveExpoRouterRoute({
