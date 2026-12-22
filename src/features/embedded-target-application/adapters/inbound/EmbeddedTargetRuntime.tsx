@@ -124,8 +124,10 @@ export function EmbeddedTargetRuntime({
     () =>
       projectId === undefined || revisionId === undefined
         ? undefined
-        : createLiveAuthoringConfiguration(manifest, projectId, revisionId),
-    [manifest, projectId, revisionId],
+        : createLiveAuthoringConfiguration(manifest, projectId, revisionId, {
+            nodeId: authoringState.selectedComponentId,
+          }),
+    [authoringState.selectedComponentId, manifest, projectId, revisionId],
   );
   const navigator = useMemo(() => {
     if (authoringConfiguration === undefined) return manifest.navigator;
@@ -133,7 +135,12 @@ export function EmbeddedTargetRuntime({
       if (route.availability !== 'manifest-ready') return [];
       const resolved = resolveExpoRouterRoute({
         id: route.id,
-        parameters: [],
+        parameters:
+          route.id === 'screen-detail'
+            ? [{ location: 'path', name: 'screenId' }]
+            : route.id === 'properties' || route.id === 'bindings'
+              ? [{ location: 'path', name: 'nodeId' }]
+              : [],
         pathname: route.pathname,
       });
       return [
