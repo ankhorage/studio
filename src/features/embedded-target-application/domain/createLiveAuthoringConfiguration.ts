@@ -4,6 +4,8 @@ import {
   resolveManifestUiNode,
 } from '@ankhorage/templates/authoring';
 
+import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
+
 const AUTHORING_STATE_PREFIX = ['workspace', 'authoring'] as const;
 
 /*** Project the active draft through Templates, with independent owner contexts available on their own routes. */
@@ -12,6 +14,7 @@ export function createLiveAuthoringConfiguration(
   projectId: string,
   revisionId: string,
   target: { readonly nodeId?: string; readonly screenId?: string } = {},
+  hasEditAuthority = false,
 ) {
   const screen = resolveAuthoringScreen(manifest, target);
   const node = resolveAuthoringNode(manifest, target);
@@ -31,6 +34,17 @@ export function createLiveAuthoringConfiguration(
           screenRequirements: screen.requires ?? {},
         }),
     mediaManifest: manifest,
+    ...(hasEditAuthority
+      ? {
+          mutationCapabilities: { theme: THEME_MUTATION_CAPABILITY },
+          mutationContext: {
+            input: {
+              projectId: { kind: 'literal' as const, value: projectId },
+              revisionId: { kind: 'literal' as const, value: revisionId },
+            },
+          },
+        }
+      : {}),
     screenRegistry: manifest.screens,
     statePaths: {
       screenRegistry: [...manifestPath, 'screens'],

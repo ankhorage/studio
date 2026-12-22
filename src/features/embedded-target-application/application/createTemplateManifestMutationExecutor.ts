@@ -5,7 +5,10 @@ import {
 } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import {
+  type AnkhAuthoringThemeMutationRequest,
   appendBindingEvent,
+  applyManifestThemeMutation,
+  createManifestThemeMutationInput,
   moveBindingEvent,
   removeBindingEvent,
   removeBindingProp,
@@ -15,6 +18,8 @@ import {
   upsertBindingProp,
   upsertScreen,
 } from '@ankhorage/templates/authoring';
+
+import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 
 const TEMPLATE_MUTATION_PREFIX = 'templates.manifest.';
 
@@ -69,10 +74,52 @@ function applyMutation(
                   ? applyBindingEventRemoval(manifest, payload)
                   : capability === 'templates.manifest.binding.event.move'
                     ? applyBindingEventMove(manifest, payload)
-                    : undefined;
+                    : capability === THEME_MUTATION_CAPABILITY
+                      ? applyThemeUpdate(manifest, payload)
+                      : undefined;
   return candidate === undefined || candidate === manifest || !parseAppManifest(candidate).ok
     ? undefined
     : candidate;
+}
+
+/*** Delegate a resolved Theme projection request for the draft's active theme to Templates. */
+function applyThemeUpdate(manifest: AppManifest, payload: Readonly<Record<string, unknown>>) {
+  if (!isThemeMutationRequest(payload)) return undefined;
+  const { themeId } = payload;
+  if (
+    themeId !== manifest.activeThemeId ||
+    readRecordEntry(manifest.themes, themeId)?.id !== themeId
+  )
+    return undefined;
+  const result = applyManifestThemeMutation(manifest, createManifestThemeMutationInput(payload));
+  return result.status === 'updated' ? result.manifest : undefined;
+}
+
+/*** Check the resolved event payload shape; Templates and Structure still validate its path and value. */
+function isThemeMutationRequest(
+  value: Readonly<Record<string, unknown>>,
+): value is Readonly<Record<string, unknown>> & AnkhAuthoringThemeMutationRequest {
+  if (
+    typeof value.themeId !== 'string' ||
+    !isStringList(value.path) ||
+    !isStringList(value.pathPrefix)
+  )
+    return false;
+  if (value.kind === 'set') return value.value !== undefined;
+  if (value.kind === 'unset') return true;
+  if (value.kind === 'rename-key')
+    return typeof value.fromKey === 'string' && typeof value.toKey === 'string';
+  return (
+    value.kind === 'move-ordered-list-item' &&
+    Array.isArray(value.expectedList) &&
+    isSafeInteger(value.sourceIndex) &&
+    isSafeInteger(value.destinationIndex)
+  );
+}
+
+/*** Accept only string segments as a serialized Structure path. */
+function isStringList(value: unknown): value is readonly string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 }
 
 /*** Delegate a screen insert or replacement to Templates after checking its serializable identity. */

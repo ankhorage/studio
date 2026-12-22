@@ -1,6 +1,7 @@
 import type { AppManifest } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
 
+import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { createLiveAuthoringConfiguration } from './createLiveAuthoringConfiguration';
 
 const manifest = {
@@ -154,6 +155,41 @@ test('retains absent optional theme sections as unavailable owner states', () =>
   expect(route(configuration, 'theme-radii')?.availability).toBe('unavailable');
   expect(route(configuration, 'theme-shadows')?.availability).toBe('unavailable');
 });
+
+test('emits Theme mutations with the project revision only under edit authority', () => {
+  const readOnly = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1');
+  expect(themeMutationInputs(readOnly)).toEqual([]);
+
+  const editable = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1', {}, true);
+  const inputs = themeMutationInputs(editable);
+  for (const input of inputs) {
+    expect(input).toMatchObject({
+      projectId: { kind: 'literal', value: 'project-1' },
+      revisionId: { kind: 'literal', value: 'revision-1' },
+      themeId: { kind: 'literal', value: 'default' },
+    });
+  }
+  const pathPrefixes = new Set(inputs.map((input) => JSON.stringify(input.pathPrefix)));
+  for (const value of [
+    [],
+    ['light'],
+    ['dark'],
+    ['tokens', 'typography'],
+    ['tokens', 'spacing'],
+    ['tokens', 'radii'],
+    ['tokens', 'shadows'],
+  ]) {
+    expect(pathPrefixes).toContain(JSON.stringify({ kind: 'literal', value }));
+  }
+});
+
+/*** Collect the inputs of every emitted event that targets Studio's Theme mutation capability. */
+function themeMutationInputs(configuration: ReturnType<typeof createLiveAuthoringConfiguration>) {
+  return Object.values(configuration.dataBindings)
+    .flatMap((binding) => Object.values(binding.events ?? {}).flat())
+    .filter(({ target }) => target.capability === THEME_MUTATION_CAPABILITY)
+    .map(({ target }) => target.input ?? {});
+}
 
 function route(
   configuration: NonNullable<ReturnType<typeof createLiveAuthoringConfiguration>>,
