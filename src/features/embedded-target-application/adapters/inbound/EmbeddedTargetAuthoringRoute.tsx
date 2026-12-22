@@ -34,6 +34,7 @@ export function EmbeddedTargetAuthoringRoute({
     projectId,
     revisionId,
     routeParameters,
+    scope.authoringExecutor !== undefined,
   );
   const route = configuration.routes.find(({ id }) => id === screenId);
   if (route === undefined) return <Text>{`Authoring route '${screenId}' is unavailable.`}</Text>;

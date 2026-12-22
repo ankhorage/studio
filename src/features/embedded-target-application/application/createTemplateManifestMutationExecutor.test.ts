@@ -3,10 +3,31 @@ import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
 
+import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { createTemplateManifestMutationExecutor } from './createTemplateManifestMutationExecutor';
 
 const projectId = 'studio-project';
 const revisionId = 'revision-1';
+const themeId = manifest.activeThemeId;
+const themedManifest = {
+  ...manifest,
+  themes: {
+    ...manifest.themes,
+    [themeId]: {
+      id: themeId,
+      name: 'Themed',
+      light: { harmony: 'analogous', primaryColor: '#ffffff' },
+      dark: { harmony: 'analogous', primaryColor: '#000000' },
+      recipes: {},
+      tokens: {
+        radii: { card: 8 },
+        shadows: { card: 4 },
+        spacing: { page: 16 },
+        typography: { sizes: { body: 16 } },
+      },
+    },
+  },
+} satisfies AppManifest;
 
 test('delegates supported Templates manifest mutations through the active project draft', async () => {
   const updated: AppManifest[] = [];
@@ -79,6 +100,78 @@ test('rejects stale authority and invalid owner mutations without writing the dr
   ).toMatchObject({ ok: false });
   expect(updated).toEqual([]);
 });
+
+test('applies Theme root and section projections to the active theme immutably', async () => {
+  const updated: AppManifest[] = [];
+  const cases = [
+    { pathPrefix: [], path: ['name'], value: 'Renamed' },
+    { pathPrefix: ['light'], path: ['primaryColor'], value: '#123456' },
+    { pathPrefix: ['dark'], path: ['primaryColor'], value: '#654321' },
+    { pathPrefix: ['tokens', 'typography'], path: ['sizes', 'body'], value: 18 },
+    { pathPrefix: ['tokens', 'spacing'], path: ['page'], value: 20 },
+    { pathPrefix: ['tokens', 'radii'], path: ['card'], value: 12 },
+    { pathPrefix: ['tokens', 'shadows'], path: ['card'], value: 6 },
+  ];
+
+  for (const { pathPrefix, path, value } of cases) {
+    const execute = createExecutor(themedManifest, updated);
+    expect(await execute(themeRequest({ path, pathPrefix, value }))).toEqual({
+      data: null,
+      ok: true,
+    });
+    expect(['themes', themeId, ...pathPrefix, ...path].reduce(readEntry, updated.at(-1))).toEqual(
+      value,
+    );
+    expect(['themes', themeId, 'recipes'].reduce<unknown>(readEntry, updated.at(-1))).toEqual({});
+    expect(updated.at(-1)).not.toBe(themedManifest);
+  }
+  expect(
+    ['themes', themeId, 'tokens', 'spacing', 'page'].reduce<unknown>(readEntry, themedManifest),
+  ).toBe(16);
+});
+
+test('rejects Theme requests outside the loaded draft or the supported mutation boundary', async () => {
+  const updated: AppManifest[] = [];
+  const execute = createExecutor(themedManifest, updated);
+  const valid = { path: ['name'], pathPrefix: [], value: 'Renamed' };
+
+  const overrides: readonly Readonly<Record<string, number | object | string | null>>[] = [
+    { revisionId: 'stale' },
+    { projectId: 'other-project' },
+    { themeId: 'other-theme' },
+    { path: ['id'] },
+    { path: ['recipes'], value: {} },
+    { path: [], value: {} },
+    { path: 'name' },
+    { pathPrefix: null },
+    { kind: 'replace' },
+    { path: ['page'], pathPrefix: ['tokens', 'spacing'], value: Number.NaN },
+  ];
+  for (const override of overrides) {
+    const request = themeRequest(valid);
+    expect(await execute({ ...request, input: { ...request.input, ...override } })).toMatchObject({
+      ok: false,
+    });
+  }
+  expect(updated).toEqual([]);
+});
+
+/*** Build one resolved Theme projection event as Runtime passes it to the host executor. */
+function themeRequest(mutation: {
+  readonly path: readonly string[];
+  readonly pathPrefix: readonly string[];
+  readonly value: unknown;
+}) {
+  return {
+    capability: THEME_MUTATION_CAPABILITY as `${string}.${string}`,
+    input: request({ kind: 'set', themeId, ...mutation }),
+  };
+}
+
+/*** Read one nested entry of an updated theme. */
+function readEntry(value: unknown, key: string): unknown {
+  return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
+}
 
 /*** Create the Studio-only executor with a capture port that represents its existing live-draft write. */
 function createExecutor(manifestValue: AppManifest, updated: AppManifest[]) {
