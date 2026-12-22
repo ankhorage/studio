@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 
 import { createEmbeddedTargetNavigator } from './createEmbeddedTargetNavigator';
 import { createLiveAuthoringConfiguration } from './createLiveAuthoringConfiguration';
+import { isEmbeddedTargetAuthoringRoute } from './isEmbeddedTargetAuthoringRoute';
 
 const manifest = {
   activeThemeId: 'default',
@@ -40,7 +41,7 @@ const manifest = {
 
 test('registers screen detail from the canonical screen registry before a screen is selected', () => {
   const configuration = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1');
-  const navigator = createEmbeddedTargetNavigator(manifest, configuration);
+  const navigator = createEmbeddedTargetNavigator(manifest, configuration, 'edit');
 
   expect(navigator.routes.find(({ name }) => name === 'screen-detail')).toEqual({
     expoRouterPath: 'ankh/screens/[screenId]',
@@ -48,4 +49,57 @@ test('registers screen detail from the canonical screen registry before a screen
     path: '/ankh/screens/[screenId]',
     screenId: 'screen-detail',
   });
+});
+
+test('registers no authoring route outside Edit mode', () => {
+  const configuration = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1');
+
+  expect(createEmbeddedTargetNavigator(manifest, configuration, 'preview')).toBe(
+    manifest.navigator,
+  );
+});
+
+test('keeps canonical identity when target routes already use authoring route names', () => {
+  const target = {
+    ...manifest,
+    navigator: {
+      routes: [
+        { name: 'media', screenId: 'home' },
+        { name: 'ankh:media', screenId: 'home' },
+        {
+          name: 'settings',
+          navigator: { routes: [{ name: 'screen-detail', screenId: 'home' }], type: 'stack' },
+        },
+      ],
+      type: 'tabs',
+    },
+  } satisfies AppManifest;
+  const configuration = createLiveAuthoringConfiguration(target, 'project-1', 'revision-1');
+  const { routes } = createEmbeddedTargetNavigator(target, configuration, 'edit');
+  const names = routes.map(({ name }) => name);
+
+  expect(new Set(names).size).toBe(names.length);
+  expect(routes.find(({ name }) => name === 'ankh:ankh:media')).toMatchObject({
+    label: 'media',
+    path: '/ankh/media',
+    screenId: 'media',
+  });
+  expect(routes.find(({ name }) => name === 'ankh:screen-detail')).toMatchObject({
+    path: '/ankh/screens/[screenId]',
+    screenId: 'screen-detail',
+  });
+  expect(
+    routes
+      .filter((route) =>
+        isEmbeddedTargetAuthoringRoute(route, configuration.routes, target.navigator),
+      )
+      .map(({ screenId }) => screenId),
+  ).toContain('media');
+  expect(
+    isEmbeddedTargetAuthoringRoute(
+      { name: 'media', path: '/ankh/media', screenId: 'media' },
+      configuration.routes,
+      target.navigator,
+    ),
+  ).toBe(false);
 });

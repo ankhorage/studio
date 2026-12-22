@@ -79,11 +79,13 @@ test('delivers the media inventory, references and usage of the active manifest 
     { id: 'hero', kind: 'image', name: 'Hero (hero)' },
   ]);
 
-  const navigator = createEmbeddedTargetNavigator(manifestWithMedia, configuration);
+  const navigator = createEmbeddedTargetNavigator(manifestWithMedia, configuration, 'edit');
   const mediaRoute = navigator.routes.find(({ name }) => name === 'media');
   if (mediaRoute === undefined) throw new Error('Expected the authoring media route.');
   expect(mediaRoute.path).toBe('/ankh/media');
-  expect(isEmbeddedTargetAuthoringRoute(mediaRoute, configuration.routes)).toBe(true);
+  expect(
+    isEmbeddedTargetAuthoringRoute(mediaRoute, configuration.routes, manifestWithMedia.navigator),
+  ).toBe(true);
 });
 
 test('delivers the Templates empty states for a manifest without media', () => {

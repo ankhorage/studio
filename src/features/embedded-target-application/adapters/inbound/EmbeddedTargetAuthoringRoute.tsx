@@ -11,6 +11,7 @@ import { type RouteProp, useNavigation, useRoute } from '@react-navigation/nativ
 import { ScreenManagement } from '@/features/screen-management/adapters/inbound/ScreenManagement';
 import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 
+import { createAuthoringRouteName } from '../../domain/createAuthoringRouteName';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 
 /*** Deliver one static Templates authoring route with the active Studio draft and scoped edit authority. */
@@ -41,12 +42,9 @@ export function EmbeddedTargetAuthoringRoute({
     return (
       <ScreenManagement
         onSelectScreen={(selectedScreenId) => {
-          const screenDetailRoute = resolveExpoRouterRoute({
-            id: 'screen-detail',
-            parameters: [{ location: 'path', name: 'screenId' }],
-            pathname: '/ankh/screens/:screenId',
+          navigation.navigate(createAuthoringRouteName('screen-detail', manifest.navigator), {
+            screenId: selectedScreenId,
           });
-          navigation.navigate(screenDetailRoute.id, { screenId: selectedScreenId });
         }}
         scope={scope}
       />
