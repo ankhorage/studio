@@ -22,9 +22,11 @@ import type {
 
 type StudioResponse = Readonly<{ body: unknown; status?: number }>;
 type ProjectUpdateContext = Readonly<{ rootPath: string }>;
+type ReviewedPlan = Readonly<{ plan: ApmPlanResult; rootPath: string }>;
 
 /*** Create Studio host handlers that compose the released APM lifecycle for an existing project. */
 export function createProjectUpdateOperationHandlers(access: StudioProjectAccess) {
+  const reviewedPlans = new Map<string, ReviewedPlan>();
   return {
     'apm.status': async (request: StudioApiRequest) =>
       withProjectUpdateContextAsync(access, request, 'project-updates.inspect', async (context) => {
@@ -36,30 +38,35 @@ export function createProjectUpdateOperationHandlers(access: StudioProjectAccess
     'apm.plan': async (request: StudioApiRequest) =>
       withProjectUpdateContextAsync(access, request, 'project-updates.review', async (context) => {
         const input = readPlanInput(request.body);
-        return input === undefined
-          ? invalidRequest()
-          : { body: await planProjectAsync({ rootPath: context.rootPath, ...input }) };
+        if (input === undefined) return invalidRequest();
+        const result = await planProjectAsync({ rootPath: context.rootPath, ...input });
+        reviewedPlans.set(request.params.projectId, { plan: result, rootPath: context.rootPath });
+        return { body: result };
       }),
     'apm.apply': async (request: StudioApiRequest) =>
       withProjectUpdateContextAsync(access, request, 'project-updates.apply', async (context) => {
-        const input = readApplyInput(request.body, context.rootPath);
+        const input = readApplyInput(
+          request.body,
+          reviewedPlans.get(request.params.projectId),
+          context.rootPath,
+        );
         if (input === undefined) return invalidRequest();
         const result = await applyProjectAsync(input);
-        return { body: result, ...(result.status === 'completed' ? {} : { status: 409 }) };
+        return { body: result };
       }),
     'apm.verify': async (request: StudioApiRequest) =>
       withProjectUpdateContextAsync(access, request, 'project-updates.verify', async (context) => {
         const operationId = readOperationId(request.body);
         if (operationId === undefined) return invalidRequest();
         const result = await verifyProjectAsync({ operationId, rootPath: context.rootPath });
-        return { body: result, ...(result.verified ? {} : { status: 409 }) };
+        return { body: result };
       }),
     'apm.recover': async (request: StudioApiRequest) =>
       withProjectUpdateContextAsync(access, request, 'project-updates.recover', async (context) => {
         const input = readRecoveryInput(request.body, context.rootPath);
         if (input === undefined) return invalidRequest();
         const result = await applyProjectAsync(input);
-        return { body: result, ...(result.status === 'completed' ? {} : { status: 409 }) };
+        return { body: result };
       }),
   };
 }
@@ -154,15 +161,16 @@ function isPlanPolicy(value: unknown): value is ApmPlanPolicyInput {
   );
 }
 
-/*** Read a reviewed start input, requiring the plan to target the server-resolved project root. */
+/*** Read a reviewed start input by its host-held identity, never from a caller-supplied executable descriptor. */
 function readApplyInput(
   value: unknown,
+  reviewed: ReviewedPlan | undefined,
   rootPath: string,
 ): Readonly<{ mode: 'start'; permissions: ApmApplyPermissions; plan: ApmPlanResult }> | undefined {
-  if (!isRecord(value) || !hasOnlyKeys(value, ['permissions', 'plan'])) return undefined;
-  if (!isApplyPermissions(value.permissions) || !isPlanResult(value.plan)) return undefined;
-  return value.plan.rootPath === rootPath
-    ? { mode: 'start', permissions: value.permissions, plan: value.plan }
+  if (!isRecord(value) || !hasOnlyKeys(value, ['permissions', 'planId'])) return undefined;
+  if (!isApplyPermissions(value.permissions) || !isNonBlankString(value.planId)) return undefined;
+  return reviewed?.rootPath === rootPath && reviewed.plan.id === value.planId
+    ? { mode: 'start', permissions: value.permissions, plan: reviewed.plan }
     : undefined;
 }
 
@@ -201,20 +209,6 @@ function isApplyPermissions(value: unknown): value is ApmApplyPermissions {
     typeof value.externalEffects === 'boolean' &&
     typeof value.lifecycleScripts === 'boolean' &&
     typeof value.ownerCode === 'boolean'
-  );
-}
-
-/*** Check the stable reviewed-plan envelope while leaving APM to validate plan completeness and freshness. */
-function isPlanResult(value: unknown): value is ApmPlanResult {
-  return (
-    isRecord(value) &&
-    value.schemaVersion === 2 &&
-    value.operation === 'plan' &&
-    isNonBlankString(value.id) &&
-    isNonBlankString(value.rootPath) &&
-    typeof value.complete === 'boolean' &&
-    Array.isArray(value.blockers) &&
-    Array.isArray(value.steps)
   );
 }
 

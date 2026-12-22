@@ -8,20 +8,26 @@ import { View } from '@ankhorage/zora/view';
 import { useCallback, useState } from 'react';
 
 import { readOpenProject } from '../../../embedded-target-application/domain/readOpenProject';
+import {
+  type ProjectUpdateLifecycleState,
+  projectUpdateLifecycleState,
+} from '../../domain/projectUpdateLifecycleState';
 
-type LifecycleResult = BindingValue;
+type LifecycleResult = ProjectUpdateLifecycleState['status'];
 
 /*** Render the manifest-composed APM lifecycle for the currently open project through host capabilities. */
 export function PackageUpdater() {
-  const { executeCapability, resultSlots } = useRuntimeRendererConfig();
+  const { resultSlots } = useRuntimeRendererConfig();
   const project = readOpenProject(resultSlots?.openProject);
-  const [status, setStatus] = useState<LifecycleResult>();
-  const [plan, setPlan] = useState<BindingValue>();
-  const [execution, setExecution] = useState<LifecycleResult>();
-  const [verification, setVerification] = useState<LifecycleResult>();
-  const [operationId, setOperationId] = useState('');
-  const [reviewed, setReviewed] = useState(false);
-  const [permissions, setPermissions] = useState(DEFAULT_PERMISSIONS);
+  return project === undefined ? null : (
+    <ProjectPackageUpdater key={project.id} projectId={project.id} />
+  );
+}
+
+/*** Render lifecycle state keyed to exactly one project so React discards old pending state on a project change. */
+function ProjectPackageUpdater({ projectId }: Readonly<{ projectId: string }>) {
+  const { executeCapability } = useRuntimeRendererConfig();
+  const [state, setState] = useState(() => projectUpdateLifecycleState.create(projectId));
 
   const executeAsync = useCallback(
     async (
@@ -39,52 +45,73 @@ export function PackageUpdater() {
   );
 
   const inspectAsync = useCallback(async () => {
-    if (project === undefined) return;
-    setStatus(await executeAsync('api.studio-workspace.apm.status', { projectId: project.id }));
-  }, [executeAsync, project]);
+    const result = await executeAsync('api.studio-workspace.apm.status', { projectId });
+    setState((current) =>
+      projectUpdateLifecycleState.acceptResult(current, { kind: 'status', projectId, result }),
+    );
+  }, [executeAsync, projectId]);
 
   const planAsync = useCallback(async () => {
-    if (project === undefined) return;
     const result = await executeAsync('api.studio-workspace.apm.plan', {
       body: { availability: 'offline', policy: { dependencyUpdates: 'safe' } },
-      projectId: project.id,
+      projectId,
     });
-    if (result !== undefined) setPlan(result);
-    setReviewed(false);
-  }, [executeAsync, project]);
+    setState((current) =>
+      projectUpdateLifecycleState.acceptResult(current, { kind: 'plan', projectId, result }),
+    );
+  }, [executeAsync, projectId]);
 
   const applyAsync = useCallback(async () => {
-    if (project === undefined || plan === undefined || !reviewed || !isExecutablePlan(plan)) return;
+    if (state.planId === undefined || !state.reviewed || !isExecutablePlan(state.plan)) return;
     const result = await executeAsync('api.studio-workspace.apm.apply', {
-      body: { permissions, plan },
-      projectId: project.id,
+      body: { permissions: state.permissions, planId: state.planId },
+      projectId,
     });
-    if (result !== undefined) {
-      setExecution(result);
-      setOperationId(readOperationId(result) ?? operationId);
-    }
-  }, [executeAsync, operationId, permissions, plan, project, reviewed]);
+    setState((current) => {
+      const next = projectUpdateLifecycleState.acceptResult(current, {
+        kind: 'execution',
+        projectId,
+        result,
+      });
+      return next === current || result === undefined
+        ? next
+        : projectUpdateLifecycleState.setOperationId(
+            next,
+            readOperationId(result) ?? next.operationId,
+          );
+    });
+  }, [executeAsync, projectId, state]);
 
   const recoverAsync = useCallback(async () => {
-    if (project === undefined || operationId.trim() === '') return;
+    if (state.operationId.trim() === '') return;
     const result = await executeAsync('api.studio-workspace.apm.recover', {
-      body: { operationId, permissions },
-      projectId: project.id,
+      body: { operationId: state.operationId, permissions: state.permissions },
+      projectId,
     });
-    if (result !== undefined) setExecution(result);
-  }, [executeAsync, operationId, permissions, project]);
+    setState((current) =>
+      projectUpdateLifecycleState.acceptResult(current, {
+        kind: 'execution',
+        projectId,
+        result,
+      }),
+    );
+  }, [executeAsync, projectId, state.operationId, state.permissions]);
 
   const verifyAsync = useCallback(async () => {
-    if (project === undefined || operationId.trim() === '') return;
+    if (state.operationId.trim() === '') return;
     const result = await executeAsync('api.studio-workspace.apm.verify', {
-      body: { operationId },
-      projectId: project.id,
+      body: { operationId: state.operationId },
+      projectId,
     });
-    if (result !== undefined) setVerification(result);
-  }, [executeAsync, operationId, project]);
-
-  if (project === undefined) return null;
-  const canApply = plan !== undefined && reviewed && isExecutablePlan(plan);
+    setState((current) =>
+      projectUpdateLifecycleState.acceptResult(current, {
+        kind: 'verification',
+        projectId,
+        result,
+      }),
+    );
+  }, [executeAsync, projectId, state.operationId]);
+  const canApply = state.plan !== undefined && state.reviewed && isExecutablePlan(state.plan);
   return (
     <Card
       description="Inspect, review, apply, recover and verify the existing materialized project through APM."
@@ -95,58 +122,55 @@ export function PackageUpdater() {
         <Button onPress={() => void planAsync()} variant="outline">
           Review plan
         </Button>
-        <Result label="Status" value={status} />
-        <Result label="Reviewed plan" value={plan} />
+        <Result label="Status" value={state.status} />
+        <Result label="Reviewed plan" value={state.plan} />
         <Button
-          disabled={plan === undefined}
-          onPress={() => setReviewed((value) => !value)}
+          disabled={state.plan === undefined}
+          onPress={() => setState((current) => projectUpdateLifecycleState.toggleReviewed(current))}
           variant="outline"
         >
-          {reviewed ? 'Plan reviewed' : 'Confirm plan review'}
+          {state.reviewed ? 'Plan reviewed' : 'Confirm plan review'}
         </Button>
-        <PermissionControls permissions={permissions} onChange={setPermissions} />
+        <PermissionControls
+          permissions={state.permissions}
+          onChange={(permissions) =>
+            setState((current) => projectUpdateLifecycleState.setPermissions(current, permissions))
+          }
+        />
         <Button disabled={!canApply} onPress={() => void applyAsync()}>
           Apply reviewed plan
         </Button>
         <TextInput
           accessibilityLabel="APM operation ID"
-          onChangeText={setOperationId}
+          onChangeText={(operationId) =>
+            setState((current) => projectUpdateLifecycleState.setOperationId(current, operationId))
+          }
           placeholder="APM operation ID"
-          value={operationId}
+          value={state.operationId}
         />
         <Button
-          disabled={operationId.trim() === ''}
+          disabled={state.operationId.trim() === ''}
           onPress={() => void recoverAsync()}
           variant="outline"
         >
           Resume recovery
         </Button>
         <Button
-          disabled={operationId.trim() === ''}
+          disabled={state.operationId.trim() === ''}
           onPress={() => void verifyAsync()}
           variant="outline"
         >
           Verify operation
         </Button>
-        <Result label="Execution and recovery" value={execution} />
-        <Result label="Verification" value={verification} />
+        <Result label="Execution and recovery" value={state.execution} />
+        <Result label="Verification" value={state.verification} />
       </View>
     </Card>
   );
 }
 
-const DEFAULT_PERMISSIONS: Readonly<{
-  externalEffects: boolean;
-  lifecycleScripts: boolean;
-  ownerCode: boolean;
-}> = Object.freeze({
-  externalEffects: false,
-  lifecycleScripts: false,
-  ownerCode: false,
-});
-
 /*** Render owner results verbatim as structured evidence rather than synthesizing lifecycle claims. */
-function Result({ label, value }: Readonly<{ label: string; value: LifecycleResult | undefined }>) {
+function Result({ label, value }: Readonly<{ label: string; value: LifecycleResult }>) {
   return value === undefined ? null : <Text>{`${label}: ${JSON.stringify(value)}`}</Text>;
 }
 
@@ -155,8 +179,8 @@ function PermissionControls({
   onChange,
   permissions,
 }: Readonly<{
-  onChange: (permissions: typeof DEFAULT_PERMISSIONS) => void;
-  permissions: typeof DEFAULT_PERMISSIONS;
+  onChange: (permissions: ProjectUpdateLifecycleState['permissions']) => void;
+  permissions: ProjectUpdateLifecycleState['permissions'];
 }>) {
   return (
     <View gap="xs">
@@ -186,7 +210,7 @@ function PermissionControls({
 }
 
 /*** Require APM's complete, blocker-free reviewed plan before enabling the apply control. */
-function isExecutablePlan(value: BindingValue): boolean {
+function isExecutablePlan(value: LifecycleResult): boolean {
   return (
     isRecord(value) &&
     value.operation === 'plan' &&
