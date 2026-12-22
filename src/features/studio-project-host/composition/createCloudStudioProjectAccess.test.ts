@@ -166,6 +166,19 @@ test('fails closed at composition when a required capability is missing', () => 
   ).toThrow('authorization.decideAsync');
 });
 
+test('keeps project updates unavailable when cloud ownership cannot resolve an existing materialization', async () => {
+  const harness = createHarness();
+  const access = createCloudStudioProjectAccess(harness.capabilities);
+  const session = await access.beginAsync(request());
+  if (!session.ok) throw new Error('Expected a verified cloud session.');
+
+  expect(await session.value.resolveMaterializedProjectRootAsync('project-a')).toEqual({
+    denial: { body: { error: 'unavailable' }, status: 503 },
+    ok: false,
+  });
+  expect(harness.events).toEqual([]);
+});
+
 test('rejects unauthenticated requests before any authorization or persistence', async () => {
   const harness = createHarness({ tenantId: undefined });
   const response = await handlersOf(harness)['projects.list'](request());

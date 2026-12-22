@@ -520,6 +520,202 @@ const manifest: AppManifest = {
               },
             },
           },
+          'project-update-status': {
+            id: 'project-update-status',
+            kind: 'http',
+            path: '/projects/:projectId/updates/status',
+            operations: {
+              'apm.status': {
+                id: 'apm.status',
+                protocol: 'http',
+                intent: 'read',
+                method: 'GET',
+                path: '/projects/:projectId/updates/status',
+                request: {
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    type: 'object',
+                  },
+                },
+              },
+            },
+          },
+          'project-update-plan': {
+            id: 'project-update-plan',
+            kind: 'http',
+            path: '/projects/:projectId/updates/plan',
+            operations: {
+              'apm.plan': {
+                id: 'apm.plan',
+                protocol: 'http',
+                intent: 'action',
+                method: 'POST',
+                path: '/projects/:projectId/updates/plan',
+                request: {
+                  contentType: 'application/json',
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'body',
+                      location: 'body',
+                      required: false,
+                      schema: {
+                        type: 'object',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    type: 'object',
+                  },
+                },
+              },
+            },
+          },
+          'project-update-apply': {
+            id: 'project-update-apply',
+            kind: 'http',
+            path: '/projects/:projectId/updates/apply',
+            operations: {
+              'apm.apply': {
+                id: 'apm.apply',
+                protocol: 'http',
+                intent: 'action',
+                method: 'POST',
+                path: '/projects/:projectId/updates/apply',
+                request: {
+                  contentType: 'application/json',
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'body',
+                      location: 'body',
+                      required: true,
+                      schema: {
+                        type: 'object',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    type: 'object',
+                  },
+                },
+              },
+            },
+          },
+          'project-update-verify': {
+            id: 'project-update-verify',
+            kind: 'http',
+            path: '/projects/:projectId/updates/verify',
+            operations: {
+              'apm.verify': {
+                id: 'apm.verify',
+                protocol: 'http',
+                intent: 'action',
+                method: 'POST',
+                path: '/projects/:projectId/updates/verify',
+                request: {
+                  contentType: 'application/json',
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'body',
+                      location: 'body',
+                      required: true,
+                      schema: {
+                        type: 'object',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    type: 'object',
+                  },
+                },
+              },
+            },
+          },
+          'project-update-recover': {
+            id: 'project-update-recover',
+            kind: 'http',
+            path: '/projects/:projectId/updates/recover',
+            operations: {
+              'apm.recover': {
+                id: 'apm.recover',
+                protocol: 'http',
+                intent: 'action',
+                method: 'POST',
+                path: '/projects/:projectId/updates/recover',
+                request: {
+                  contentType: 'application/json',
+                  parameters: [
+                    {
+                      name: 'projectId',
+                      location: 'path',
+                      required: true,
+                      schema: {
+                        type: 'string',
+                      },
+                    },
+                    {
+                      name: 'body',
+                      location: 'body',
+                      required: true,
+                      schema: {
+                        type: 'object',
+                      },
+                    },
+                  ],
+                },
+                response: {
+                  status: 200,
+                  schema: {
+                    type: 'object',
+                  },
+                },
+              },
+            },
+          },
         },
         schemas: {
           TemplateSelector: {
@@ -653,6 +849,26 @@ const manifest: AppManifest = {
           'projects.materialize': {
             operationId: 'projects.materialize',
             capability: 'projects.materialize',
+          },
+          'apm.status': {
+            operationId: 'apm.status',
+            capability: 'apm.status',
+          },
+          'apm.plan': {
+            operationId: 'apm.plan',
+            capability: 'apm.plan',
+          },
+          'apm.apply': {
+            operationId: 'apm.apply',
+            capability: 'apm.apply',
+          },
+          'apm.verify': {
+            operationId: 'apm.verify',
+            capability: 'apm.verify',
+          },
+          'apm.recover': {
+            operationId: 'apm.recover',
+            capability: 'apm.apply',
           },
         },
       },
@@ -1264,6 +1480,10 @@ const manifest: AppManifest = {
                         },
                       },
                     ],
+                  },
+                  {
+                    id: 'package-updater',
+                    type: 'PackageUpdater',
                   },
                   {
                     id: 'embedded-target-application',

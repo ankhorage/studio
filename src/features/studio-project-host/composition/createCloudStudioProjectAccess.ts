@@ -295,6 +295,7 @@ function createSession(
         ? { ok: true, value: workspace.value }
         : refuse(unavailable);
     },
+    resolveMaterializedProjectRootAsync: () => Promise.resolve(refuse(unavailable)),
     createMaterializer: createStudioProjectMaterializer,
   };
 }

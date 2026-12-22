@@ -10,6 +10,11 @@ export type StudioApiRequest = Readonly<{
 
 /*** Name every project action a Studio operation may be authorized for. */
 export type StudioProjectAction =
+  | 'project-updates.apply'
+  | 'project-updates.inspect'
+  | 'project-updates.recover'
+  | 'project-updates.review'
+  | 'project-updates.verify'
   | 'projects.create'
   | 'projects.delete'
   | 'projects.list'
@@ -52,6 +57,8 @@ export interface StudioProjectSession {
   allocateWorkspaceAsync(projectId: string): Promise<StudioAccessResult<string>>;
   /** Compose the canonical owner materializer for an already-authorized isolated workspace. */
   createMaterializer(targetDirectory: string): ProjectMaterializer;
+  /** Resolve an existing trusted materialization without allocating or regenerating a workspace. */
+  resolveMaterializedProjectRootAsync(projectId: string): Promise<StudioAccessResult<string>>;
   /** Evaluate one persistence operation without touching persistence. */
   authorizeAsync(
     operation: StudioProjectOperation,

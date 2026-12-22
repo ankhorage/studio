@@ -37,6 +37,11 @@ const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
     moduleSpecifier: '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext',
     type: 'StudioProjectContext',
   },
+  {
+    exportName: 'PackageUpdater',
+    moduleSpecifier: '@/features/project-updates/adapters/inbound/PackageUpdater',
+    type: 'PackageUpdater',
+  },
 ] as const;
 
 /** Generate the Runtime and Navigator files directly from Studio's canonical manifest. */

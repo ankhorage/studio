@@ -1,8 +1,10 @@
 import type { ComposeAuthorizedApiRuntimeOptions } from '@ankhorage/api-fastify';
+import { CAPABILITIES as apmCapabilities } from '@ankhorage/apm/capabilities';
 import type { InternalRestApiDefinition } from '@ankhorage/contracts/data';
 import { CAPABILITIES as projectCapabilities } from '@ankhorage/projects/capabilities';
 import { CAPABILITIES as templateCapabilities } from '@ankhorage/templates';
 
+import { createProjectUpdateOperationHandlers } from '../../project-updates/adapters/inbound/createProjectUpdateOperationHandlers';
 import { createStudioOperationHandlers } from '../application/createStudioOperationHandlers';
 import type { StudioApiRequest, StudioProjectAccess } from '../ports/StudioProjectAccess';
 
@@ -144,6 +146,46 @@ const studioApiDefinition = {
         },
       },
     },
+    projectUpdateStatus: {
+      id: 'project-update-status',
+      kind: 'http',
+      path: '/projects/:projectId/updates/status',
+      operations: {
+        'apm.status': { id: 'apm.status', protocol: 'http', intent: 'read', method: 'GET' },
+      },
+    },
+    projectUpdatePlan: {
+      id: 'project-update-plan',
+      kind: 'http',
+      path: '/projects/:projectId/updates/plan',
+      operations: {
+        'apm.plan': { id: 'apm.plan', protocol: 'http', intent: 'action', method: 'POST' },
+      },
+    },
+    projectUpdateApply: {
+      id: 'project-update-apply',
+      kind: 'http',
+      path: '/projects/:projectId/updates/apply',
+      operations: {
+        'apm.apply': { id: 'apm.apply', protocol: 'http', intent: 'action', method: 'POST' },
+      },
+    },
+    projectUpdateVerify: {
+      id: 'project-update-verify',
+      kind: 'http',
+      path: '/projects/:projectId/updates/verify',
+      operations: {
+        'apm.verify': { id: 'apm.verify', protocol: 'http', intent: 'action', method: 'POST' },
+      },
+    },
+    projectUpdateRecover: {
+      id: 'project-update-recover',
+      kind: 'http',
+      path: '/projects/:projectId/updates/recover',
+      operations: {
+        'apm.recover': { id: 'apm.recover', protocol: 'http', intent: 'action', method: 'POST' },
+      },
+    },
   },
   handlers: {
     'templates.list': { operationId: 'templates.list', capability: 'templates.list' },
@@ -160,6 +202,11 @@ const studioApiDefinition = {
       operationId: 'projects.materialize',
       capability: 'projects.materialize',
     },
+    'apm.status': { operationId: 'apm.status', capability: 'apm.status' },
+    'apm.plan': { operationId: 'apm.plan', capability: 'apm.plan' },
+    'apm.apply': { operationId: 'apm.apply', capability: 'apm.apply' },
+    'apm.verify': { operationId: 'apm.verify', capability: 'apm.verify' },
+    'apm.recover': { operationId: 'apm.recover', capability: 'apm.apply' },
   },
 } satisfies InternalRestApiDefinition;
 
@@ -210,13 +257,16 @@ export function createStudioApiComposition(
   composition: Readonly<{ access: StudioProjectAccess }>,
 ): ComposeAuthorizedApiRuntimeOptions {
   const access = createRequestScopedAccess(composition.access);
-  const handlers = createStudioOperationHandlers(access);
+  const handlers = {
+    ...createStudioOperationHandlers(access),
+    ...createProjectUpdateOperationHandlers(access),
+  };
   return {
     definition: studioApiDefinition,
     context: { appId: 'studio', projectId: 'workspace' },
     authorizeAsync: createAuthenticatedRequestPolicy(access),
     resolveHandler: (request) => {
-      const capability = [...projectCapabilities, ...templateCapabilities].find(
+      const capability = [...projectCapabilities, ...templateCapabilities, ...apmCapabilities].find(
         (candidate) => candidate.id === request.declaration.capability,
       );
       const handler = Object.entries(handlers).find(
