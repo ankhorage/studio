@@ -27,7 +27,7 @@
     "@ankhorage/navigator": "^3.13.1",
     "@ankhorage/permissions": "^0.4.13",
     "@ankhorage/projects": "^1.8.0",
-    "@ankhorage/runtime": "^6.6.2",
+    "@ankhorage/runtime": "^6.6.3",
     "@ankhorage/state-legend": "^0.2.11",
     "@ankhorage/store": "^0.2.0",
     "@ankhorage/templates": "^13.20.0",
