@@ -10,6 +10,7 @@ import {
   MEDIA_MUTATION_CAPABILITIES,
   NODE_MUTATION_CAPABILITIES,
 } from '../constants/authoringMutation';
+import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { createAuthoringBindingCapabilities } from './createAuthoringBindingCapabilities';
 
@@ -48,6 +49,7 @@ export function createLiveAuthoringConfiguration(
           mutationCapabilities: {
             ...NODE_MUTATION_CAPABILITIES,
             ...MEDIA_MUTATION_CAPABILITIES,
+            ...SCREEN_MUTATION_CAPABILITIES,
             theme: THEME_MUTATION_CAPABILITY,
           },
           mutationContext: {
