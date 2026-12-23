@@ -1,4 +1,4 @@
-import type { AppManifest } from '@ankhorage/contracts';
+import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
@@ -152,6 +152,44 @@ test('rejects Theme requests outside the loaded draft or the supported mutation 
     expect(await execute({ ...request, input: { ...request.input, ...override } })).toMatchObject({
       ok: false,
     });
+  }
+  expect(updated).toEqual([]);
+});
+
+test('sets and unsets a component recipe override that survives a manifest round trip', async () => {
+  const updated: AppManifest[] = [];
+  const pathPrefix = ['recipes', 'components', 'Button'];
+  const override = ['themes', themeId, ...pathPrefix, 'size'];
+
+  await createExecutor(
+    themedManifest,
+    updated,
+  )(themeRequest({ path: ['size'], pathPrefix, value: 's' }));
+  // Save and Reload exchange the draft as JSON and parse it again.
+  const reloaded = parseAppManifest(JSON.parse(JSON.stringify(updated.at(-1))));
+  if (!reloaded.ok) throw new Error(reloaded.message);
+  expect(override.reduce<unknown>(readEntry, reloaded.manifest)).toBe('s');
+
+  const request = themeRequest({ path: ['size'], pathPrefix, value: undefined });
+  const unset = { ...request, input: { ...request.input, kind: 'unset' } };
+  expect(await createExecutor(reloaded.manifest, updated)(unset)).toEqual({
+    data: null,
+    ok: true,
+  });
+  expect(override.reduce<unknown>(readEntry, updated.at(-1))).toBeUndefined();
+});
+
+test('rejects token fields, pattern recipes and values outside the published recipe options', async () => {
+  const updated: AppManifest[] = [];
+  const execute = createExecutor(themedManifest, updated);
+  const requests = [
+    { path: ['radius'], pathPrefix: ['recipes', 'components', 'Card'], value: 'm' },
+    { path: ['size'], pathPrefix: ['recipes', 'patterns', 'Button'], value: 's' },
+    { path: ['size'], pathPrefix: ['recipes', 'components', 'Button'], value: 'huge' },
+  ];
+
+  for (const mutation of requests) {
+    expect(await execute(themeRequest(mutation))).toMatchObject({ ok: false });
   }
   expect(updated).toEqual([]);
 });

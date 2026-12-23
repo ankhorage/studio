@@ -20,6 +20,7 @@ import { createAuthoringDraftPath } from '../../domain/createAuthoringDraftPath'
 import { createAuthoringDraftSeeds } from '../../domain/createAuthoringDraftSeeds';
 import { createAuthoringDraftStore } from '../../domain/createAuthoringDraftStore';
 import { createAuthoringRouteName } from '../../domain/createAuthoringRouteName';
+import { createAuthoringRouteParameters } from '../../domain/createAuthoringRouteParameters';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../../domain/reconcileAuthoringDraft';
 import { useAuthoringMediaDraft } from './useAuthoringMediaDraft';
@@ -67,7 +68,7 @@ export function EmbeddedTargetAuthoringRoute({
   }
   const resolvedRoute = resolveExpoRouterRoute({
     id: route.id,
-    parameters: routeParametersFor(route.id),
+    parameters: createAuthoringRouteParameters(route.id),
     pathname: route.pathname,
   });
   const delivery = resolveExpoAuthoringRouteDelivery(configuration, {
@@ -174,19 +175,19 @@ function resolveSelectedNodes(
 }
 
 /*** Read only the canonical dynamic values declared by the active Navigator authoring route. */
-function useAuthoringRouteParameters(): { readonly nodeId?: string; readonly screenId?: string } {
+function useAuthoringRouteParameters(): AuthoringRouteParameters {
   const route = useRoute<AuthoringRoute>();
-  const { nodeId, screenId } = route.params ?? {};
+  const { nodeId, recipeName, screenId } = route.params ?? {};
   return {
+    ...(recipeName === undefined ? {} : { recipeName }),
     ...(screenId === undefined ? {} : { screenId }),
     ...(nodeId === undefined ? {} : { nodeId }),
   };
 }
 
-interface AuthoringRouteParameters {
-  readonly nodeId?: string;
-  readonly screenId?: string;
-}
+type AuthoringRouteParameters = Readonly<
+  Partial<Record<'nodeId' | 'recipeName' | 'screenId', string>>
+>;
 type AuthoringRoute = RouteProp<
   Record<'authoring', AuthoringRouteParameters | undefined>,
   'authoring'
@@ -195,13 +196,4 @@ type AuthoringRoute = RouteProp<
 /** The embedded target navigator owns authoring-route navigation; this surface only supplies canonical route identity. */
 interface AuthoringNavigation {
   navigate(name: string, params?: object): void;
-}
-
-/*** Declare each Templates path parameter exactly once through Navigator's published route contract. */
-function routeParametersFor(routeId: string) {
-  return routeId === 'screen-detail'
-    ? [{ location: 'path' as const, name: 'screenId' }]
-    : routeId === 'properties' || routeId === 'bindings'
-      ? [{ location: 'path' as const, name: 'nodeId' }]
-      : [];
 }

@@ -4,8 +4,9 @@ import type { RuntimeAuthoringMode } from '@ankhorage/runtime';
 import type { AnkhAuthoringRoute } from '@ankhorage/templates/authoring';
 
 import { createAuthoringRouteName } from './createAuthoringRouteName';
+import { createAuthoringRouteParameters } from './createAuthoringRouteParameters';
 
-/*** Register available authoring routes and the registry-backed parameterized screen-detail route in the embedded target navigator, in Edit mode only. */
+/*** Register available authoring routes and the parameterized screen-detail and component recipe routes in the embedded target navigator, in Edit mode only. */
 export function createEmbeddedTargetNavigator(
   manifest: AppManifest,
   authoringConfiguration: { readonly routes: readonly AnkhAuthoringRoute[] } | undefined,
@@ -14,6 +15,8 @@ export function createEmbeddedTargetNavigator(
   if (mode !== 'edit' || authoringConfiguration === undefined) return manifest.navigator;
   const routes = authoringConfiguration.routes.flatMap((route) =>
     route.availability === 'manifest-ready' ||
+    // Availability of a recipe route is only known once a recipe name is selected.
+    route.id === 'theme-component' ||
     (route.id === 'screen-detail' && Object.keys(manifest.screens).length > 0)
       ? [createNavigatorRoute(route.id, route.pathname, manifest.navigator)]
       : [],
@@ -25,12 +28,7 @@ export function createEmbeddedTargetNavigator(
 function createNavigatorRoute(id: string, pathname: string, targetNavigator: AppNavigatorManifest) {
   const resolved = resolveExpoRouterRoute({
     id,
-    parameters:
-      id === 'screen-detail'
-        ? [{ location: 'path', name: 'screenId' }]
-        : id === 'properties' || id === 'bindings'
-          ? [{ location: 'path', name: 'nodeId' }]
-          : [],
+    parameters: createAuthoringRouteParameters(id),
     pathname,
   });
   const name = createAuthoringRouteName(id, targetNavigator);
