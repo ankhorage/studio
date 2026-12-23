@@ -13,6 +13,7 @@ import {
 import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { createAuthoringBindingCapabilities } from './createAuthoringBindingCapabilities';
+import { createAuthoringEventInputControls } from './createAuthoringEventInputControls';
 
 const AUTHORING_STATE_PREFIX = ['workspace', 'authoring'] as const;
 
@@ -90,7 +91,29 @@ export function createLiveAuthoringConfiguration(
           },
         }),
   });
-  return configuration;
+  const { bindings: bindingsScreen } = configuration.screens;
+  if (!hasEditAuthority || node === undefined || draft === undefined || !bindingsScreen) {
+    return configuration;
+  }
+  const eventInputs = createAuthoringEventInputControls({
+    draft,
+    manifest,
+    node: node.node,
+    projectId,
+    revisionId,
+    screenId: node.screenId,
+  });
+  return {
+    ...configuration,
+    dataBindings: { ...configuration.dataBindings, ...eventInputs.bindings },
+    screens: {
+      ...configuration.screens,
+      bindings: {
+        ...bindingsScreen,
+        children: [...(bindingsScreen.children ?? []), ...eventInputs.nodes],
+      },
+    },
+  };
 }
 
 /*** Resolve the exact route-selected screen or the unambiguous selected node owner; never choose an arbitrary screen. */
