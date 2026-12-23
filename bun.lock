@@ -13,7 +13,7 @@
         "@ankhorage/permissions": "^0.4.18",
         "@ankhorage/projects": "^1.9.0",
         "@ankhorage/runtime": "^6.8.2",
-        "@ankhorage/state-legend": "^0.2.15",
+        "@ankhorage/state-legend": "^0.2.16",
         "@ankhorage/store": "^0.2.0",
         "@ankhorage/templates": "^13.27.0",
         "@ankhorage/zora": "^33.12.0",
@@ -108,7 +108,7 @@
 
     "@ankhorage/social": ["@ankhorage/social@0.7.0", "", {}, "sha512-2ntqGLqeMKGhmIdlDNLmTMybfFRv0sULNzlPmXSow2V7d/7LDW5inbtxH0TWj2p+OdvhNmBYe58bS3d/rS5O9w=="],
 
-    "@ankhorage/state-legend": ["@ankhorage/state-legend@0.2.15", "", { "dependencies": { "@ankhorage/contracts": "^29.27.1", "@ankhorage/store": "^0.2.0", "@legendapp/state": "beta" } }, "sha512-irkN1cxUZI45mScKE53qGvhGjgowE4PKBXTzDn4C46yLvYhSXpTwOivNLaxWf8WRLESjZwxQig3lHf3eyStEWw=="],
+    "@ankhorage/state-legend": ["@ankhorage/state-legend@0.2.16", "", { "dependencies": { "@ankhorage/contracts": "^30.0.0", "@ankhorage/store": "^0.2.0", "@legendapp/state": "beta" } }, "sha512-vr336s+D7eLyXAOYpBHKUlS9so9T8Vg3LHLs4ZuqDXCaH5+lbPhginTotkyZzesbNe7wunS7oo/cvPmSL+DWAw=="],
 
     "@ankhorage/store": ["@ankhorage/store@0.2.0", "", {}, "sha512-p3zQLumqfHoJn8cvmZvbKz1yANkxfV4/LFdi64j5bcOkJt41DEpIlUN0JL6KHZWd7Ifuacgxtz8kvdlRmh3V6A=="],
 
@@ -2240,6 +2240,8 @@
 
     "@ankhorage/secrets/@ankhorage/contracts": ["@ankhorage/contracts@26.20.1", "", { "dependencies": { "@ankhorage/color-theory": "^0.3.4", "@ankhorage/utility": "^1.11.0" } }, "sha512-CfEQFqpsxk0FM9zkL8sP40E96tJRpIsAVk+NcHt4y2Y8KWjdxVrrhp38ZjMVwcCi6Wt112FqsCvA61Op6W5hdw=="],
 
+    "@ankhorage/state-legend/@ankhorage/contracts": ["@ankhorage/contracts@30.0.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.5.0", "@ankhorage/structure": "^0.5.1", "@ankhorage/utility": "^1.14.0" } }, "sha512-im18wTYTV6toEm5PkeB7FJDRGrZbfZN5yHJrN8yCZxtzb5Zn0gFKkrQa5e9MlcCYkOStMqFT8gY9r0AhSU3wkw=="],
+
     "@ankhorage/structure/@ankhorage/utility": ["@ankhorage/utility@1.14.0", "", { "peerDependencies": { "fastify": "^5.12.5" }, "optionalPeers": ["fastify"] }, "sha512-EuBr6ZZyqkhBtskRrZiDGwPYJKE1/332J94XJf5M05qEhHDm2QU21tVaGQ/yq/DH5WGVWypClGt528mHYj/Vvw=="],
 
     "@ankhorage/studio-authoring/@ankhorage/utility": ["@ankhorage/utility@1.14.0", "", { "peerDependencies": { "fastify": "^5.12.5" }, "optionalPeers": ["fastify"] }, "sha512-EuBr6ZZyqkhBtskRrZiDGwPYJKE1/332J94XJf5M05qEhHDm2QU21tVaGQ/yq/DH5WGVWypClGt528mHYj/Vvw=="],
@@ -2513,6 +2515,10 @@
     "@ankhorage/secrets/@ankhorage/contracts/@ankhorage/color-theory": ["@ankhorage/color-theory@0.3.4", "", { "dependencies": { "@types/culori": "^4.0.1", "culori": "^4.0.2" } }, "sha512-zM4GfmwJFXolPElp9gaGCZ7syIYAq8a1NFsLO9SSgjnrL6ceCsmsko58iFqAXe5XeXe7rsj4ON33dSwJRjeygA=="],
 
     "@ankhorage/secrets/@ankhorage/contracts/@ankhorage/utility": ["@ankhorage/utility@1.11.0", "", { "peerDependencies": { "fastify": "^5.12.5" }, "optionalPeers": ["fastify"] }, "sha512-SskvBXAdU1SNmyi4mWn0Dcv1ljzAVlTE3vcdHQaYiPBCONtLjCgfUFUHooBfKZBPvoM+o9848Yk+EJVTSy5vfA=="],
+
+    "@ankhorage/state-legend/@ankhorage/contracts/@ankhorage/color-theory": ["@ankhorage/color-theory@0.5.0", "", { "dependencies": { "@types/culori": "^4.0.1", "culori": "^4.0.2" } }, "sha512-bntJmQQbez8CEGuG3gllumVQZQ18cuaU1rrcbnaU07ulDmJ1E2Jn5+ScAl77SSVrbC9/adyQTwusCibey6fjNw=="],
+
+    "@ankhorage/state-legend/@ankhorage/contracts/@ankhorage/utility": ["@ankhorage/utility@1.14.0", "", { "peerDependencies": { "fastify": "^5.12.5" }, "optionalPeers": ["fastify"] }, "sha512-EuBr6ZZyqkhBtskRrZiDGwPYJKE1/332J94XJf5M05qEhHDm2QU21tVaGQ/yq/DH5WGVWypClGt528mHYj/Vvw=="],
 
     "@ankhorage/templates/@ankhorage/data-sources/@ankhorage/contracts": ["@ankhorage/contracts@29.26.1", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.5.0", "@ankhorage/utility": "^1.14.0" } }, "sha512-+O+152sQAQS2TeMaesRHLWRRBABclttqiqO+9Z28sTnOWk/ZsEeEk3um6Dnrb9SsM8vx5nJ94L7W3uk4dADbKw=="],
 
