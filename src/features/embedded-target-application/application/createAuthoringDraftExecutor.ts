@@ -1,4 +1,4 @@
-import type { AppManifest, StateAdapter, UiNode } from '@ankhorage/contracts';
+import type { AppManifest, DataSourceDiagnostic, StateAdapter, UiNode } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import {
   type AnkhAuthoringDraftMutationRequest,
@@ -16,7 +16,8 @@ import { isStructureMutationPayload } from '../utils/isStructureMutationPayload'
 
 /***
  * Compose the Edit-only draft capability for one selected node. Templates applies each control
- * mutation; Studio only checks request identity and scope and stores the returned value.
+ * mutation; Studio only checks request identity and scope and stores the returned value, reporting
+ * a rejected state write with the adapter's own error.
  */
 export function createAuthoringDraftExecutor(input: {
   readonly manifest: AppManifest;
@@ -51,8 +52,10 @@ export function createAuthoringDraftExecutor(input: {
     });
     if (result.status === 'rejected')
       return Promise.resolve(rejected('invalid-input', result.reason));
-    stateAdapter.set(request.draftPath, result.value);
-    return Promise.resolve({ data: null, ok: true });
+    const written = stateAdapter.set(request.draftPath, result.value);
+    return Promise.resolve(
+      written.ok ? { data: null, ok: true } : rejected(written.error.code, written.error.message),
+    );
   };
 }
 
@@ -96,6 +99,6 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 }
 
 /*** Return one normalized Runtime diagnostic without changing the current draft. */
-function rejected(code: 'invalid-input' | 'missing-adapter', message: string) {
+function rejected(code: DataSourceDiagnostic['code'], message: string) {
   return { diagnostics: [{ code, message, severity: 'error' }], ok: false } as const;
 }

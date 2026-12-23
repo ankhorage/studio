@@ -1,4 +1,4 @@
-import type { AppManifest, SerializableValue } from '@ankhorage/contracts';
+import type { AppManifest, SerializableValue, StateAdapter } from '@ankhorage/contracts';
 import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
 import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
 import { expect, test } from 'bun:test';
@@ -100,12 +100,56 @@ test('offers property and binding controls only under Edit authority', () => {
   );
 });
 
+test('reports a rejected state write with the adapter error and keeps the draft', async () => {
+  const { draftPath, execute, read, screenId } = createHarness((adapter) => ({
+    ...adapter,
+    set: (path, value) =>
+      path.includes('children')
+        ? { error: { code: 'path_conflict', message: 'Draft write refused.' }, ok: false }
+        : adapter.set(path, value),
+  }));
+  const before = read();
+
+  expect(await execute(mutation({ draftPath, screenId }))).toEqual({
+    diagnostics: [{ code: 'path_conflict', message: 'Draft write refused.', severity: 'error' }],
+    ok: false,
+  });
+  expect(read()).toBe(before);
+});
+
+test('offers no controls for a draft that state does not hold', () => {
+  const { draftPath, read, screenId } = createHarness();
+  const stored = read();
+  if (stored === undefined) throw new Error('Expected a seeded draft.');
+  const statePath = draftPath.slice(0, -2);
+
+  for (const context of [
+    createAuthoringDraftContext(undefined, statePath, stored),
+    createAuthoringDraftContext(stored, statePath, { ...stored }),
+  ]) {
+    expect(context).toBeUndefined();
+    const { authoringInputs } = createLiveAuthoringConfiguration(
+      manifest,
+      projectId,
+      revisionId,
+      { nodeId, screenId },
+      true,
+      context,
+    );
+    // Event removal and reordering submit manifest identity only, so they stay available.
+    const available = authoringInputs.filter(({ availability }) => availability === 'available');
+    expect(new Set(available.map(({ operation }) => operation))).toEqual(
+      new Set(['bindingEventRemove', 'bindingEventMove']),
+    );
+  }
+});
+
 /*** Seed the selected node's drafts in a memory state adapter, as the Edit route does. */
-function createHarness() {
+function createHarness(decorate = (adapter: StateAdapter) => adapter) {
   const resolution = resolveManifestUiNode(manifest, nodeId);
   if (resolution.status !== 'resolved') throw new Error('Expected the fixture node.');
   const { node, screenId } = resolution.resolved;
-  const stateAdapter = createRuntimeMemoryStateAdapter();
+  const stateAdapter = decorate(createRuntimeMemoryStateAdapter());
   const statePath = createAuthoringDraftPath(projectId, revisionId, screenId, nodeId);
   stateAdapter.set(
     statePath,

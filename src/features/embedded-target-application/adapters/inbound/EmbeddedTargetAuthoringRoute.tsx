@@ -144,10 +144,7 @@ function useAuthoringDraft(
 
   return {
     capabilityExecutor,
-    draft:
-      draft === undefined || path === undefined || stateAdapter === undefined
-        ? undefined
-        : createAuthoringDraftContext(draft, path),
+    draft: path === undefined ? undefined : createAuthoringDraftContext(stored, path, draft),
   };
 }
 
