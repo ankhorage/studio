@@ -29,6 +29,7 @@ import { MEDIA_MUTATION_CAPABILITIES } from '../constants/authoringMutation';
 import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
+import { applyManifestScreenCreation } from './applyManifestScreenCreation';
 import { applyManifestTreeMutation } from './applyManifestTreeMutation';
 
 const TEMPLATE_MUTATION_PREFIX = 'templates.manifest.';
@@ -48,19 +49,21 @@ export function createTemplateManifestMutationExecutor(input: {
       return Promise.resolve(
         rejected('invalid-input', 'The active project and loaded revision are required.'),
       );
-    const tree = applyManifestTreeMutation(input.manifest, args.capability, request.payload);
-    if (tree?.status === 'rejected')
+    const owned =
+      applyManifestTreeMutation(input.manifest, args.capability, request.payload) ??
+      applyManifestScreenCreation(input.manifest, args.capability, request.payload);
+    if (owned?.status === 'rejected')
       return Promise.resolve({
-        diagnostics: tree.diagnostics.map((diagnostic) => ({
+        diagnostics: owned.diagnostics.map((diagnostic) => ({
           ...diagnostic,
           severity: 'error' as const,
         })),
         ok: false,
       });
     const updated =
-      tree === undefined
+      owned === undefined
         ? applyMutation(input.manifest, args.capability, request.payload)
-        : tree.manifest;
+        : owned.manifest;
     if (updated === undefined)
       return Promise.resolve(
         rejected(
