@@ -26,3 +26,6 @@ export const TREE_MUTATION_CAPABILITIES = {
   nodeMove: 'templates.manifest.node.move',
   nodeRemove: 'templates.manifest.node.remove',
 } as const;
+
+/** Studio's Edit-only host capability that stores the component picker's next search query. */
+export const COMPONENT_SEARCH_CAPABILITY = 'studio.authoring.component-search.update';
