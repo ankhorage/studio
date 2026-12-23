@@ -20,7 +20,7 @@
     "lint:fix": "ankhorage-eslint . --fix --max-warnings=0"
   },
   "dependencies": {
-    "@ankhorage/apm": "^0.8.85",
+    "@ankhorage/apm": "^0.8.86",
     "@ankhorage/api-fastify": "^0.4.0",
     "@ankhorage/contracts": "^29.27.1",
     "@ankhorage/expo-runtime": "^11.1.15",
