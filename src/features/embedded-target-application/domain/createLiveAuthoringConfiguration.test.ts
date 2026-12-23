@@ -204,6 +204,70 @@ test('projects the route-selected component recipe under Edit authority only', (
   expect(route(editable, 'theme-pattern')?.availability).toBe('unavailable');
 });
 
+test('keeps unset Card token fields inherited and offers references once overridden', () => {
+  const compilable = { harmony: 'analogous', primaryColor: '#2563eb' } as const;
+  const cardScreen = (card?: Readonly<Record<string, string>>) => {
+    const theme = {
+      ...manifest.themes.default,
+      dark: compilable,
+      light: compilable,
+      ...(card === undefined ? {} : { recipes: { components: { Card: card } } }),
+    };
+    const configuration = createLiveAuthoringConfiguration(
+      { ...manifest, themes: { default: theme } },
+      'project-1',
+      'revision-1',
+      { recipeName: 'Card' },
+      true,
+    );
+    expect(route(configuration, 'theme-component')?.availability).toBe('manifest-ready');
+    return JSON.stringify(configuration.screens['theme-component']);
+  };
+
+  const inherited = cardScreen();
+  expect(inherited).toContain('Padding: Not set');
+  expect(inherited).toContain('Corner radius: l');
+
+  const overridden = cardScreen({ padding: 'page', radius: 'card' });
+  expect(overridden).toContain('"page"');
+  expect(overridden).toContain('"card"');
+  expect(overridden).not.toContain('is not a token of this theme');
+
+  expect(cardScreen({ radius: 'retired' })).toContain('is not a token of this theme');
+});
+
+test('projects recipes of an uncompilable theme with token fields read-only and explained', () => {
+  for (const primaryColor of ['#ffff00', '#ffffff', '#000000']) {
+    const mode = { harmony: 'analogous', primaryColor } as const;
+    const theme = {
+      ...manifest.themes.default,
+      dark: mode,
+      light: mode,
+      recipes: { components: { Card: { radius: 'retired' } } },
+    };
+    const project = (recipeName: string) =>
+      createLiveAuthoringConfiguration(
+        { ...manifest, themes: { default: theme } },
+        'project-1',
+        'revision-1',
+        { recipeName },
+        true,
+      );
+
+    const card = project('Card');
+    expect(route(card, 'theme-component')?.availability).toBe('manifest-ready');
+    const cardScreen = JSON.stringify(card.screens['theme-component']);
+    expect(cardScreen).toContain('Token options are unavailable');
+
+    const button = project('Button');
+    expect(route(button, 'theme-component')?.availability).toBe('manifest-ready');
+    expect(themeMutationInputs(button).map(({ pathPrefix }) => pathPrefix)).toContainEqual({
+      kind: 'literal',
+      value: ['recipes', 'components', 'Button'],
+    });
+  }
+});
+
 /*** Collect the inputs of every emitted event that targets Studio's Theme mutation capability. */
 function themeMutationInputs(configuration: ReturnType<typeof createLiveAuthoringConfiguration>) {
   return Object.values(configuration.dataBindings)
