@@ -23,6 +23,12 @@ export interface EmbeddedTargetNavigation {
   navigate(name: string, params?: object): void;
 }
 
+/** The embedded Navigator container, as Studio-owned chrome outside the target tree reaches it. */
+export interface EmbeddedTargetNavigationContainer {
+  isReady(): boolean;
+  navigate(name: string, params?: object): void;
+}
+
 /** One Edit control that opens a registered authoring route. */
 export interface EmbeddedTargetAuthoringNavigationItem {
   readonly label: string;

@@ -1,48 +1,39 @@
 import { Button } from '@ankhorage/zora/button';
 import { View } from '@ankhorage/zora/view';
-import { useNavigation } from '@react-navigation/native';
-import type { ReactNode } from 'react';
 
 import type {
   EmbeddedTargetAuthoringNavigationItem,
-  EmbeddedTargetNavigation,
+  EmbeddedTargetNavigationContainer,
 } from '@/types/embeddedTargetApplication';
 
-import { resolveRootNavigation } from '../../utils/resolveRootNavigation';
+import { openAuthoringRoute } from '../../application/openAuthoringRoute';
 
 /***
- * Frame one embedded route with the Edit controls that open the registered authoring routes.
+ * Render the Studio-owned Edit controls that open the registered authoring routes.
  *
- * The controls live inside the embedded tree because only it can reach the isolated Navigator. The
- * frame stays mounted without them so that switching to Preview keeps the route's own state.
+ * The controls are mounted beside the embedded target application, so they keep Studio's theme and
+ * never become part of the target's screens. Without any openable route nothing is rendered.
  */
 export function EmbeddedTargetAuthoringNavigation({
-  children,
   items,
+  navigation,
 }: {
-  readonly children: ReactNode;
   readonly items: readonly EmbeddedTargetAuthoringNavigationItem[];
+  readonly navigation: EmbeddedTargetNavigationContainer;
 }) {
-  const navigation = useNavigation<EmbeddedTargetNavigation>();
+  if (items.length === 0) return null;
   return (
-    <View flex={1} minHeight={0}>
-      {items.length === 0 ? null : (
-        <View accessibilityLabel="Authoring navigation" direction="row" gap="xs" p="xs" wrap="wrap">
-          {items.map(({ label, params, routeName }) => (
-            <Button
-              key={routeName}
-              onPress={() => resolveRootNavigation(navigation).navigate(routeName, params)}
-              size="s"
-              variant="outline"
-            >
-              {label}
-            </Button>
-          ))}
-        </View>
-      )}
-      <View flex={1} minHeight={0}>
-        {children}
-      </View>
+    <View accessibilityLabel="Authoring navigation" direction="row" gap="xs" p="xs" wrap="wrap">
+      {items.map((item) => (
+        <Button
+          key={item.routeName}
+          onPress={() => openAuthoringRoute(navigation, item)}
+          size="s"
+          variant="outline"
+        >
+          {item.label}
+        </Button>
+      ))}
     </View>
   );
 }

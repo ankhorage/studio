@@ -18,6 +18,8 @@ import {
   ZoraProvider,
 } from '@ankhorage/zora';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
+import { View } from '@ankhorage/zora/view';
+import { type ParamListBase, useNavigationContainerRef } from '@react-navigation/native';
 import { useCallback, useMemo, useState } from 'react';
 
 import type {
@@ -59,6 +61,7 @@ export function EmbeddedTargetRuntime({
   readonly stateAdapter: StateAdapter | undefined;
 }) {
   const inheritedConfig = useRuntimeRendererConfig();
+  const navigationRef = useNavigationContainerRef<ParamListBase>();
   const [resultSlots, setResultSlots] = useState<RuntimeBindingResultCache>({});
   const writeResultSlot = useCallback<RuntimeBindingResultWriter>((slot, value) => {
     setResultSlots((current) => ({ ...current, [slot]: value }));
@@ -189,41 +192,49 @@ export function EmbeddedTargetRuntime({
   );
 
   return (
-    <ZoraProvider
-      mode={manifest.activeThemeMode}
-      themeConfig={manifest.themes[manifest.activeThemeId]}
-    >
-      <ExpoRuntimeProviders providers={plan.providers}>
-        <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
-          <RuntimeAuthoringOverlay
-            mode={authoringState.mode}
-            onSelectionChange={onSelectionChange}
-            selectedComponentId={authoringState.selectedComponentId}
-          >
-            <EmbeddedNavigator
-              manifest={navigator}
-              renderScreen={({ route, screenId }) => (
-                <EmbeddedTargetAuthoringNavigation items={authoringNavigationItems}>
-                  {authoringConfiguration !== undefined &&
-                  isEmbeddedTargetAuthoringRoute(
-                    route,
-                    authoringConfiguration.routes,
-                    manifest.navigator,
-                  ) ? (
-                    <EmbeddedTargetAuthoringRoute
-                      authoringStateAdapter={authoringStateAdapter}
-                      scope={scope}
-                      screenId={screenId}
-                    />
-                  ) : (
-                    <EmbeddedTargetScreen scope={scope} screenId={screenId} />
-                  )}
-                </EmbeddedTargetAuthoringNavigation>
-              )}
-            />
-          </RuntimeAuthoringOverlay>
-        </ManifestProvider>
-      </ExpoRuntimeProviders>
-    </ZoraProvider>
+    <View flex={1} minHeight={0}>
+      {/* Studio chrome stays outside the target's tree and theme and reaches it only by reference. */}
+      <EmbeddedTargetAuthoringNavigation
+        items={authoringNavigationItems}
+        navigation={navigationRef}
+      />
+      <View flex={1} minHeight={0}>
+        <ZoraProvider
+          mode={manifest.activeThemeMode}
+          themeConfig={manifest.themes[manifest.activeThemeId]}
+        >
+          <ExpoRuntimeProviders providers={plan.providers}>
+            <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
+              <RuntimeAuthoringOverlay
+                mode={authoringState.mode}
+                onSelectionChange={onSelectionChange}
+                selectedComponentId={authoringState.selectedComponentId}
+              >
+                <EmbeddedNavigator
+                  manifest={navigator}
+                  navigationRef={navigationRef}
+                  renderScreen={({ route, screenId }) =>
+                    authoringConfiguration !== undefined &&
+                    isEmbeddedTargetAuthoringRoute(
+                      route,
+                      authoringConfiguration.routes,
+                      manifest.navigator,
+                    ) ? (
+                      <EmbeddedTargetAuthoringRoute
+                        authoringStateAdapter={authoringStateAdapter}
+                        scope={scope}
+                        screenId={screenId}
+                      />
+                    ) : (
+                      <EmbeddedTargetScreen scope={scope} screenId={screenId} />
+                    )
+                  }
+                />
+              </RuntimeAuthoringOverlay>
+            </ManifestProvider>
+          </ExpoRuntimeProviders>
+        </ZoraProvider>
+      </View>
+    </View>
   );
 }
