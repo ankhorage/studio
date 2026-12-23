@@ -85,10 +85,27 @@ test('offers property and binding controls only under Edit authority', () => {
       context,
     );
 
-  expect(configure(false).authoringInputs).toEqual([]);
-  const available = configure(true).authoringInputs.filter(
-    ({ availability }) => availability === 'available',
+  const preview = configure(false);
+  // Templates reports the unauthorized media operation as a diagnostic instead of a control.
+  expect(preview.authoringInputs).toEqual([
+    {
+      availability: 'unavailable',
+      operation: 'mediaUrlRegister',
+      reason: 'The host has not supplied the matching manifest mutation capability and context.',
+    },
+  ]);
+  expect(
+    preview.operationActions.filter(({ availability }) => availability === 'available'),
+  ).toEqual([]);
+  expect(preview.manifestMutationCapabilities).toEqual([]);
+  // Preview keeps state-backed values but emits no event that could submit a mutation.
+  expect(Object.values(preview.dataBindings).filter(({ events }) => events !== undefined)).toEqual(
+    [],
   );
+
+  const edit = configure(true);
+  expect(Object.values(edit.dataBindings).some(({ events }) => events !== undefined)).toBe(true);
+  const available = edit.authoringInputs.filter(({ availability }) => availability === 'available');
   expect(new Set(available.map(({ operation }) => operation))).toEqual(
     new Set([
       'bindingEventAppend',
