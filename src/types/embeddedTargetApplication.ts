@@ -72,6 +72,8 @@ export interface EmbeddedTargetScope {
   >;
   readonly manifest: AppManifest;
   readonly navigator: AppNavigatorManifest;
+  /** Replaces the project's selected node, shared with the authoring overlay. */
+  readonly onSelectionChange: (componentId: string | undefined) => void;
   readonly projectId?: string;
   readonly registry: ComponentRegistry;
   readonly resolveEventCapability: RuntimeEventCapabilityResolver;
