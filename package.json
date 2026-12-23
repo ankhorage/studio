@@ -28,7 +28,7 @@
     "@ankhorage/permissions": "^0.4.20",
     "@ankhorage/projects": "^1.9.0",
     "@ankhorage/runtime": "^6.8.2",
-    "@ankhorage/state-legend": "^0.2.17",
+    "@ankhorage/state-legend": "^0.2.18",
     "@ankhorage/store": "^0.2.0",
     "@ankhorage/templates": "^13.29.5",
     "@ankhorage/zora": "^33.12.0",
