@@ -15,6 +15,7 @@ import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 
 import { createAuthoringDraftExecutor } from '../../application/createAuthoringDraftExecutor';
 import { DRAFT_MUTATION_CAPABILITY } from '../../constants/authoringMutation';
+import { composeComponentPicker } from '../../domain/composeComponentPicker';
 import { createAuthoringDraftContext } from '../../domain/createAuthoringDraftContext';
 import { createAuthoringDraftPath } from '../../domain/createAuthoringDraftPath';
 import { createAuthoringDraftSeeds } from '../../domain/createAuthoringDraftSeeds';
@@ -24,6 +25,7 @@ import { createAuthoringRouteParameters } from '../../domain/createAuthoringRout
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../../domain/reconcileAuthoringDraft';
 import { useAuthoringMediaDraft } from './useAuthoringMediaDraft';
+import { useComponentPicker } from './useComponentPicker';
 
 /*** Deliver one static Templates authoring route with the active Studio draft and scoped edit authority. */
 export function EmbeddedTargetAuthoringRoute({
@@ -40,6 +42,12 @@ export function EmbeddedTargetAuthoringRoute({
   const routeParameters = useAuthoringRouteParameters();
   const authoring = useAuthoringDraft(scope, authoringStateAdapter, routeParameters);
   const media = useAuthoringMediaDraft(scope, authoringStateAdapter, authoring.capabilityExecutor);
+  const components = useComponentPicker(
+    scope,
+    authoringStateAdapter,
+    media.capabilityExecutor,
+    routeParameters,
+  );
   if (projectId === undefined || revisionId === undefined) {
     return <Text>Live authoring is unavailable outside an active project revision.</Text>;
   }
@@ -71,8 +79,12 @@ export function EmbeddedTargetAuthoringRoute({
     parameters: createAuthoringRouteParameters(route.id),
     pathname: route.pathname,
   });
-  const delivery = resolveExpoAuthoringRouteDelivery(configuration, {
-    capabilityExecutor: media.capabilityExecutor,
+  const presented =
+    screenId === 'properties' && components.picker !== undefined
+      ? composeComponentPicker(configuration, components.picker())
+      : configuration;
+  const delivery = resolveExpoAuthoringRouteDelivery(presented, {
+    capabilityExecutor: components.capabilityExecutor,
     componentRegistry: scope.registry,
     manifest,
     projectRevision: { projectId, revisionId },
