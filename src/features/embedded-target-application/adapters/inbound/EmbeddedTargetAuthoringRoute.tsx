@@ -17,6 +17,7 @@ import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 import { createAuthoringDraftExecutor } from '../../application/createAuthoringDraftExecutor';
 import { DRAFT_MUTATION_CAPABILITY } from '../../constants/authoringMutation';
 import { composeComponentPicker } from '../../domain/composeComponentPicker';
+import { composeLayerTree } from '../../domain/composeLayerTree';
 import { createAuthoringDraftContext } from '../../domain/createAuthoringDraftContext';
 import { createAuthoringDraftPath } from '../../domain/createAuthoringDraftPath';
 import { createAuthoringDraftSeeds } from '../../domain/createAuthoringDraftSeeds';
@@ -28,6 +29,7 @@ import { reconcileAuthoringDraft } from '../../domain/reconcileAuthoringDraft';
 import { useAuthoringMediaDraft } from './useAuthoringMediaDraft';
 import { useAuthoringScreenDraft } from './useAuthoringScreenDraft';
 import { useComponentPicker } from './useComponentPicker';
+import { useLayerTree } from './useLayerTree';
 
 /*** Deliver one static Templates authoring route with the active Studio draft and scoped edit authority. */
 export function EmbeddedTargetAuthoringRoute({
@@ -50,6 +52,12 @@ export function EmbeddedTargetAuthoringRoute({
     authoringStateAdapter,
     creation.capabilityExecutor,
     routeParameters,
+  );
+  const layers = useLayerTree(
+    scope,
+    authoringStateAdapter,
+    components.capabilityExecutor,
+    routeParameters.screenId,
   );
   if (projectId === undefined || revisionId === undefined) {
     return <Text>Live authoring is unavailable outside an active project revision.</Text>;
@@ -74,12 +82,14 @@ export function EmbeddedTargetAuthoringRoute({
   const presented =
     screenId === 'properties' && components.picker !== undefined
       ? composeComponentPicker(configuration, components.picker())
-      : configuration;
+      : screenId === 'screen-detail' && layers.layerTree !== undefined
+        ? composeLayerTree(configuration, layers.layerTree())
+        : configuration;
   const delivery = resolveExpoAuthoringRouteDelivery(presented, {
     capabilityExecutor:
       screenId === 'screens'
         ? createScreenSelectionExecutor({
-            baseExecutor: components.capabilityExecutor,
+            baseExecutor: layers.capabilityExecutor,
             onSelectScreen: (selectedScreenId) => {
               navigation.navigate(createAuthoringRouteName('screen-detail', manifest.navigator), {
                 screenId: selectedScreenId,
@@ -87,7 +97,7 @@ export function EmbeddedTargetAuthoringRoute({
             },
             screenRegistry: manifest.screens,
           })
-        : components.capabilityExecutor,
+        : layers.capabilityExecutor,
     componentRegistry: scope.registry,
     manifest,
     projectRevision: { projectId, revisionId },
