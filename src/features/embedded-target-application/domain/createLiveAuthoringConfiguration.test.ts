@@ -24,9 +24,9 @@ const manifest = {
   settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
   themes: {
     default: {
-      dark: { harmony: 'analogous', primaryColor: '#C4A7E7' },
+      dark: { harmony: 'analogous', primaryColor: '#000000' },
       id: 'default',
-      light: { harmony: 'analogous', primaryColor: '#7B4B94' },
+      light: { harmony: 'analogous', primaryColor: '#ffffff' },
       name: 'Default',
       tokens: {
         radii: { card: 8 },
