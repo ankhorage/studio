@@ -6,7 +6,7 @@
       "name": "ankhorage-studio",
       "dependencies": {
         "@ankhorage/api-fastify": "^0.4.0",
-        "@ankhorage/apm": "^0.8.77",
+        "@ankhorage/apm": "^0.8.78",
         "@ankhorage/contracts": "^29.26.0",
         "@ankhorage/expo-runtime": "^11.1.8",
         "@ankhorage/navigator": "^3.14.3",
