@@ -153,7 +153,7 @@ function isPermittedScreenProjection(
   );
 }
 
-/*** Delegate a resolved Theme projection request for the draft's active theme to Templates. */
+/*** Delegate a resolved Theme or component recipe projection request for the draft's active theme to Templates. */
 function applyThemeUpdate(manifest: AppManifest, payload: Readonly<Record<string, unknown>>) {
   if (!isThemeMutationRequest(payload)) return undefined;
   const { themeId } = payload;

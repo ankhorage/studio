@@ -57,6 +57,11 @@ test('offers only the directly reachable routes that Templates reports as availa
     { label: 'Theme', routeName: 'theme' },
     { label: 'Theme colors', routeName: 'theme-colors' },
     { label: 'Theme spacing', routeName: 'theme-spacing' },
+    ...['Button', 'Card', 'Heading', 'Link', 'RadioGroup', 'Text'].map((recipeName) => ({
+      label: `${recipeName} recipe`,
+      params: { recipeName },
+      routeName: 'theme-component',
+    })),
   ]);
 });
 

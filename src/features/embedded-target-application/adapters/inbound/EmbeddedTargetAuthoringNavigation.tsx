@@ -26,7 +26,7 @@ export function EmbeddedTargetAuthoringNavigation({
     <View accessibilityLabel="Authoring navigation" direction="row" gap="xs" p="xs" wrap="wrap">
       {items.map((item) => (
         <Button
-          key={item.routeName}
+          key={item.label}
           onPress={() => openAuthoringRoute(navigation, item)}
           size="s"
           variant="outline"

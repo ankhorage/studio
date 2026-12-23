@@ -21,7 +21,11 @@ export function createLiveAuthoringConfiguration(
   manifest: AppManifest,
   projectId: string,
   revisionId: string,
-  target: { readonly nodeId?: string; readonly screenId?: string } = {},
+  target: {
+    readonly nodeId?: string;
+    readonly recipeName?: string;
+    readonly screenId?: string;
+  } = {},
   hasEditAuthority = false,
   draft?: AnkhAuthoringDraftContext,
   mediaDraft?: AnkhAuthoringMediaDraftContext,
@@ -31,6 +35,7 @@ export function createLiveAuthoringConfiguration(
   const theme = manifest.themes[manifest.activeThemeId];
   const manifestPath = [...AUTHORING_STATE_PREFIX, projectId, revisionId, 'manifest'];
   const configuration = createAnkhAuthoringConfiguration({
+    ...(target.recipeName === undefined ? {} : { componentRecipeName: target.recipeName }),
     ...(node === undefined ? {} : { componentDataBindingRegistry: manifest.dataBindings ?? {} }),
     ...(screen === undefined
       ? {}

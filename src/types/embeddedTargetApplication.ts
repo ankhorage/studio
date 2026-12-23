@@ -32,7 +32,7 @@ export interface EmbeddedTargetNavigationContainer {
 /** One Edit control that opens a registered authoring route. */
 export interface EmbeddedTargetAuthoringNavigationItem {
   readonly label: string;
-  readonly params?: { readonly nodeId?: string };
+  readonly params?: { readonly nodeId?: string; readonly recipeName?: string };
   readonly routeName: string;
 }
 

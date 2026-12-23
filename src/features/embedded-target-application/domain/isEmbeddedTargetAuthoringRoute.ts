@@ -4,6 +4,7 @@ import { resolveExpoRouterRoute } from '@ankhorage/navigator';
 import type { AnkhAuthoringRoute } from '@ankhorage/templates/authoring';
 
 import { createAuthoringRouteName } from './createAuthoringRouteName';
+import { createAuthoringRouteParameters } from './createAuthoringRouteParameters';
 
 /*** Recognize a registered authoring route by its complete Navigator identity rather than a target screen ID. */
 export function isEmbeddedTargetAuthoringRoute(
@@ -12,16 +13,15 @@ export function isEmbeddedTargetAuthoringRoute(
   targetNavigator: AppNavigatorManifest,
 ): boolean {
   return authoringRoutes.some((authoringRoute) => {
-    if (authoringRoute.availability !== 'manifest-ready' && authoringRoute.id !== 'screen-detail')
+    if (
+      authoringRoute.availability !== 'manifest-ready' &&
+      authoringRoute.id !== 'screen-detail' &&
+      authoringRoute.id !== 'theme-component'
+    )
       return false;
     const resolvedRoute = resolveExpoRouterRoute({
       id: authoringRoute.id,
-      parameters:
-        authoringRoute.id === 'screen-detail'
-          ? [{ location: 'path', name: 'screenId' }]
-          : authoringRoute.id === 'properties' || authoringRoute.id === 'bindings'
-            ? [{ location: 'path', name: 'nodeId' }]
-            : [],
+      parameters: createAuthoringRouteParameters(authoringRoute.id),
       pathname: authoringRoute.pathname,
     });
     return (

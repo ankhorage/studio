@@ -183,6 +183,27 @@ test('emits Theme mutations with the project revision only under edit authority'
   }
 });
 
+test('projects the route-selected component recipe under Edit authority only', () => {
+  const target = { recipeName: 'Button' };
+  const readOnly = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1', target);
+  expect(themeMutationInputs(readOnly)).toEqual([]);
+
+  const editable = createLiveAuthoringConfiguration(
+    manifest,
+    'project-1',
+    'revision-1',
+    target,
+    true,
+  );
+  expect(route(editable, 'theme-component')?.availability).toBe('manifest-ready');
+  expect(editable.screens['theme-component']).toBeDefined();
+  expect(themeMutationInputs(editable).map(({ pathPrefix }) => pathPrefix)).toContainEqual({
+    kind: 'literal',
+    value: ['recipes', 'components', 'Button'],
+  });
+  expect(route(editable, 'theme-pattern')?.availability).toBe('unavailable');
+});
+
 /*** Collect the inputs of every emitted event that targets Studio's Theme mutation capability. */
 function themeMutationInputs(configuration: ReturnType<typeof createLiveAuthoringConfiguration>) {
   return Object.values(configuration.dataBindings)
