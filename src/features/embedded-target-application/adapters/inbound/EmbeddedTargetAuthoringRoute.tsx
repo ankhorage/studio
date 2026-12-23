@@ -12,12 +12,11 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { createScreenSelectionExecutor } from '@/features/screen-management/application/createScreenSelectionExecutor';
-import { composeScreenBrowser } from '@/features/screen-management/domain/composeScreenBrowser';
 import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 
 import { createAuthoringDraftExecutor } from '../../application/createAuthoringDraftExecutor';
 import { DRAFT_MUTATION_CAPABILITY } from '../../constants/authoringMutation';
-import { SCREEN_REMOVAL_CAPABILITY } from '../../constants/screenMutation';
+import { composeComponentPicker } from '../../domain/composeComponentPicker';
 import { createAuthoringDraftContext } from '../../domain/createAuthoringDraftContext';
 import { createAuthoringDraftPath } from '../../domain/createAuthoringDraftPath';
 import { createAuthoringDraftSeeds } from '../../domain/createAuthoringDraftSeeds';
@@ -28,6 +27,7 @@ import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthori
 import { reconcileAuthoringDraft } from '../../domain/reconcileAuthoringDraft';
 import { useAuthoringMediaDraft } from './useAuthoringMediaDraft';
 import { useAuthoringScreenDraft } from './useAuthoringScreenDraft';
+import { useComponentPicker } from './useComponentPicker';
 
 /*** Deliver one static Templates authoring route with the active Studio draft and scoped edit authority. */
 export function EmbeddedTargetAuthoringRoute({
@@ -45,6 +45,12 @@ export function EmbeddedTargetAuthoringRoute({
   const authoring = useAuthoringDraft(scope, authoringStateAdapter, routeParameters);
   const media = useAuthoringMediaDraft(scope, authoringStateAdapter, authoring.capabilityExecutor);
   const creation = useAuthoringScreenDraft(scope, authoringStateAdapter, media.capabilityExecutor);
+  const components = useComponentPicker(
+    scope,
+    authoringStateAdapter,
+    creation.capabilityExecutor,
+    routeParameters,
+  );
   if (projectId === undefined || revisionId === undefined) {
     return <Text>Live authoring is unavailable outside an active project revision.</Text>;
   }
@@ -66,19 +72,14 @@ export function EmbeddedTargetAuthoringRoute({
     pathname: route.pathname,
   });
   const presented =
-    screenId === 'screens'
-      ? composeScreenBrowser(configuration, {
-          screenRegistry: manifest.screens,
-          ...(scope.authoringExecutor === undefined
-            ? {}
-            : { removal: { capability: SCREEN_REMOVAL_CAPABILITY, projectId, revisionId } }),
-        })
+    screenId === 'properties' && components.picker !== undefined
+      ? composeComponentPicker(configuration, components.picker())
       : configuration;
   const delivery = resolveExpoAuthoringRouteDelivery(presented, {
     capabilityExecutor:
       screenId === 'screens'
         ? createScreenSelectionExecutor({
-            baseExecutor: creation.capabilityExecutor,
+            baseExecutor: components.capabilityExecutor,
             onSelectScreen: (selectedScreenId) => {
               navigation.navigate(createAuthoringRouteName('screen-detail', manifest.navigator), {
                 screenId: selectedScreenId,
@@ -86,7 +87,7 @@ export function EmbeddedTargetAuthoringRoute({
             },
             screenRegistry: manifest.screens,
           })
-        : creation.capabilityExecutor,
+        : components.capabilityExecutor,
     componentRegistry: scope.registry,
     manifest,
     projectRevision: { projectId, revisionId },

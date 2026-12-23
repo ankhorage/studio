@@ -16,8 +16,8 @@ const themedManifest = {
     [themeId]: {
       id: themeId,
       name: 'Themed',
-      light: { harmony: 'analogous', primaryColor: '#ffffff' },
-      dark: { harmony: 'analogous', primaryColor: '#000000' },
+      light: { harmony: 'analogous', primaryColor: '#7B4B94' },
+      dark: { harmony: 'analogous', primaryColor: '#C4A7E7' },
       recipes: {},
       tokens: {
         radii: { card: 8 },
@@ -179,11 +179,11 @@ test('sets and unsets a component recipe override that survives a manifest round
   expect(override.reduce<unknown>(readEntry, updated.at(-1))).toBeUndefined();
 });
 
-test('rejects token fields, pattern recipes and values outside the published recipe options', async () => {
+test('rejects unknown tokens, pattern recipes and values outside the published recipe options', async () => {
   const updated: AppManifest[] = [];
   const execute = createExecutor(themedManifest, updated);
   const requests = [
-    { path: ['radius'], pathPrefix: ['recipes', 'components', 'Card'], value: 'm' },
+    { path: ['radius'], pathPrefix: ['recipes', 'components', 'Card'], value: 'not-a-token' },
     { path: ['size'], pathPrefix: ['recipes', 'patterns', 'Button'], value: 's' },
     { path: ['size'], pathPrefix: ['recipes', 'components', 'Button'], value: 'huge' },
   ];

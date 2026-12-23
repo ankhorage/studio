@@ -4,6 +4,7 @@ import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
 import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
+import { SCREEN_SELECTION_CAPABILITY } from '@/features/screen-management/constants/screenSelection';
 import type { AuthoringDraft } from '@/types/authoringDraft';
 
 import { DRAFT_MUTATION_CAPABILITY } from '../constants/authoringMutation';
@@ -98,9 +99,12 @@ test('offers property and binding controls only under Edit authority', () => {
     preview.operationActions.filter(({ availability }) => availability === 'available'),
   ).toEqual([]);
   expect(preview.manifestMutationCapabilities).toEqual([]);
-  // Preview keeps state-backed values but emits no event that could submit a mutation.
-  expect(Object.values(preview.dataBindings).filter(({ events }) => events !== undefined)).toEqual(
-    [],
+  // Preview keeps state-backed values; its only events open a screen, which writes nothing.
+  const previewEvents = Object.values(preview.dataBindings).flatMap((binding) =>
+    Object.values(binding.events ?? {}).flat(),
+  );
+  expect(new Set(previewEvents.map(({ target }) => target.capability))).toEqual(
+    new Set([SCREEN_SELECTION_CAPABILITY]),
   );
 
   const edit = configure(true);
