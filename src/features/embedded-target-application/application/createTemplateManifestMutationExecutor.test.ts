@@ -1,4 +1,4 @@
-import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
+import { type AppManifest, parseAppManifest, type ThemeConfig } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
@@ -9,23 +9,24 @@ import { createTemplateManifestMutationExecutor } from './createTemplateManifest
 const projectId = 'studio-project';
 const revisionId = 'revision-1';
 const themeId = manifest.activeThemeId;
+const activeTheme = {
+  id: themeId,
+  name: 'Themed',
+  light: { harmony: 'analogous', primaryColor: '#2563eb' },
+  dark: { harmony: 'analogous', primaryColor: '#2563eb' },
+  recipes: {},
+  tokens: {
+    radii: { card: 8 },
+    shadows: { card: 4 },
+    spacing: { page: 16 },
+    typography: { sizes: { body: 16 } },
+  },
+} satisfies ThemeConfig;
 const themedManifest = {
   ...manifest,
   themes: {
     ...manifest.themes,
-    [themeId]: {
-      id: themeId,
-      name: 'Themed',
-      light: { harmony: 'analogous', primaryColor: '#ffffff' },
-      dark: { harmony: 'analogous', primaryColor: '#000000' },
-      recipes: {},
-      tokens: {
-        radii: { card: 8 },
-        shadows: { card: 4 },
-        spacing: { page: 16 },
-        typography: { sizes: { body: 16 } },
-      },
-    },
+    [themeId]: activeTheme,
   },
 } satisfies AppManifest;
 
@@ -179,11 +180,79 @@ test('sets and unsets a component recipe override that survives a manifest round
   expect(override.reduce<unknown>(readEntry, updated.at(-1))).toBeUndefined();
 });
 
-test('rejects token fields, pattern recipes and values outside the published recipe options', async () => {
+test('persists Card token references, not their values, and unsets back to inherited', async () => {
+  const pathPrefix = ['recipes', 'components', 'Card'];
+  const recipe = ['themes', themeId, ...pathPrefix];
+
+  for (const [field, reference] of [
+    ['padding', 'page'],
+    ['padding', 'm'],
+    ['radius', 'card'],
+    ['radius', 'm'],
+  ] as const) {
+    const updated: AppManifest[] = [];
+    await createExecutor(
+      themedManifest,
+      updated,
+    )(themeRequest({ path: [field], pathPrefix, value: reference }));
+    const reloaded = parseAppManifest(JSON.parse(JSON.stringify(updated.at(-1))));
+    if (!reloaded.ok) throw new Error(reloaded.message);
+    expect(recipe.reduce<unknown>(readEntry, reloaded.manifest)).toEqual({ [field]: reference });
+
+    const request = themeRequest({ path: [field], pathPrefix, value: undefined });
+    const unset = { ...request, input: { ...request.input, kind: 'unset' } };
+    expect(await createExecutor(reloaded.manifest, updated)(unset)).toEqual({
+      data: null,
+      ok: true,
+    });
+    expect(
+      ['themes', themeId, 'recipes'].reduce<unknown>(readEntry, updated.at(-1)),
+    ).toBeUndefined();
+  }
+});
+
+test('keeps a stale Card token reference until it is explicitly replaced or removed', async () => {
+  const pathPrefix = ['recipes', 'components', 'Card'];
+  const recipe = ['themes', themeId, ...pathPrefix];
+  const staleManifest = {
+    ...themedManifest,
+    themes: {
+      [themeId]: {
+        ...activeTheme,
+        recipes: { components: { Card: { radius: 'retired' } } },
+      },
+    },
+  } satisfies AppManifest;
+  const updated: AppManifest[] = [];
+  const execute = createExecutor(staleManifest, updated);
+
+  expect(
+    await execute(themeRequest({ path: ['radius'], pathPrefix, value: 'retired' })),
+  ).toMatchObject({ ok: false });
+  expect(updated).toEqual([]);
+
+  await execute(themeRequest({ path: ['padding'], pathPrefix, value: 'm' }));
+  expect(recipe.reduce<unknown>(readEntry, updated.at(-1))).toEqual({
+    padding: 'm',
+    radius: 'retired',
+  });
+
+  await execute(themeRequest({ path: ['radius'], pathPrefix, value: 'card' }));
+  expect(recipe.reduce<unknown>(readEntry, updated.at(-1))).toEqual({ radius: 'card' });
+
+  const request = themeRequest({ path: ['radius'], pathPrefix, value: undefined });
+  await execute({ ...request, input: { ...request.input, kind: 'unset' } });
+  expect(recipe.reduce<unknown>(readEntry, updated.at(-1))).toBeUndefined();
+});
+
+test('rejects unknown token references, pattern recipes and values outside the recipe options', async () => {
   const updated: AppManifest[] = [];
   const execute = createExecutor(themedManifest, updated);
+  const card = ['recipes', 'components', 'Card'];
   const requests = [
-    { path: ['radius'], pathPrefix: ['recipes', 'components', 'Card'], value: 'm' },
+    { path: ['radius'], pathPrefix: card, value: 'retired' },
+    { path: ['radius'], pathPrefix: card, value: 8 },
+    { path: ['padding'], pathPrefix: card, value: 'full' },
     { path: ['size'], pathPrefix: ['recipes', 'patterns', 'Button'], value: 's' },
     { path: ['size'], pathPrefix: ['recipes', 'components', 'Button'], value: 'huge' },
   ];

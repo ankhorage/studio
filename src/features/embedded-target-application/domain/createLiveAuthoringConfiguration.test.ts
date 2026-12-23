@@ -24,9 +24,9 @@ const manifest = {
   settings: { localization: { defaultLocale: 'en', locales: ['en'] } },
   themes: {
     default: {
-      dark: { harmony: 'analogous', primaryColor: '#000000' },
+      dark: { harmony: 'analogous', primaryColor: '#2563eb' },
       id: 'default',
-      light: { harmony: 'analogous', primaryColor: '#ffffff' },
+      light: { harmony: 'analogous', primaryColor: '#2563eb' },
       name: 'Default',
       tokens: {
         radii: { card: 8 },
@@ -202,6 +202,35 @@ test('projects the route-selected component recipe under Edit authority only', (
     value: ['recipes', 'components', 'Button'],
   });
   expect(route(editable, 'theme-pattern')?.availability).toBe('unavailable');
+});
+
+test('keeps unset Card token fields inherited and offers references once overridden', () => {
+  const cardScreen = (card?: Readonly<Record<string, string>>) => {
+    const theme = {
+      ...manifest.themes.default,
+      ...(card === undefined ? {} : { recipes: { components: { Card: card } } }),
+    };
+    const configuration = createLiveAuthoringConfiguration(
+      { ...manifest, themes: { default: theme } },
+      'project-1',
+      'revision-1',
+      { recipeName: 'Card' },
+      true,
+    );
+    expect(route(configuration, 'theme-component')?.availability).toBe('manifest-ready');
+    return JSON.stringify(configuration.screens['theme-component']);
+  };
+
+  const inherited = cardScreen();
+  expect(inherited).toContain('Padding: Not set');
+  expect(inherited).toContain('Corner radius: l');
+
+  const overridden = cardScreen({ padding: 'page', radius: 'card' });
+  expect(overridden).toContain('"page"');
+  expect(overridden).toContain('"card"');
+  expect(overridden).not.toContain('is not a token of this theme');
+
+  expect(cardScreen({ radius: 'retired' })).toContain('is not a token of this theme');
 });
 
 /*** Collect the inputs of every emitted event that targets Studio's Theme mutation capability. */
