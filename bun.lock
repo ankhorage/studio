@@ -12,7 +12,7 @@
         "@ankhorage/navigator": "^3.14.3",
         "@ankhorage/permissions": "^0.4.16",
         "@ankhorage/projects": "^1.9.0",
-        "@ankhorage/runtime": "^6.7.2",
+        "@ankhorage/runtime": "^6.8.0",
         "@ankhorage/state-legend": "^0.2.14",
         "@ankhorage/store": "^0.2.0",
         "@ankhorage/templates": "^13.25.2",
