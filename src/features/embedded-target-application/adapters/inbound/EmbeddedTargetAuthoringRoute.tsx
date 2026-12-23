@@ -22,6 +22,7 @@ import { createAuthoringDraftStore } from '../../domain/createAuthoringDraftStor
 import { createAuthoringRouteName } from '../../domain/createAuthoringRouteName';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../../domain/reconcileAuthoringDraft';
+import { useAuthoringMediaDraft } from './useAuthoringMediaDraft';
 
 /*** Deliver one static Templates authoring route with the active Studio draft and scoped edit authority. */
 export function EmbeddedTargetAuthoringRoute({
@@ -37,6 +38,7 @@ export function EmbeddedTargetAuthoringRoute({
   const navigation = useNavigation<AuthoringNavigation>();
   const routeParameters = useAuthoringRouteParameters();
   const authoring = useAuthoringDraft(scope, authoringStateAdapter, routeParameters);
+  const media = useAuthoringMediaDraft(scope, authoringStateAdapter, authoring.capabilityExecutor);
   if (projectId === undefined || revisionId === undefined) {
     return <Text>Live authoring is unavailable outside an active project revision.</Text>;
   }
@@ -47,6 +49,7 @@ export function EmbeddedTargetAuthoringRoute({
     routeParameters,
     scope.authoringExecutor !== undefined,
     authoring.draft,
+    media.mediaDraft,
   );
   const route = configuration.routes.find(({ id }) => id === screenId);
   if (route === undefined) return <Text>{`Authoring route '${screenId}' is unavailable.`}</Text>;
@@ -68,7 +71,7 @@ export function EmbeddedTargetAuthoringRoute({
     pathname: route.pathname,
   });
   const delivery = resolveExpoAuthoringRouteDelivery(configuration, {
-    capabilityExecutor: authoring.capabilityExecutor,
+    capabilityExecutor: media.capabilityExecutor,
     componentRegistry: scope.registry,
     manifest,
     projectRevision: { projectId, revisionId },

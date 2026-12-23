@@ -1,20 +1,20 @@
-import type { StateAdapter } from '@ankhorage/contracts';
+import type { StateAdapter, StateValue } from '@ankhorage/contracts';
 
 import type { AuthoringDraft } from '@/types/authoringDraft';
 
-/*** Read and observe one node's input drafts in Runtime's canonical state adapter. */
-export function createAuthoringDraftStore(
+/*** Read and observe one transient authoring draft in Runtime's canonical state adapter. */
+export function createAuthoringDraftStore<TDraft = AuthoringDraft>(
   stateAdapter: StateAdapter | undefined,
   path: readonly string[] | undefined,
 ) {
   const read = () => {
-    const result = path === undefined ? undefined : stateAdapter?.get<AuthoringDraft>(path);
-    return result?.ok ? result.data : undefined;
+    const result = path === undefined ? undefined : stateAdapter?.get<TDraft & StateValue>(path);
+    return result?.ok && 'data' in result ? result.data : undefined;
   };
 
   return {
     getSnapshot: read,
-    set: (draft: AuthoringDraft) => {
+    set: (draft: TDraft & StateValue) => {
       if (path !== undefined) stateAdapter?.set(path, draft);
     },
     subscribe: (listener: () => void) => {
