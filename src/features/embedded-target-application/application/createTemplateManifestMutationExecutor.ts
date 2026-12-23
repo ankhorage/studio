@@ -20,6 +20,7 @@ import {
 } from '@ankhorage/templates/authoring';
 
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
+import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
 
 const TEMPLATE_MUTATION_PREFIX = 'templates.manifest.';
 
@@ -95,31 +96,16 @@ function applyThemeUpdate(manifest: AppManifest, payload: Readonly<Record<string
   return result.status === 'updated' ? result.manifest : undefined;
 }
 
-/*** Check the resolved event payload shape; Templates and Structure still validate its path and value. */
+/*** Check the Theme identity and path beside the shared mutation payload shape. */
 function isThemeMutationRequest(
   value: Readonly<Record<string, unknown>>,
 ): value is Readonly<Record<string, unknown>> & AnkhAuthoringThemeMutationRequest {
-  if (
-    typeof value.themeId !== 'string' ||
-    !isStringList(value.path) ||
-    !isStringList(value.pathPrefix)
-  )
-    return false;
-  if (value.kind === 'set') return value.value !== undefined;
-  if (value.kind === 'unset') return true;
-  if (value.kind === 'rename-key')
-    return typeof value.fromKey === 'string' && typeof value.toKey === 'string';
   return (
-    value.kind === 'move-ordered-list-item' &&
-    Array.isArray(value.expectedList) &&
-    isSafeInteger(value.sourceIndex) &&
-    isSafeInteger(value.destinationIndex)
+    typeof value.themeId === 'string' &&
+    Array.isArray(value.pathPrefix) &&
+    value.pathPrefix.every((entry) => typeof entry === 'string') &&
+    isStructureMutationPayload(value)
   );
-}
-
-/*** Accept only string segments as a serialized Structure path. */
-function isStringList(value: unknown): value is readonly string[] {
-  return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 }
 
 /*** Delegate a screen insert or replacement to Templates after checking its serializable identity. */

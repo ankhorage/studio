@@ -1,10 +1,13 @@
 import type { AppManifest } from '@ankhorage/contracts';
 import {
+  type AnkhAuthoringDraftContext,
   createAnkhAuthoringConfiguration,
   resolveManifestUiNode,
 } from '@ankhorage/templates/authoring';
 
+import { NODE_MUTATION_CAPABILITIES } from '../constants/authoringMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
+import { createAuthoringBindingCapabilities } from './createAuthoringBindingCapabilities';
 
 const AUTHORING_STATE_PREFIX = ['workspace', 'authoring'] as const;
 
@@ -15,6 +18,7 @@ export function createLiveAuthoringConfiguration(
   revisionId: string,
   target: { readonly nodeId?: string; readonly screenId?: string } = {},
   hasEditAuthority = false,
+  draft?: AnkhAuthoringDraftContext,
 ) {
   const screen = resolveAuthoringScreen(manifest, target);
   const node = resolveAuthoringNode(manifest, target);
@@ -36,7 +40,10 @@ export function createLiveAuthoringConfiguration(
     mediaManifest: manifest,
     ...(hasEditAuthority
       ? {
-          mutationCapabilities: { theme: THEME_MUTATION_CAPABILITY },
+          mutationCapabilities: {
+            ...NODE_MUTATION_CAPABILITIES,
+            theme: THEME_MUTATION_CAPABILITY,
+          },
           mutationContext: {
             input: {
               projectId: { kind: 'literal' as const, value: projectId },
@@ -64,6 +71,15 @@ export function createLiveAuthoringConfiguration(
     },
     theme,
     ...(node === undefined ? {} : { uiNode: node.node }),
+    ...(!hasEditAuthority || node === undefined
+      ? {}
+      : {
+          authoringInputs: {
+            bindingCapabilities: createAuthoringBindingCapabilities(manifest),
+            screenId: node.screenId,
+            ...(draft === undefined ? {} : { draft }),
+          },
+        }),
   });
   return configuration;
 }
