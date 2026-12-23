@@ -10,7 +10,7 @@
         "@ankhorage/contracts": "^29.27.1",
         "@ankhorage/expo-runtime": "^11.1.13",
         "@ankhorage/navigator": "^3.14.3",
-        "@ankhorage/permissions": "^0.4.16",
+        "@ankhorage/permissions": "^0.4.17",
         "@ankhorage/projects": "^1.9.0",
         "@ankhorage/runtime": "^6.8.0",
         "@ankhorage/state-legend": "^0.2.15",
@@ -88,7 +88,7 @@
 
     "@ankhorage/navigator": ["@ankhorage/navigator@3.14.3", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.26.1", "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "@react-native-vector-icons/fontawesome": "^13.1.4 || ^14.0.0", "@react-native-vector-icons/fontawesome5": "^13.1.3 || ^14.0.0", "@react-native-vector-icons/fontawesome6": "^13.1.3 || ^14.0.0", "@react-native-vector-icons/ionicons": "^13.1.3 || ^14.0.0", "@react-native-vector-icons/material-design-icons": "^13.1.3 || ^14.0.0", "@react-navigation/bottom-tabs": "^7.22.1", "@react-navigation/drawer": "^7.14.6", "@react-navigation/native": "^7.5.3", "@react-navigation/native-stack": "^7.21.2", "expo-router": ">=57.0.0 <59.0.0", "react": "19.2.3 || 19.3.0", "react-dom": "19.2.3 || 19.3.0", "react-native": "0.86.x || 0.88.x", "react-native-gesture-handler": ">=2.0.0", "react-native-pager-view": "10.0.3", "react-native-reanimated": ">=2.0.0", "react-native-safe-area-context": "~5.7.0 || ~5.10.0 || ~5.11.0", "react-native-screens": ">=4.0.0", "react-native-tab-view": "^4.3.2", "react-native-web": "~0.21.3", "react-native-worklets": "*" }, "optionalPeers": ["react-native-gesture-handler", "react-native-pager-view", "react-native-tab-view", "react-native-worklets"] }, "sha512-htUsvlGkOUfc327AQ1C01PZDFNbWB1X8TdVVZ4r2eYNB4Kmt92kyHQ13NIVJRL66p0Mrjq92L4mwZP+PkJSibQ=="],
 
-    "@ankhorage/permissions": ["@ankhorage/permissions@0.4.16", "", { "dependencies": { "@ankhorage/ankh": "^0.13.7", "@ankhorage/contracts": "^29.27.0" }, "peerDependencies": { "react": ">=18.2.0 || >=19.0.0" } }, "sha512-tNSknwf51ZM6WIw+OUjjUNbd4gW1cvhvUmesWor8QCoQCZVCkPpiT8uKFT/F5DSa53lfSyzOycMdMHmsWu+WxQ=="],
+    "@ankhorage/permissions": ["@ankhorage/permissions@0.4.17", "", { "dependencies": { "@ankhorage/ankh": "^0.13.7", "@ankhorage/contracts": "^29.27.1" }, "peerDependencies": { "react": ">=18.2.0 || >=19.0.0" } }, "sha512-xES0t4qV13VGj9CwEmvu9Pecg2+NYbAlWd9qEOQlVtQmpoM/NKH0sYhd026+enOxvDLBiXlR5G5s9sBVPTLNxQ=="],
 
     "@ankhorage/project-detector": ["@ankhorage/project-detector@0.3.6", "", { "dependencies": { "@ankhorage/capability": "^0.2.1", "@ankhorage/contracts": "^26.0.0", "@ankhorage/utility": "^0.8.0", "minimatch": "^10.2.6", "yaml": "^2.9.1" }, "peerDependencies": { "@ankhorage/ankh": "^0.12.0" }, "optionalPeers": ["@ankhorage/ankh"], "bin": { "project-detector": "dist/cli/runAsync.js" } }, "sha512-REfNjd4BQDzvDMHCEKpzxt7lz42z2fzkJSfGk/E3xnoVQw3SVD9PbxiylOPWyR7w3+X8jPuBYy1zwb/CtqZOyw=="],
 
@@ -2492,7 +2492,7 @@
 
     "@ankhorage/project-detector/@ankhorage/contracts/@ankhorage/utility": ["@ankhorage/utility@1.11.0", "", { "peerDependencies": { "fastify": "^5.12.5" }, "optionalPeers": ["fastify"] }, "sha512-SskvBXAdU1SNmyi4mWn0Dcv1ljzAVlTE3vcdHQaYiPBCONtLjCgfUFUHooBfKZBPvoM+o9848Yk+EJVTSy5vfA=="],
 
-    "@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/permissions": ["@ankhorage/permissions@0.4.16", "", { "dependencies": { "@ankhorage/ankh": "^0.13.7", "@ankhorage/contracts": "^29.27.0" }, "peerDependencies": { "react": ">=18.2.0 || >=19.0.0" } }, "sha512-tNSknwf51ZM6WIw+OUjjUNbd4gW1cvhvUmesWor8QCoQCZVCkPpiT8uKFT/F5DSa53lfSyzOycMdMHmsWu+WxQ=="],
+    "@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/permissions": ["@ankhorage/permissions@0.4.17", "", { "dependencies": { "@ankhorage/ankh": "^0.13.7", "@ankhorage/contracts": "^29.27.1" }, "peerDependencies": { "react": ">=18.2.0 || >=19.0.0" } }, "sha512-xES0t4qV13VGj9CwEmvu9Pecg2+NYbAlWd9qEOQlVtQmpoM/NKH0sYhd026+enOxvDLBiXlR5G5s9sBVPTLNxQ=="],
 
     "@ankhorage/projects/@ankhorage/expo-runtime/@ankhorage/structure": ["@ankhorage/structure@0.4.3", "", { "dependencies": { "@ankhorage/utility": "^1.14.0" }, "peerDependencies": { "typescript": "^6.0.3" }, "optionalPeers": ["typescript"] }, "sha512-1V0YeCJpS0oI+qeBGLQGCgspCORb0cEKvs8cxXhTUOjxZPDcSm0D6am2dJ9B9DfSEWM+IbJUVTgGscm5rdblvw=="],
 
