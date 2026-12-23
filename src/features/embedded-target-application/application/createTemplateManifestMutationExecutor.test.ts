@@ -12,8 +12,8 @@ const themeId = manifest.activeThemeId;
 const activeTheme = {
   id: themeId,
   name: 'Themed',
-  light: { harmony: 'analogous', primaryColor: '#2563eb' },
-  dark: { harmony: 'analogous', primaryColor: '#2563eb' },
+  light: { harmony: 'analogous', primaryColor: '#ffffff' },
+  dark: { harmony: 'analogous', primaryColor: '#000000' },
   recipes: {},
   tokens: {
     radii: { card: 8 },
@@ -28,6 +28,16 @@ const themedManifest = {
     ...manifest.themes,
     [themeId]: activeTheme,
   },
+} satisfies AppManifest;
+// Token references resolve only from a theme ZORA can compile; the colors above are not compilable.
+const tokenTheme = {
+  ...activeTheme,
+  light: { harmony: 'analogous', primaryColor: '#2563eb' },
+  dark: { harmony: 'analogous', primaryColor: '#2563eb' },
+} satisfies ThemeConfig;
+const tokenManifest = {
+  ...themedManifest,
+  themes: { ...themedManifest.themes, [themeId]: tokenTheme },
 } satisfies AppManifest;
 
 test('delegates supported Templates manifest mutations through the active project draft', async () => {
@@ -192,7 +202,7 @@ test('persists Card token references, not their values, and unsets back to inher
   ] as const) {
     const updated: AppManifest[] = [];
     await createExecutor(
-      themedManifest,
+      tokenManifest,
       updated,
     )(themeRequest({ path: [field], pathPrefix, value: reference }));
     const reloaded = parseAppManifest(JSON.parse(JSON.stringify(updated.at(-1))));
@@ -215,10 +225,10 @@ test('keeps a stale Card token reference until it is explicitly replaced or remo
   const pathPrefix = ['recipes', 'components', 'Card'];
   const recipe = ['themes', themeId, ...pathPrefix];
   const staleManifest = {
-    ...themedManifest,
+    ...tokenManifest,
     themes: {
       [themeId]: {
-        ...activeTheme,
+        ...tokenTheme,
         recipes: { components: { Card: { radius: 'retired' } } },
       },
     },
@@ -247,7 +257,7 @@ test('keeps a stale Card token reference until it is explicitly replaced or remo
 
 test('rejects unknown token references, pattern recipes and values outside the recipe options', async () => {
   const updated: AppManifest[] = [];
-  const execute = createExecutor(themedManifest, updated);
+  const execute = createExecutor(tokenManifest, updated);
   const card = ['recipes', 'components', 'Card'];
   const requests = [
     { path: ['radius'], pathPrefix: card, value: 'retired' },
@@ -261,6 +271,41 @@ test('rejects unknown token references, pattern recipes and values outside the r
     expect(await execute(themeRequest(mutation))).toMatchObject({ ok: false });
   }
   expect(updated).toEqual([]);
+});
+
+test('keeps choice recipes editable and token fields read-only when the theme cannot compile', async () => {
+  const card = ['recipes', 'components', 'Card'];
+  const button = ['recipes', 'components', 'Button'];
+  const recipes = { components: { Card: { padding: 'page', radius: 'retired' } } };
+
+  for (const primaryColor of ['#ffff00', '#ffffff', '#000000']) {
+    const mode = { harmony: 'analogous', primaryColor } as const;
+    const uncompilableManifest = {
+      ...themedManifest,
+      themes: { [themeId]: { ...activeTheme, dark: mode, light: mode, recipes } },
+    } satisfies AppManifest;
+    const updated: AppManifest[] = [];
+    const execute = createExecutor(uncompilableManifest, updated);
+
+    for (const [field, value] of [
+      ['padding', 'm'],
+      ['radius', 'card'],
+    ]) {
+      const request = themeRequest({ path: [field], pathPrefix: card, value });
+      expect(await execute(request)).toMatchObject({ ok: false });
+      expect(
+        await execute({ ...request, input: { ...request.input, kind: 'unset' } }),
+      ).toMatchObject({ ok: false });
+    }
+    expect(updated).toEqual([]);
+
+    expect(await execute(themeRequest({ path: ['size'], pathPrefix: button, value: 's' }))).toEqual(
+      { data: null, ok: true },
+    );
+    expect(
+      ['themes', themeId, 'recipes', 'components'].reduce<unknown>(readEntry, updated.at(-1)),
+    ).toEqual({ ...recipes.components, Button: { size: 's' } });
+  }
 });
 
 /*** Build one resolved Theme projection event as Runtime passes it to the host executor. */
