@@ -19,3 +19,10 @@ export const NODE_MUTATION_CAPABILITIES = {
   bindingPropUpsert: 'templates.manifest.binding.prop.upsert',
   instancePropertyUpdate: 'templates.manifest.instance-property.update',
 } as const;
+
+/** Published Templates UI tree operations the Studio host authorizes for the project manifest. */
+export const TREE_MUTATION_CAPABILITIES = {
+  nodeInsert: 'templates.manifest.node.insert',
+  nodeMove: 'templates.manifest.node.move',
+  nodeRemove: 'templates.manifest.node.remove',
+} as const;
