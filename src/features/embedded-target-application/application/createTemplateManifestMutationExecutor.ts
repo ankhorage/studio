@@ -6,9 +6,12 @@ import {
 } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import {
+  type AnkhAuthoringScreenMutationRequest,
   type AnkhAuthoringThemeMutationRequest,
   appendBindingEvent,
+  applyManifestScreenMutation,
   applyManifestThemeMutation,
+  createManifestScreenMutationInput,
   createManifestThemeMutationInput,
   moveBindingEvent,
   registerUrlMediaAsset,
@@ -23,6 +26,7 @@ import {
 } from '@ankhorage/templates/authoring';
 
 import { MEDIA_MUTATION_CAPABILITIES } from '../constants/authoringMutation';
+import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
 
@@ -85,7 +89,7 @@ function applyMutation(
                         ? applyBindingEventMove(manifest, payload)
                         : capability === THEME_MUTATION_CAPABILITY
                           ? applyThemeUpdate(manifest, payload)
-                          : undefined;
+                          : applyScreenDetailUpdate(manifest, capability, payload);
   return candidate === undefined || candidate === manifest || !parseAppManifest(candidate).ok
     ? undefined
     : candidate;
@@ -109,6 +113,44 @@ function applyMediaRemoval(manifest: AppManifest, payload: Readonly<Record<strin
   if (mediaId === undefined) return undefined;
   const result = removeMediaAsset(manifest, mediaId);
   return result.ok ? result.manifest : undefined;
+}
+
+/*** Delegate a screen-detail projection request to Templates through its matching host capability. */
+function applyScreenDetailUpdate(
+  manifest: AppManifest,
+  capability: string,
+  payload: Readonly<Record<string, unknown>>,
+) {
+  if (!isScreenMutationRequest(payload) || !isPermittedScreenProjection(capability, payload))
+    return undefined;
+  const result = applyManifestScreenMutation(manifest, createManifestScreenMutationInput(payload));
+  return result.status === 'updated' ? result.manifest : undefined;
+}
+
+/*** Check the screen identity and path beside the shared mutation payload shape. */
+function isScreenMutationRequest(
+  value: Readonly<Record<string, unknown>>,
+): value is Readonly<Record<string, unknown>> & AnkhAuthoringScreenMutationRequest {
+  return (
+    readString(value, 'screenId') !== undefined &&
+    Array.isArray(value.pathPrefix) &&
+    value.pathPrefix.every((entry) => typeof entry === 'string') &&
+    isStructureMutationPayload(value)
+  );
+}
+
+/*** Bind each screen capability to its own projection so neither can write through the other. */
+function isPermittedScreenProjection(
+  capability: string,
+  { path, pathPrefix }: AnkhAuthoringScreenMutationRequest,
+) {
+  if (capability === SCREEN_MUTATION_CAPABILITIES.screenMetadata)
+    return pathPrefix.length === 0 && path[0] !== 'requires';
+  return (
+    capability === SCREEN_MUTATION_CAPABILITIES.screenRequirements &&
+    pathPrefix.length === 1 &&
+    pathPrefix[0] === 'requires'
+  );
 }
 
 /*** Delegate a resolved Theme projection request for the draft's active theme to Templates. */
