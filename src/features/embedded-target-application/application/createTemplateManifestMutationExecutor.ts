@@ -1,6 +1,7 @@
 import {
   type AppManifest,
   type DataSourceDiagnostic,
+  MEDIA_ASSET_KINDS,
   parseAppManifest,
 } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
@@ -10,8 +11,10 @@ import {
   applyManifestThemeMutation,
   createManifestThemeMutationInput,
   moveBindingEvent,
+  registerUrlMediaAsset,
   removeBindingEvent,
   removeBindingProp,
+  removeMediaAsset,
   removeScreen,
   resolveManifestUiNode,
   updateManifestUiNodeProperty,
@@ -19,6 +22,7 @@ import {
   upsertScreen,
 } from '@ankhorage/templates/authoring';
 
+import { MEDIA_MUTATION_CAPABILITIES } from '../constants/authoringMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
 
@@ -59,28 +63,52 @@ function applyMutation(
   payload: Readonly<Record<string, unknown>>,
 ): AppManifest | undefined {
   const candidate =
-    capability === 'templates.manifest.screen.upsert'
-      ? applyScreenUpsert(manifest, payload)
-      : capability === 'templates.manifest.screen.remove'
-        ? applyScreenRemoval(manifest, payload)
-        : capability === 'templates.manifest.instance-property.update'
-          ? applyInstancePropertyUpdate(manifest, payload)
-          : capability === 'templates.manifest.binding.prop.upsert'
-            ? applyBindingPropUpsert(manifest, payload)
-            : capability === 'templates.manifest.binding.prop.remove'
-              ? applyBindingPropRemoval(manifest, payload)
-              : capability === 'templates.manifest.binding.event.append'
-                ? applyBindingEventAppend(manifest, payload)
-                : capability === 'templates.manifest.binding.event.remove'
-                  ? applyBindingEventRemoval(manifest, payload)
-                  : capability === 'templates.manifest.binding.event.move'
-                    ? applyBindingEventMove(manifest, payload)
-                    : capability === THEME_MUTATION_CAPABILITY
-                      ? applyThemeUpdate(manifest, payload)
-                      : undefined;
+    capability === MEDIA_MUTATION_CAPABILITIES.mediaUrlRegister
+      ? applyMediaUrlRegistration(manifest, payload)
+      : capability === MEDIA_MUTATION_CAPABILITIES.mediaRemove
+        ? applyMediaRemoval(manifest, payload)
+        : capability === 'templates.manifest.screen.upsert'
+          ? applyScreenUpsert(manifest, payload)
+          : capability === 'templates.manifest.screen.remove'
+            ? applyScreenRemoval(manifest, payload)
+            : capability === 'templates.manifest.instance-property.update'
+              ? applyInstancePropertyUpdate(manifest, payload)
+              : capability === 'templates.manifest.binding.prop.upsert'
+                ? applyBindingPropUpsert(manifest, payload)
+                : capability === 'templates.manifest.binding.prop.remove'
+                  ? applyBindingPropRemoval(manifest, payload)
+                  : capability === 'templates.manifest.binding.event.append'
+                    ? applyBindingEventAppend(manifest, payload)
+                    : capability === 'templates.manifest.binding.event.remove'
+                      ? applyBindingEventRemoval(manifest, payload)
+                      : capability === 'templates.manifest.binding.event.move'
+                        ? applyBindingEventMove(manifest, payload)
+                        : capability === THEME_MUTATION_CAPABILITY
+                          ? applyThemeUpdate(manifest, payload)
+                          : undefined;
   return candidate === undefined || candidate === manifest || !parseAppManifest(candidate).ok
     ? undefined
     : candidate;
+}
+
+/*** Delegate a URL media registration to Templates, which validates the URL and assigns identity. */
+function applyMediaUrlRegistration(
+  manifest: AppManifest,
+  payload: Readonly<Record<string, unknown>>,
+) {
+  const kind = MEDIA_ASSET_KINDS.find((entry) => entry === payload.kind);
+  const { name, url } = payload;
+  if (kind === undefined || typeof name !== 'string' || typeof url !== 'string') return undefined;
+  const result = registerUrlMediaAsset(manifest, { kind, name, url });
+  return result.ok ? result.manifest : undefined;
+}
+
+/*** Delegate removal to Templates, which rejects a missing or still-referenced media asset. */
+function applyMediaRemoval(manifest: AppManifest, payload: Readonly<Record<string, unknown>>) {
+  const mediaId = readString(payload, 'mediaId');
+  if (mediaId === undefined) return undefined;
+  const result = removeMediaAsset(manifest, mediaId);
+  return result.ok ? result.manifest : undefined;
 }
 
 /*** Delegate a resolved Theme projection request for the draft's active theme to Templates. */

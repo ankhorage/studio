@@ -1,6 +1,15 @@
 /** Studio's Edit-only host capability that applies one control mutation to a transient input draft. */
 export const DRAFT_MUTATION_CAPABILITY = 'studio.authoring.draft.update';
 
+/** Studio's Edit-only host capability that applies one control mutation to the URL media draft. */
+export const MEDIA_DRAFT_MUTATION_CAPABILITY = 'studio.authoring.media-draft.update';
+
+/** Published Templates Media Pool operations the Studio host authorizes for the project manifest. */
+export const MEDIA_MUTATION_CAPABILITIES = {
+  mediaRemove: 'templates.manifest.media.remove',
+  mediaUrlRegister: 'templates.manifest.media.url.register',
+} as const;
+
 /** Published Templates operations the Studio host authorizes for the selected node. */
 export const NODE_MUTATION_CAPABILITIES = {
   bindingEventAppend: 'templates.manifest.binding.event.append',

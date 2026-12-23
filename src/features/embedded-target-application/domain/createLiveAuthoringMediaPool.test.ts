@@ -1,6 +1,8 @@
 import type { AppManifest, UiNode } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
 
+import { createAuthoringMediaDraftContext } from './createAuthoringMediaDraftContext';
+import { createAuthoringMediaDraftPath } from './createAuthoringMediaDraftPath';
 import { createEmbeddedTargetNavigator } from './createEmbeddedTargetNavigator';
 import { createLiveAuthoringConfiguration } from './createLiveAuthoringConfiguration';
 import { isEmbeddedTargetAuthoringRoute } from './isEmbeddedTargetAuthoringRoute';
@@ -57,6 +59,21 @@ const manifestWithMedia = {
   },
 } satisfies AppManifest;
 
+const manifestWithUnusedMedia = {
+  ...manifest,
+  media: {
+    assets: {
+      ...manifestWithMedia.media.assets,
+      unused: {
+        id: 'unused',
+        kind: 'image',
+        name: 'Unused',
+        source: { kind: 'url', url: 'https://example.com/unused.png' },
+      },
+    },
+  },
+} satisfies AppManifest;
+
 test('delivers the media inventory, references and usage of the active manifest on /ankh/media', () => {
   const configuration = createLiveAuthoringConfiguration(
     manifestWithMedia,
@@ -95,6 +112,31 @@ test('delivers the Templates empty states for a manifest without media', () => {
   expect(findNode(configuration.screens.media, 'ankh-media-explorer').props?.emptyText).toBe(
     'The manifest media registry is empty.',
   );
+});
+
+test('offers media registration and unused removal under Edit authority without a selection', () => {
+  const mediaDraft = createAuthoringMediaDraftContext(
+    { kind: 'image', name: '', url: '' },
+    createAuthoringMediaDraftPath('project-1', 'revision-1'),
+  );
+  const configure = (hasEditAuthority: boolean) =>
+    createLiveAuthoringConfiguration(
+      manifestWithUnusedMedia,
+      'project-1',
+      'revision-1',
+      {},
+      hasEditAuthority,
+      undefined,
+      mediaDraft,
+    );
+
+  expect(
+    configure(true).authoringInputs.filter(({ operation }) => operation.startsWith('media')),
+  ).toEqual([
+    { availability: 'available', operation: 'mediaUrlRegister' },
+    { availability: 'available', name: 'unused', operation: 'mediaRemove' },
+  ]);
+  expect(configure(false).manifestMutationCapabilities).toEqual([]);
 });
 
 function findNode(screen: UiNode | undefined, id: string): UiNode {
