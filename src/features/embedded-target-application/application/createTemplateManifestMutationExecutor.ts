@@ -26,7 +26,10 @@ import {
 } from '@ankhorage/templates/authoring';
 
 import { MEDIA_MUTATION_CAPABILITIES } from '../constants/authoringMutation';
-import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
+import {
+  SCREEN_MUTATION_CAPABILITIES,
+  SCREEN_REMOVAL_CAPABILITY,
+} from '../constants/screenMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
 import { applyManifestScreenCreation } from './applyManifestScreenCreation';
@@ -89,7 +92,7 @@ function applyMutation(
         ? applyMediaRemoval(manifest, payload)
         : capability === 'templates.manifest.screen.upsert'
           ? applyScreenUpsert(manifest, payload)
-          : capability === 'templates.manifest.screen.remove'
+          : capability === SCREEN_REMOVAL_CAPABILITY
             ? applyScreenRemoval(manifest, payload)
             : capability === 'templates.manifest.instance-property.update'
               ? applyInstancePropertyUpdate(manifest, payload)

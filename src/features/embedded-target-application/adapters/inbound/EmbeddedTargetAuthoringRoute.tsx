@@ -9,12 +9,15 @@ import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
 import { Text } from '@ankhorage/zora';
 import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { ScreenManagement } from '@/features/screen-management/adapters/inbound/ScreenManagement';
+import { createScreenSelectionExecutor } from '@/features/screen-management/application/createScreenSelectionExecutor';
+import { composeScreenBrowser } from '@/features/screen-management/domain/composeScreenBrowser';
 import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 
 import { createAuthoringDraftExecutor } from '../../application/createAuthoringDraftExecutor';
 import { DRAFT_MUTATION_CAPABILITY } from '../../constants/authoringMutation';
+import { SCREEN_REMOVAL_CAPABILITY } from '../../constants/screenMutation';
 import { createAuthoringDraftContext } from '../../domain/createAuthoringDraftContext';
 import { createAuthoringDraftPath } from '../../domain/createAuthoringDraftPath';
 import { createAuthoringDraftSeeds } from '../../domain/createAuthoringDraftSeeds';
@@ -24,6 +27,7 @@ import { createAuthoringRouteParameters } from '../../domain/createAuthoringRout
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../../domain/reconcileAuthoringDraft';
 import { useAuthoringMediaDraft } from './useAuthoringMediaDraft';
+import { useAuthoringScreenDraft } from './useAuthoringScreenDraft';
 
 /*** Deliver one static Templates authoring route with the active Studio draft and scoped edit authority. */
 export function EmbeddedTargetAuthoringRoute({
@@ -40,6 +44,7 @@ export function EmbeddedTargetAuthoringRoute({
   const routeParameters = useAuthoringRouteParameters();
   const authoring = useAuthoringDraft(scope, authoringStateAdapter, routeParameters);
   const media = useAuthoringMediaDraft(scope, authoringStateAdapter, authoring.capabilityExecutor);
+  const creation = useAuthoringScreenDraft(scope, authoringStateAdapter, media.capabilityExecutor);
   if (projectId === undefined || revisionId === undefined) {
     return <Text>Live authoring is unavailable outside an active project revision.</Text>;
   }
@@ -51,28 +56,37 @@ export function EmbeddedTargetAuthoringRoute({
     scope.authoringExecutor !== undefined,
     authoring.draft,
     media.mediaDraft,
+    creation.screenDraft,
   );
   const route = configuration.routes.find(({ id }) => id === screenId);
   if (route === undefined) return <Text>{`Authoring route '${screenId}' is unavailable.`}</Text>;
-  if (screenId === 'screens') {
-    return (
-      <ScreenManagement
-        onSelectScreen={(selectedScreenId) => {
-          navigation.navigate(createAuthoringRouteName('screen-detail', manifest.navigator), {
-            screenId: selectedScreenId,
-          });
-        }}
-        scope={scope}
-      />
-    );
-  }
   const resolvedRoute = resolveExpoRouterRoute({
     id: route.id,
     parameters: createAuthoringRouteParameters(route.id),
     pathname: route.pathname,
   });
-  const delivery = resolveExpoAuthoringRouteDelivery(configuration, {
-    capabilityExecutor: media.capabilityExecutor,
+  const presented =
+    screenId === 'screens'
+      ? composeScreenBrowser(configuration, {
+          screenRegistry: manifest.screens,
+          ...(scope.authoringExecutor === undefined
+            ? {}
+            : { removal: { capability: SCREEN_REMOVAL_CAPABILITY, projectId, revisionId } }),
+        })
+      : configuration;
+  const delivery = resolveExpoAuthoringRouteDelivery(presented, {
+    capabilityExecutor:
+      screenId === 'screens'
+        ? createScreenSelectionExecutor({
+            baseExecutor: creation.capabilityExecutor,
+            onSelectScreen: (selectedScreenId) => {
+              navigation.navigate(createAuthoringRouteName('screen-detail', manifest.navigator), {
+                screenId: selectedScreenId,
+              });
+            },
+            screenRegistry: manifest.screens,
+          })
+        : creation.capabilityExecutor,
     componentRegistry: scope.registry,
     manifest,
     projectRevision: { projectId, revisionId },
@@ -82,10 +96,13 @@ export function EmbeddedTargetAuthoringRoute({
     stateAdapter: authoringStateAdapter,
   });
 
-  return delivery.status === 'available' ? (
-    <ExpoAuthoringRouteScreen delivery={delivery} />
+  if (delivery.status !== 'available') return <Text>{delivery.reason}</Text>;
+  const content = <ExpoAuthoringRouteScreen delivery={delivery} />;
+  // Native Carousel swipe recognition requires a gesture root, which the app shell does not provide.
+  return screenId === 'screens' ? (
+    <GestureHandlerRootView>{content}</GestureHandlerRootView>
   ) : (
-    <Text>{delivery.reason}</Text>
+    content
   );
 }
 

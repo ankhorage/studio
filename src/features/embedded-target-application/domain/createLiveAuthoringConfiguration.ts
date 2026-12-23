@@ -2,6 +2,7 @@ import type { AppManifest } from '@ankhorage/contracts';
 import {
   type AnkhAuthoringDraftContext,
   type AnkhAuthoringMediaDraftContext,
+  type AnkhAuthoringScreenDraftContext,
   createAnkhAuthoringConfiguration,
   resolveManifestUiNode,
 } from '@ankhorage/templates/authoring';
@@ -10,7 +11,10 @@ import {
   MEDIA_MUTATION_CAPABILITIES,
   NODE_MUTATION_CAPABILITIES,
 } from '../constants/authoringMutation';
-import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
+import {
+  SCREEN_CREATION_CAPABILITY,
+  SCREEN_MUTATION_CAPABILITIES,
+} from '../constants/screenMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { createAuthoringBindingCapabilities } from './createAuthoringBindingCapabilities';
 
@@ -29,6 +33,7 @@ export function createLiveAuthoringConfiguration(
   hasEditAuthority = false,
   draft?: AnkhAuthoringDraftContext,
   mediaDraft?: AnkhAuthoringMediaDraftContext,
+  screenDraft?: AnkhAuthoringScreenDraftContext,
 ) {
   const screen = resolveAuthoringScreen(manifest, target);
   const node = resolveAuthoringNode(manifest, target);
@@ -55,6 +60,7 @@ export function createLiveAuthoringConfiguration(
             ...NODE_MUTATION_CAPABILITIES,
             ...MEDIA_MUTATION_CAPABILITIES,
             ...SCREEN_MUTATION_CAPABILITIES,
+            screenCreate: SCREEN_CREATION_CAPABILITY,
             theme: THEME_MUTATION_CAPABILITY,
           },
           mutationContext: {
@@ -64,6 +70,7 @@ export function createLiveAuthoringConfiguration(
             },
           },
           ...(mediaDraft === undefined ? {} : { mediaDraft }),
+          ...(screenDraft === undefined ? {} : { screenDraft }),
         }
       : {}),
     screenRegistry: manifest.screens,
