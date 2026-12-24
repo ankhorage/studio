@@ -23,6 +23,11 @@ import type {
 type StudioResponse = Readonly<{ body: unknown; status?: number }>;
 type ProjectUpdateContext = Readonly<{ rootPath: string }>;
 type ReviewedPlan = Readonly<{ plan: ApmPlanResult; rootPath: string }>;
+type ApplyRequest = Readonly<
+  { permissions: ApmApplyPermissions } & (
+    { mode: 'resume'; operationId: string } | { mode: 'start'; planId: string }
+  )
+>;
 
 /*** Create Studio host handlers that compose the released APM lifecycle for an existing project. */
 export function createProjectUpdateOperationHandlers(access: StudioProjectAccess) {
@@ -43,29 +48,27 @@ export function createProjectUpdateOperationHandlers(access: StudioProjectAccess
         reviewedPlans.set(request.params.projectId, { plan: result, rootPath: context.rootPath });
         return { body: result };
       }),
-    'apm.apply': async (request: StudioApiRequest) =>
-      withProjectUpdateContextAsync(access, request, 'project-updates.apply', async (context) => {
-        const input = readApplyInput(
-          request.body,
-          reviewedPlans.get(request.params.projectId),
-          context.rootPath,
-        );
-        if (input === undefined) return invalidRequest();
-        const result = await applyProjectAsync(input);
-        return { body: result };
-      }),
+    'apm.apply': async (request: StudioApiRequest) => {
+      const input = readApplyInput(request.body);
+      if (input === undefined) return invalidRequest();
+      const action = input.mode === 'start' ? 'project-updates.apply' : 'project-updates.recover';
+      return withProjectUpdateContextAsync(access, request, action, async ({ rootPath }) => {
+        if (input.mode === 'resume') {
+          return { body: await applyProjectAsync({ ...input, rootPath }) };
+        }
+        const reviewed = reviewedPlans.get(request.params.projectId);
+        if (reviewed?.rootPath !== rootPath || reviewed.plan.id !== input.planId) {
+          return invalidRequest();
+        }
+        const { mode, permissions } = input;
+        return { body: await applyProjectAsync({ mode, permissions, plan: reviewed.plan }) };
+      });
+    },
     'apm.verify': async (request: StudioApiRequest) =>
       withProjectUpdateContextAsync(access, request, 'project-updates.verify', async (context) => {
         const operationId = readOperationId(request.body);
         if (operationId === undefined) return invalidRequest();
         const result = await verifyProjectAsync({ operationId, rootPath: context.rootPath });
-        return { body: result };
-      }),
-    'apm.recover': async (request: StudioApiRequest) =>
-      withProjectUpdateContextAsync(access, request, 'project-updates.recover', async (context) => {
-        const input = readRecoveryInput(request.body, context.rootPath);
-        if (input === undefined) return invalidRequest();
-        const result = await applyProjectAsync(input);
         return { body: result };
       }),
   };
@@ -161,34 +164,18 @@ function isPlanPolicy(value: unknown): value is ApmPlanPolicyInput {
   );
 }
 
-/*** Read a reviewed start input by its host-held identity, never from a caller-supplied executable descriptor. */
-function readApplyInput(
-  value: unknown,
-  reviewed: ReviewedPlan | undefined,
-  rootPath: string,
-): Readonly<{ mode: 'start'; permissions: ApmApplyPermissions; plan: ApmPlanResult }> | undefined {
-  if (!isRecord(value) || !hasOnlyKeys(value, ['permissions', 'planId'])) return undefined;
-  if (!isApplyPermissions(value.permissions) || !isNonBlankString(value.planId)) return undefined;
-  return reviewed?.rootPath === rootPath && reviewed.plan.id === value.planId
-    ? { mode: 'start', permissions: value.permissions, plan: reviewed.plan }
-    : undefined;
-}
-
-/*** Read a durable recovery input without exposing a filesystem root to the caller. */
-function readRecoveryInput(
-  value: unknown,
-  rootPath: string,
-):
-  | Readonly<{
-      mode: 'resume';
-      operationId: string;
-      permissions: ApmApplyPermissions;
-      rootPath: string;
-    }>
-  | undefined {
-  if (!isRecord(value) || !hasOnlyKeys(value, ['operationId', 'permissions'])) return undefined;
-  return isApplyPermissions(value.permissions) && isNonBlankString(value.operationId)
-    ? { mode: 'resume', operationId: value.operationId, permissions: value.permissions, rootPath }
+/*** Read one explicitly discriminated start or resume request; neither accepts a plan or a root. */
+function readApplyInput(value: unknown): ApplyRequest | undefined {
+  if (!isRecord(value) || !isApplyPermissions(value.permissions)) return undefined;
+  const { mode, operationId, permissions, planId } = value;
+  if (mode === 'start') {
+    return hasOnlyKeys(value, ['mode', 'permissions', 'planId']) && isNonBlankString(planId)
+      ? { mode, permissions, planId }
+      : undefined;
+  }
+  if (mode !== 'resume') return undefined;
+  return hasOnlyKeys(value, ['mode', 'operationId', 'permissions']) && isNonBlankString(operationId)
+    ? { mode, operationId, permissions }
     : undefined;
 }
 

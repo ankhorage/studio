@@ -77,7 +77,7 @@ const manifest: AppManifest = {
               'templates.list': {
                 id: 'templates.list',
                 protocol: 'http',
-                intent: 'read',
+                intent: 'action',
                 method: 'GET',
                 path: '/templates',
                 request: {
@@ -127,7 +127,7 @@ const manifest: AppManifest = {
               'templates.inspect': {
                 id: 'templates.inspect',
                 protocol: 'http',
-                intent: 'read',
+                intent: 'action',
                 method: 'GET',
                 path: '/templates/:category/:slug',
                 request: {
@@ -528,7 +528,7 @@ const manifest: AppManifest = {
               'apm.status': {
                 id: 'apm.status',
                 protocol: 'http',
-                intent: 'read',
+                intent: 'action',
                 method: 'GET',
                 path: '/projects/:projectId/updates/status',
                 request: {
@@ -675,47 +675,6 @@ const manifest: AppManifest = {
               },
             },
           },
-          'project-update-recover': {
-            id: 'project-update-recover',
-            kind: 'http',
-            path: '/projects/:projectId/updates/recover',
-            operations: {
-              'apm.recover': {
-                id: 'apm.recover',
-                protocol: 'http',
-                intent: 'action',
-                method: 'POST',
-                path: '/projects/:projectId/updates/recover',
-                request: {
-                  contentType: 'application/json',
-                  parameters: [
-                    {
-                      name: 'projectId',
-                      location: 'path',
-                      required: true,
-                      schema: {
-                        type: 'string',
-                      },
-                    },
-                    {
-                      name: 'body',
-                      location: 'body',
-                      required: true,
-                      schema: {
-                        type: 'object',
-                      },
-                    },
-                  ],
-                },
-                response: {
-                  status: 200,
-                  schema: {
-                    type: 'object',
-                  },
-                },
-              },
-            },
-          },
         },
         schemas: {
           TemplateSelector: {
@@ -814,6 +773,10 @@ const manifest: AppManifest = {
             operationId: 'templates.list',
             capability: 'templates.list',
           },
+          'templates.inspect': {
+            operationId: 'templates.inspect',
+            capability: 'templates.inspect',
+          },
           'projects.list': {
             operationId: 'projects.list',
             capability: 'projects.list',
@@ -865,10 +828,6 @@ const manifest: AppManifest = {
           'apm.verify': {
             operationId: 'apm.verify',
             capability: 'apm.verify',
-          },
-          'apm.recover': {
-            operationId: 'apm.recover',
-            capability: 'apm.apply',
           },
         },
       },

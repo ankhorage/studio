@@ -64,7 +64,7 @@ function ProjectPackageUpdater({ projectId }: Readonly<{ projectId: string }>) {
   const applyAsync = useCallback(async () => {
     if (state.planId === undefined || !state.reviewed || !isExecutablePlan(state.plan)) return;
     const result = await executeAsync('api.studio-workspace.apm.apply', {
-      body: { permissions: state.permissions, planId: state.planId },
+      body: { mode: 'start', permissions: state.permissions, planId: state.planId },
       projectId,
     });
     setState((current) => {
@@ -84,8 +84,8 @@ function ProjectPackageUpdater({ projectId }: Readonly<{ projectId: string }>) {
 
   const recoverAsync = useCallback(async () => {
     if (state.operationId.trim() === '') return;
-    const result = await executeAsync('api.studio-workspace.apm.recover', {
-      body: { operationId: state.operationId, permissions: state.permissions },
+    const result = await executeAsync('api.studio-workspace.apm.apply', {
+      body: { mode: 'resume', operationId: state.operationId, permissions: state.permissions },
       projectId,
     });
     setState((current) =>

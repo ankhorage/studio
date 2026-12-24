@@ -45,7 +45,7 @@ const studioApiDefinition = {
         'templates.inspect': {
           id: 'templates.inspect',
           protocol: 'http',
-          intent: 'read',
+          intent: 'action',
           method: 'GET',
         },
       },
@@ -151,7 +151,7 @@ const studioApiDefinition = {
       kind: 'http',
       path: '/projects/:projectId/updates/status',
       operations: {
-        'apm.status': { id: 'apm.status', protocol: 'http', intent: 'read', method: 'GET' },
+        'apm.status': { id: 'apm.status', protocol: 'http', intent: 'action', method: 'GET' },
       },
     },
     projectUpdatePlan: {
@@ -178,14 +178,6 @@ const studioApiDefinition = {
         'apm.verify': { id: 'apm.verify', protocol: 'http', intent: 'action', method: 'POST' },
       },
     },
-    projectUpdateRecover: {
-      id: 'project-update-recover',
-      kind: 'http',
-      path: '/projects/:projectId/updates/recover',
-      operations: {
-        'apm.recover': { id: 'apm.recover', protocol: 'http', intent: 'action', method: 'POST' },
-      },
-    },
   },
   handlers: {
     'templates.list': { operationId: 'templates.list', capability: 'templates.list' },
@@ -206,7 +198,6 @@ const studioApiDefinition = {
     'apm.plan': { operationId: 'apm.plan', capability: 'apm.plan' },
     'apm.apply': { operationId: 'apm.apply', capability: 'apm.apply' },
     'apm.verify': { operationId: 'apm.verify', capability: 'apm.verify' },
-    'apm.recover': { operationId: 'apm.recover', capability: 'apm.apply' },
   },
 } satisfies InternalRestApiDefinition;
 
