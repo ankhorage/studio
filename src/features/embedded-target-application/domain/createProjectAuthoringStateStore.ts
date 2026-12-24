@@ -18,6 +18,10 @@ export function createProjectAuthoringStateStore(
 
   return {
     getSnapshot: () => state,
+    setMode: (mode: EmbeddedTargetAuthoringState['mode']) => {
+      if (stateAdapter === undefined || paths === undefined) return;
+      stateAdapter.set(paths.mode, mode);
+    },
     setSelectedComponentId: (componentId: string | undefined) => {
       if (stateAdapter === undefined || paths === undefined) return;
       stateAdapter.set(paths.selectedComponentId, componentId ?? null);

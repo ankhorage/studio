@@ -20,3 +20,17 @@ test('keeps mode and selection isolated for each embedded project', () => {
   expect(secondProject.getSnapshot()).toEqual({ mode: 'preview', selectedComponentId: undefined });
   unsubscribe();
 });
+
+test('writes the chosen mode to the open project only', () => {
+  const stateAdapter = createRuntimeMemoryStateAdapter();
+  const store = createProjectAuthoringStateStore(stateAdapter, 'first-project');
+  const unsubscribe = store.subscribe(() => undefined);
+
+  store.setMode('edit');
+
+  expect(store.getSnapshot().mode).toBe('edit');
+  expect(createProjectAuthoringStateStore(stateAdapter, 'second-project').getSnapshot().mode).toBe(
+    'preview',
+  );
+  unsubscribe();
+});

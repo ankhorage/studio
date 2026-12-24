@@ -1692,64 +1692,21 @@
         },
         "children": [
           {
-            "id": "studio-project-master-detail",
-            "type": "MasterDetail",
+            "id": "studio-editor-header",
+            "type": "View",
             "props": {
-              "activePane": "detail",
-              "desktopMode": "split",
-              "masterWidth": 30,
-              "detailScroll": false
+              "direction": "row",
+              "wrap": "wrap",
+              "align": "center",
+              "justify": "space-between",
+              "gap": "m"
             },
             "children": [
               {
-                "id": "workspace-projects-pane",
+                "id": "studio-editor-title",
                 "type": "View",
                 "props": {
-                  "p": "md",
-                  "gap": "md"
-                },
-                "children": [
-                  {
-                    "id": "workspace-projects-heading",
-                    "type": "Heading",
-                    "props": {
-                      "text": "Projects",
-                      "level": 2,
-                      "size": "h2"
-                    }
-                  },
-                  {
-                    "id": "workspace-projects-list",
-                    "type": "View",
-                    "repeat": {
-                      "source": {
-                        "capability": "api.studio-workspace.projects.list",
-                        "result": "projects"
-                      },
-                      "itemAlias": "project",
-                      "keyPath": "id"
-                    },
-                    "children": [
-                      {
-                        "id": "workspace-project-open",
-                        "type": "Button",
-                        "props": {
-                          "children": "Open project",
-                          "variant": "outline"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "workspace-application-pane",
-                "type": "View",
-                "props": {
-                  "flex": 1,
-                  "minHeight": 0,
-                  "p": "sm",
-                  "gap": "sm"
+                  "gap": "xs"
                 },
                 "children": [
                   {
@@ -1760,128 +1717,98 @@
                     }
                   },
                   {
-                    "id": "save-project",
-                    "type": "Button",
+                    "id": "studio-editor-heading",
+                    "type": "Heading",
                     "props": {
-                      "children": "Save and reload",
-                      "variant": "outline"
+                      "text": "Inline Editor",
+                      "level": 1,
+                      "size": "h3"
                     }
                   },
                   {
+                    "id": "studio-editor-description-frame",
+                    "type": "View",
+                    "props": {
+                      "when": {
+                        "base": false,
+                        "md": true
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "studio-editor-description",
+                        "type": "Text",
+                        "props": {
+                          "text": "Edit your app directly on the canvas."
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "studio-editor-actions",
+                "type": "View",
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "align": "center",
+                  "gap": "s"
+                },
+                "children": [
+                  {
                     "id": "workspace-authoring-mode",
-                    "type": "ButtonGroup",
-                    "props": {
-                      "gap": "sm"
-                    },
-                    "children": [
-                      {
-                        "id": "workspace-edit-mode",
-                        "type": "Button",
-                        "props": {
-                          "children": "Edit",
-                          "variant": "outline"
-                        }
-                      },
-                      {
-                        "id": "workspace-preview-mode",
-                        "type": "Button",
-                        "props": {
-                          "children": "Preview",
-                          "variant": "outline"
-                        }
-                      }
-                    ]
+                    "type": "StudioAuthoringMode"
                   },
                   {
-                    "id": "project-revision-history",
-                    "type": "Card",
+                    "id": "save-project",
+                    "type": "Button",
                     "props": {
-                      "title": "Revision history"
-                    },
-                    "children": [
-                      {
-                        "id": "project-revision-history-description",
-                        "type": "Text",
-                        "props": {
-                          "text": "Saved revisions are immutable. Restoring one creates a new revision."
-                        }
-                      },
-                      {
-                        "id": "project-revisions-list",
-                        "type": "View",
-                        "repeat": {
-                          "source": {
-                            "capability": "api.studio-workspace.projects.reload",
-                            "result": "projectHistory",
-                            "path": "revisions"
-                          },
-                          "itemAlias": "revision",
-                          "keyPath": "id"
-                        },
-                        "children": [
-                          {
-                            "id": "project-revision-row",
-                            "type": "View",
-                            "props": {
-                              "gap": "xs"
-                            },
-                            "children": [
-                              {
-                                "id": "project-revision-label",
-                                "type": "Text",
-                                "props": {
-                                  "text": "Saved revision"
-                                }
-                              },
-                              {
-                                "id": "project-revision-preview",
-                                "type": "Button",
-                                "props": {
-                                  "children": "Preview",
-                                  "variant": "outline"
-                                }
-                              },
-                              {
-                                "id": "project-revision-compare",
-                                "type": "Button",
-                                "props": {
-                                  "children": "Compare",
-                                  "variant": "outline"
-                                }
-                              },
-                              {
-                                "id": "project-revision-restore",
-                                "type": "Button",
-                                "props": {
-                                  "children": "Restore",
-                                  "variant": "outline"
-                                }
-                              },
-                              {
-                                "id": "project-revision-materialize",
-                                "type": "Button",
-                                "props": {
-                                  "children": "Materialize",
-                                  "variant": "outline"
-                                }
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "id": "project-comparison-label",
-                        "type": "Text",
-                        "props": {
-                          "text": "Choose two revisions to compare their canonical previews."
-                        }
-                      }
-                    ]
+                      "children": "Save and reload"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "studio-editor-workspace",
+            "type": "View",
+            "props": {
+              "flex": 1,
+              "minHeight": 0,
+              "minWidth": 0,
+              "direction": {
+                "base": "column",
+                "lg": "row"
+              },
+              "gap": "m"
+            },
+            "children": [
+              {
+                "id": "studio-editor-canvas",
+                "type": "View",
+                "props": {
+                  "accessibilityLabel": "Editor canvas",
+                  "flexGrow": {
+                    "base": 2,
+                    "lg": 1
                   },
-                  {
-                    "id": "package-updater",
-                    "type": "PackageUpdater"
+                  "flexShrink": 1,
+                  "flexBasis": 0,
+                  "minHeight": 0,
+                  "minWidth": 0,
+                  "direction": {
+                    "base": "column",
+                    "lg": "row"
                   },
+                  "gap": "s",
+                  "p": "s",
+                  "borderWidth": 1,
+                  "borderColor": "border",
+                  "radius": "l"
+                },
+                "children": [
                   {
                     "id": "embedded-target-application",
                     "type": "EmbeddedTargetApplication",
@@ -1907,6 +1834,189 @@
                       "minHeight": 0,
                       "resultSlot": "comparisonRevision"
                     }
+                  }
+                ]
+              },
+              {
+                "id": "studio-editor-tools",
+                "type": "View",
+                "props": {
+                  "accessibilityLabel": "Project tools",
+                  "flexGrow": {
+                    "base": 1,
+                    "lg": 0
+                  },
+                  "flexShrink": {
+                    "base": 1,
+                    "lg": 0
+                  },
+                  "flexBasis": {
+                    "base": 0,
+                    "lg": 320
+                  },
+                  "minHeight": 0,
+                  "minWidth": 0
+                },
+                "children": [
+                  {
+                    "id": "studio-editor-tools-scroll",
+                    "type": "ScrollView",
+                    "props": {
+                      "flex": 1,
+                      "minHeight": 0
+                    },
+                    "children": [
+                      {
+                        "id": "studio-editor-tools-content",
+                        "type": "View",
+                        "props": {
+                          "gap": "m"
+                        },
+                        "children": [
+                          {
+                            "id": "workspace-projects-pane",
+                            "type": "Card",
+                            "props": {
+                              "title": "Projects",
+                              "compact": true
+                            },
+                            "children": [
+                              {
+                                "id": "workspace-projects-list",
+                                "type": "View",
+                                "repeat": {
+                                  "source": {
+                                    "capability": "api.studio-workspace.projects.list",
+                                    "result": "projects"
+                                  },
+                                  "itemAlias": "project",
+                                  "keyPath": "id"
+                                },
+                                "children": [
+                                  {
+                                    "id": "workspace-project-open",
+                                    "type": "Button",
+                                    "props": {
+                                      "children": "Open project",
+                                      "variant": "outline",
+                                      "size": "s"
+                                    }
+                                  }
+                                ],
+                                "props": {
+                                  "gap": "xs"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "project-revision-history",
+                            "type": "Card",
+                            "props": {
+                              "title": "Revision history"
+                            },
+                            "children": [
+                              {
+                                "id": "project-revision-history-description",
+                                "type": "Text",
+                                "props": {
+                                  "text": "Saved revisions are immutable. Restoring one creates a new revision."
+                                }
+                              },
+                              {
+                                "id": "project-revisions-list",
+                                "type": "View",
+                                "repeat": {
+                                  "source": {
+                                    "capability": "api.studio-workspace.projects.reload",
+                                    "result": "projectHistory",
+                                    "path": "revisions"
+                                  },
+                                  "itemAlias": "revision",
+                                  "keyPath": "id"
+                                },
+                                "children": [
+                                  {
+                                    "id": "project-revision-row",
+                                    "type": "View",
+                                    "props": {
+                                      "gap": "xs"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "project-revision-label",
+                                        "type": "Text",
+                                        "props": {
+                                          "text": "Saved revision"
+                                        }
+                                      },
+                                      {
+                                        "id": "project-revision-actions",
+                                        "type": "View",
+                                        "props": {
+                                          "direction": "row",
+                                          "wrap": "wrap",
+                                          "gap": "xs"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "project-revision-preview",
+                                            "type": "Button",
+                                            "props": {
+                                              "children": "Preview",
+                                              "variant": "outline",
+                                              "size": "s"
+                                            }
+                                          },
+                                          {
+                                            "id": "project-revision-compare",
+                                            "type": "Button",
+                                            "props": {
+                                              "children": "Compare",
+                                              "variant": "outline",
+                                              "size": "s"
+                                            }
+                                          },
+                                          {
+                                            "id": "project-revision-restore",
+                                            "type": "Button",
+                                            "props": {
+                                              "children": "Restore",
+                                              "variant": "outline",
+                                              "size": "s"
+                                            }
+                                          },
+                                          {
+                                            "id": "project-revision-materialize",
+                                            "type": "Button",
+                                            "props": {
+                                              "children": "Materialize",
+                                              "variant": "outline",
+                                              "size": "s"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "project-comparison-label",
+                                "type": "Text",
+                                "props": {
+                                  "text": "Choose two revisions to compare their canonical previews."
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "package-updater",
+                            "type": "PackageUpdater"
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -3099,86 +3209,6 @@
                       "path": "id"
                     }
                   }
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    "workspace-edit-mode": {
-      "componentId": "workspace-edit-mode",
-      "events": {
-        "press": [
-          {
-            "target": {
-              "capability": "state.set",
-              "input": {
-                "path": {
-                  "kind": "array",
-                  "items": [
-                    {
-                      "kind": "literal",
-                      "value": "workspace"
-                    },
-                    {
-                      "kind": "literal",
-                      "value": "authoring"
-                    },
-                    {
-                      "capability": "api.studio-workspace.projects.read",
-                      "result": "openProject",
-                      "path": "id"
-                    },
-                    {
-                      "kind": "literal",
-                      "value": "mode"
-                    }
-                  ]
-                },
-                "value": {
-                  "kind": "literal",
-                  "value": "edit"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    "workspace-preview-mode": {
-      "componentId": "workspace-preview-mode",
-      "events": {
-        "press": [
-          {
-            "target": {
-              "capability": "state.set",
-              "input": {
-                "path": {
-                  "kind": "array",
-                  "items": [
-                    {
-                      "kind": "literal",
-                      "value": "workspace"
-                    },
-                    {
-                      "kind": "literal",
-                      "value": "authoring"
-                    },
-                    {
-                      "capability": "api.studio-workspace.projects.read",
-                      "result": "openProject",
-                      "path": "id"
-                    },
-                    {
-                      "kind": "literal",
-                      "value": "mode"
-                    }
-                  ]
-                },
-                "value": {
-                  "kind": "literal",
-                  "value": "preview"
                 }
               }
             }
