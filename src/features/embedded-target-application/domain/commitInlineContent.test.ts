@@ -13,12 +13,12 @@ test('commits an inline edit immutably through the Templates mutation', () => {
 
   expect(updated).toBeDefined();
   expect(resolveInlineContentSlot(updated ?? manifest, target)?.value).toBe('Start project');
-  expect(resolveInlineContentSlot(manifest, target)?.value).toBe('Create project');
+  expect(resolveInlineContentSlot(manifest, target)?.value).toBe('Use template');
 });
 
 test('returns the same manifest for an unchanged value and rejects stale targets', () => {
   expect(
-    commitInlineContent(manifest, { nodeId: 'create-project', screenId }, 'Create project'),
+    commitInlineContent(manifest, { nodeId: 'create-project', screenId }, 'Use template'),
   ).toBe(manifest);
   expect(commitInlineContent(manifest, { nodeId: 'missing', screenId }, 'x')).toBeUndefined();
 });

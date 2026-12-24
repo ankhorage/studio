@@ -1,4 +1,6 @@
+import type { UiNode } from '@ankhorage/contracts';
 import { createRuntimeMemoryStateAdapter, resolveBindingInputMapSync } from '@ankhorage/runtime';
+import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import { expect, test } from 'bun:test';
 
 import manifest from './ankh.manifest';
@@ -124,21 +126,22 @@ test('composes the Projects and Templates owner data into the workspace catalog'
     { capability: 'api.studio-workspace.templates.list', result: 'templates' },
     { capability: 'api.studio-workspace.projects.list', result: 'projects' },
   ]);
-  const workspacePane = workspace.root.children?.[0]?.children?.[0];
-  const templatesCard = workspacePane?.children?.find(({ id }) => id === 'templates-card');
-  const templateRail = templatesCard?.children?.[0];
-  expect(templateRail).toMatchObject({
-    id: 'templates-rail',
-    type: 'ContentRail',
-  });
-  expect(templateRail?.children?.[0]).toMatchObject({
-    id: 'templates-list',
+  expect(findNode(workspace.root, 'templates-rail')).toMatchObject({
     repeat: {
       itemAlias: 'template',
       keyPath: 'slug',
       source: { capability: 'api.studio-workspace.templates.list', result: 'templates' },
     },
-    type: 'View',
+    type: 'ContentRail',
+    children: [{ id: 'template-card' }],
+  });
+  expect(findNode(workspace.root, 'projects-list')).toMatchObject({
+    repeat: {
+      itemAlias: 'project',
+      keyPath: 'id',
+      source: { capability: 'api.studio-workspace.projects.list', result: 'projects' },
+    },
+    type: 'Grid',
   });
   expect(bindings['template-card'].props).toEqual({
     description: {
@@ -180,8 +183,7 @@ test('composes the Projects and Templates owner data into the workspace catalog'
       result: 'templatePreview',
     },
   });
-  expect(workspace.root.children?.[0]?.children?.[1]?.children?.at(-1)).toMatchObject({
-    id: 'template-artifact-preview',
+  expect(findNode(workspace.root, 'template-artifact-preview')).toMatchObject({
     props: { preview: true, resultSlot: 'templatePreview' },
     type: 'EmbeddedTargetApplication',
   });
@@ -204,10 +206,10 @@ test('searches published templates and persists only the selected project identi
 
   const bindings = manifest.dataBindings;
   if (bindings === undefined) throw new Error('Expected workspace data bindings.');
-  expect(bindings['template-search'].events?.changeText[1]).toEqual({
+  expect(bindings['template-search'].events?.valueChange[1]).toEqual({
     target: {
       capability: 'api.studio-workspace.templates.list',
-      input: { query: { capability: 'textInput.changeText', path: 'payload.value' } },
+      input: { query: { capability: 'searchInput.valueChange', path: 'payload.value' } },
       result: 'templates',
     },
   });
@@ -392,3 +394,53 @@ test('uses the loaded manifest after a revision change while retaining the stale
     ok: true,
   });
 });
+
+test('binds workspace events only to events the published components emit', () => {
+  const workspace = manifest.screens['studio-workspace'];
+  const undeclared = Object.entries(manifest.dataBindings ?? {}).flatMap(([nodeId, binding]) => {
+    const node = findNode(workspace.root, nodeId);
+    if (node === undefined) return [];
+    const declared = Object.keys(
+      Object.entries(ZORA_COMPONENT_META).find(([type]) => type === node.type)?.[1].events ?? {},
+    );
+    return Object.keys(binding.events ?? {})
+      .filter((event) => !declared.includes(event))
+      .map((event) => `${nodeId}.${event}`);
+  });
+
+  expect(undeclared).toEqual([]);
+});
+
+test('switches between the Projects and Templates tabs through workspace state', () => {
+  const bindings = manifest.dataBindings;
+  if (bindings === undefined) throw new Error('Expected workspace data bindings.');
+
+  for (const nodeId of [
+    'workspace-create-project',
+    'workspace-open-templates',
+    'choose-template',
+  ]) {
+    expect(new Map(Object.entries(bindings)).get(nodeId)?.events?.press).toEqual([
+      {
+        target: {
+          capability: 'state.set',
+          input: {
+            path: { kind: 'literal', value: 'workspaceView' },
+            value: { kind: 'literal', value: 'templates' },
+          },
+        },
+      },
+    ]);
+  }
+  expect(bindings['workspace-tabs'].props?.value.value).toEqual({
+    fallback: { kind: 'literal', value: 'projects' },
+    kind: 'fallback',
+    value: { capability: 'state.workspaceView' },
+  });
+});
+
+/*** Find one authored node anywhere below a screen root. */
+function findNode(node: UiNode, id: string): UiNode | undefined {
+  if (node.id === id) return node;
+  return node.children?.map((child) => findNode(child, id)).find((found) => found !== undefined);
+}
