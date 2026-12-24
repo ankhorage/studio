@@ -26,7 +26,7 @@
     "@ankhorage/expo-runtime": "^11.1.15",
     "@ankhorage/navigator": "^3.14.7",
     "@ankhorage/permissions": "^0.4.20",
-    "@ankhorage/projects": "^1.9.0",
+    "@ankhorage/projects": "^1.9.1",
     "@ankhorage/runtime": "^6.8.2",
     "@ankhorage/state-legend": "^0.2.18",
     "@ankhorage/store": "^0.2.0",
