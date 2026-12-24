@@ -86,6 +86,22 @@
                       "schema": {
                         "type": "string"
                       }
+                    },
+                    {
+                      "name": "category",
+                      "location": "query",
+                      "required": false,
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "distinct",
+                      "location": "query",
+                      "required": false,
+                      "schema": {
+                        "type": "string"
+                      }
                     }
                   ]
                 },
@@ -191,6 +207,18 @@
                 "intent": "read",
                 "method": "GET",
                 "path": "/projects",
+                "request": {
+                  "parameters": [
+                    {
+                      "name": "query",
+                      "location": "query",
+                      "required": false,
+                      "schema": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
                 "response": {
                   "status": 200,
                   "schema": {
@@ -881,10 +909,45 @@
       "dataLoaders": [
         {
           "capability": "api.studio-workspace.templates.list",
+          "input": {
+            "query": {
+              "kind": "state",
+              "path": {
+                "kind": "literal",
+                "value": "templateSearch"
+              }
+            },
+            "category": {
+              "kind": "state",
+              "path": {
+                "kind": "literal",
+                "value": "templateCategory"
+              }
+            }
+          },
           "result": "templates"
         },
         {
+          "capability": "api.studio-workspace.templates.list",
+          "input": {
+            "distinct": {
+              "kind": "literal",
+              "value": "category"
+            }
+          },
+          "result": "templateCategories"
+        },
+        {
           "capability": "api.studio-workspace.projects.list",
+          "input": {
+            "query": {
+              "kind": "state",
+              "path": {
+                "kind": "literal",
+                "value": "projectSearch"
+              }
+            }
+          },
           "result": "projects"
         }
       ],
@@ -1009,6 +1072,14 @@
                           "gap": "l"
                         },
                         "children": [
+                          {
+                            "id": "project-search",
+                            "type": "SearchInput",
+                            "props": {
+                              "placeholder": "Search projects by name",
+                              "value": ""
+                            }
+                          },
                           {
                             "id": "projects-list",
                             "type": "Grid",
@@ -1271,6 +1342,33 @@
                             }
                           },
                           {
+                            "id": "template-category-filter",
+                            "type": "View",
+                            "props": {
+                              "direction": "row",
+                              "gap": "s",
+                              "wrap": "wrap",
+                              "align": "center"
+                            },
+                            "children": [
+                              {
+                                "id": "template-category-all",
+                                "type": "Chip",
+                                "props": {
+                                  "children": "All categories",
+                                  "selected": true
+                                }
+                              },
+                              {
+                                "id": "template-categories",
+                                "type": "ChipGroup",
+                                "props": {
+                                  "items": []
+                                }
+                              }
+                            ]
+                          },
+                          {
                             "id": "template-picker-body",
                             "type": "View",
                             "props": {
@@ -1341,7 +1439,7 @@
                                           "id": "templates-empty",
                                           "type": "Text",
                                           "props": {
-                                            "text": "No published templates are currently available.",
+                                            "text": "No published templates match the current search and category.",
                                             "variant": "caption"
                                           }
                                         }
@@ -2091,6 +2189,13 @@
                 "query": {
                   "capability": "searchInput.valueChange",
                   "path": "payload.value"
+                },
+                "category": {
+                  "kind": "state",
+                  "path": {
+                    "kind": "literal",
+                    "value": "templateCategory"
+                  }
                 }
               },
               "result": "templates"
@@ -2452,7 +2557,16 @@
             },
             "target": {
               "capability": "api.studio-workspace.projects.list",
-              "result": "projects"
+              "result": "projects",
+              "input": {
+                "query": {
+                  "kind": "state",
+                  "path": {
+                    "kind": "literal",
+                    "value": "projectSearch"
+                  }
+                }
+              }
             }
           },
           {
@@ -2546,7 +2660,16 @@
           {
             "target": {
               "capability": "api.studio-workspace.projects.list",
-              "result": "projects"
+              "result": "projects",
+              "input": {
+                "query": {
+                  "kind": "state",
+                  "path": {
+                    "kind": "literal",
+                    "value": "projectSearch"
+                  }
+                }
+              }
             }
           },
           {
@@ -3196,6 +3319,225 @@
           "value": {
             "capability": "context.project",
             "path": "name"
+          }
+        }
+      }
+    },
+    "template-categories": {
+      "componentId": "template-categories",
+      "props": {
+        "items": {
+          "value": {
+            "kind": "project",
+            "source": {
+              "capability": "api.studio-workspace.templates.list",
+              "result": "templateCategories"
+            },
+            "fields": {
+              "value": "category",
+              "label": "category"
+            }
+          }
+        },
+        "value": {
+          "value": {
+            "kind": "fallback",
+            "value": {
+              "capability": "state.templateCategory"
+            },
+            "fallback": {
+              "kind": "literal",
+              "value": ""
+            }
+          }
+        }
+      },
+      "events": {
+        "valueChange": [
+          {
+            "target": {
+              "capability": "state.set",
+              "input": {
+                "path": {
+                  "kind": "literal",
+                  "value": "templateCategory"
+                },
+                "value": {
+                  "capability": "chipGroup.valueChange",
+                  "path": "payload.value"
+                }
+              }
+            }
+          },
+          {
+            "target": {
+              "capability": "api.studio-workspace.templates.list",
+              "input": {
+                "query": {
+                  "kind": "state",
+                  "path": {
+                    "kind": "literal",
+                    "value": "templateSearch"
+                  }
+                },
+                "category": {
+                  "kind": "state",
+                  "path": {
+                    "kind": "literal",
+                    "value": "templateCategory"
+                  }
+                }
+              },
+              "result": "templates"
+            }
+          }
+        ]
+      }
+    },
+    "template-category-all": {
+      "componentId": "template-category-all",
+      "props": {
+        "selected": {
+          "value": {
+            "kind": "lookup",
+            "source": {
+              "kind": "fallback",
+              "value": {
+                "capability": "state.templateCategory"
+              },
+              "fallback": {
+                "kind": "literal",
+                "value": ""
+              }
+            },
+            "cases": [
+              {
+                "key": "",
+                "value": {
+                  "kind": "literal",
+                  "value": true
+                }
+              }
+            ],
+            "fallback": {
+              "kind": "literal",
+              "value": false
+            }
+          }
+        }
+      },
+      "events": {
+        "press": [
+          {
+            "target": {
+              "capability": "state.set",
+              "input": {
+                "path": {
+                  "kind": "literal",
+                  "value": "templateCategory"
+                },
+                "value": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              }
+            }
+          },
+          {
+            "target": {
+              "capability": "api.studio-workspace.templates.list",
+              "input": {
+                "query": {
+                  "kind": "state",
+                  "path": {
+                    "kind": "literal",
+                    "value": "templateSearch"
+                  }
+                }
+              },
+              "result": "templates"
+            }
+          }
+        ]
+      }
+    },
+    "project-search": {
+      "componentId": "project-search",
+      "props": {
+        "value": {
+          "value": {
+            "kind": "fallback",
+            "value": {
+              "capability": "state.projectSearch"
+            },
+            "fallback": {
+              "kind": "literal",
+              "value": ""
+            }
+          }
+        }
+      },
+      "events": {
+        "valueChange": [
+          {
+            "target": {
+              "capability": "state.set",
+              "input": {
+                "path": {
+                  "kind": "literal",
+                  "value": "projectSearch"
+                },
+                "value": {
+                  "capability": "searchInput.valueChange",
+                  "path": "payload.value"
+                }
+              }
+            }
+          },
+          {
+            "target": {
+              "capability": "api.studio-workspace.projects.list",
+              "input": {
+                "query": {
+                  "capability": "searchInput.valueChange",
+                  "path": "payload.value"
+                }
+              },
+              "result": "projects"
+            }
+          }
+        ]
+      }
+    },
+    "projects-empty": {
+      "componentId": "projects-empty",
+      "props": {
+        "text": {
+          "value": {
+            "kind": "lookup",
+            "source": {
+              "kind": "fallback",
+              "value": {
+                "capability": "state.projectSearch"
+              },
+              "fallback": {
+                "kind": "literal",
+                "value": ""
+              }
+            },
+            "cases": [
+              {
+                "key": "",
+                "value": {
+                  "kind": "literal",
+                  "value": "No projects yet. Choose a template to create your first one."
+                }
+              }
+            ],
+            "fallback": {
+              "kind": "literal",
+              "value": "No projects match your search."
+            }
           }
         }
       }

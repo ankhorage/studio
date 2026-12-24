@@ -123,8 +123,21 @@ test('composes the Projects and Templates owner data into the workspace catalog'
   if (bindings === undefined) throw new Error('Expected workspace data bindings.');
 
   expect(workspace.dataLoaders).toEqual([
-    { capability: 'api.studio-workspace.templates.list', result: 'templates' },
-    { capability: 'api.studio-workspace.projects.list', result: 'projects' },
+    {
+      capability: 'api.studio-workspace.templates.list',
+      input: { category: readState('templateCategory'), query: readState('templateSearch') },
+      result: 'templates',
+    },
+    {
+      capability: 'api.studio-workspace.templates.list',
+      input: { distinct: { kind: 'literal', value: 'category' } },
+      result: 'templateCategories',
+    },
+    {
+      capability: 'api.studio-workspace.projects.list',
+      input: { query: readState('projectSearch') },
+      result: 'projects',
+    },
   ]);
   expect(findNode(workspace.root, 'templates-rail')).toMatchObject({
     repeat: {
@@ -209,7 +222,10 @@ test('searches published templates and persists only the selected project identi
   expect(bindings['template-search'].events?.valueChange[1]).toEqual({
     target: {
       capability: 'api.studio-workspace.templates.list',
-      input: { query: { capability: 'searchInput.valueChange', path: 'payload.value' } },
+      input: {
+        category: readState('templateCategory'),
+        query: { capability: 'searchInput.valueChange', path: 'payload.value' },
+      },
       result: 'templates',
     },
   });
@@ -443,4 +459,9 @@ test('switches between the Projects and Templates tabs through workspace state',
 function findNode(node: UiNode, id: string): UiNode | undefined {
   if (node.id === id) return node;
   return node.children?.map((child) => findNode(child, id)).find((found) => found !== undefined);
+}
+
+/*** Describe the authored input expression that reads one state entry. */
+function readState(path: string) {
+  return { kind: 'state' as const, path: { kind: 'literal' as const, value: path } };
 }

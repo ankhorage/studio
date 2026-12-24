@@ -32,6 +32,18 @@ const studioApiDefinition = {
                 required: false,
                 schema: { type: 'string' },
               },
+              {
+                name: 'category',
+                location: 'query',
+                required: false,
+                schema: { type: 'string' },
+              },
+              {
+                name: 'distinct',
+                location: 'query',
+                required: false,
+                schema: { type: 'string' },
+              },
             ],
           },
         },
@@ -60,6 +72,11 @@ const studioApiDefinition = {
           protocol: 'http',
           intent: 'read',
           method: 'GET',
+          request: {
+            parameters: [
+              { name: 'query', location: 'query', required: false, schema: { type: 'string' } },
+            ],
+          },
         },
         'projects.create': {
           id: 'projects.create',
