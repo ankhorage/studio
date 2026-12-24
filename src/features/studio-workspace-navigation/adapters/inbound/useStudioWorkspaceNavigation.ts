@@ -7,6 +7,7 @@ import {
   useRuntimeRendererConfig,
   useRuntimeScreenOperationLoaders,
 } from '@ankhorage/runtime';
+import { useZoraTheme } from '@ankhorage/zora';
 import { usePathname } from 'expo-router';
 import { createElement } from 'react';
 
@@ -17,6 +18,8 @@ import {
   resolveStudioWorkspaceProjectId,
   resolveStudioWorkspaceRoute,
 } from '../../domain/resolveStudioWorkspaceRoute';
+import { createStudioWorkspaceRoutes } from './createStudioWorkspaceRoutes';
+import { resolveStudioWorkspacePresentation } from './resolveStudioWorkspacePresentation';
 import { StudioRuntimeScreenLoaderContext } from './StudioRuntimeScreenLoaderContext';
 
 /*** Bind Studio's canonical route manifest to Navigator's published workspace chrome. */
@@ -63,13 +66,15 @@ function StudioWorkspaceNavigation({
   readonly route: ReturnType<typeof resolveStudioWorkspaceRoute>;
 }) {
   const { resultSlots } = useRuntimeRendererConfig();
+  const { mode, theme } = useZoraTheme();
   const project = readOpenProject(resultSlots?.openProject);
   const loadedProjectId = resolveStudioWorkspaceProjectId(route.projectId, project?.id);
 
   const workspace: WorkspaceNavigatorProps = {
     activeRouteId: loadedProjectId === undefined ? 'projects' : route.activeRouteId,
     exit: route.projectId === undefined ? undefined : { href: '/', label: 'Projects' },
-    routes: createWorkspaceRoutes(loadedProjectId),
+    presentation: resolveStudioWorkspacePresentation({ mode, theme }),
+    routes: createStudioWorkspaceRoutes(loadedProjectId),
     title: 'Studio',
   };
   return createElement(WorkspaceNavigator, workspace);
@@ -80,53 +85,4 @@ function readScreen(manifest: AppManifest, screenId: string): ScreenSpec {
   const screen = Object.entries(manifest.screens).find(([id]) => id === screenId)?.[1];
   if (screen === undefined) throw new Error(`Studio workspace screen '${screenId}' is missing.`);
   return screen;
-}
-
-/*** Project contextual routes must not be reachable from a project-free workspace page. */
-function createWorkspaceRoutes(projectId: string | undefined): WorkspaceNavigatorProps['routes'] {
-  const projectHref = projectId === undefined ? null : `/projects/${projectId}`;
-  return [
-    { href: '/', id: 'projects', label: 'Projects' },
-    { href: null, id: 'project-context', label: 'Project', visible: false },
-    {
-      description: 'Open Studio project workspace.',
-      href: projectHref,
-      id: 'project-studio',
-      label: 'Studio',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
-    {
-      description: 'Build is not configured for this project.',
-      href: projectHref === null ? null : `${projectHref}/build`,
-      id: 'project-build',
-      label: 'Build',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
-    {
-      description: 'Release is not configured for this project.',
-      href: projectHref === null ? null : `${projectHref}/release`,
-      id: 'project-release',
-      label: 'Release',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
-    {
-      description: 'Operate is not configured for this project.',
-      href: projectHref === null ? null : `${projectHref}/operate`,
-      id: 'project-operate',
-      label: 'Operate',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
-    {
-      description: 'Process Engine is not configured for this project.',
-      href: projectHref === null ? null : `${projectHref}/process-engine`,
-      id: 'project-process-engine',
-      label: 'Process Engine',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
-  ];
 }
