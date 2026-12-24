@@ -1,14 +1,11 @@
 import { deriveProjectIdentity, type ProjectRepository, projects } from '@ankhorage/projects';
-import {
-  createTemplateArtifact,
-  listTemplates,
-  resolveTemplate,
-  searchTemplates,
-} from '@ankhorage/templates';
+import { createTemplateArtifact, type listTemplates, resolveTemplate } from '@ankhorage/templates';
 
 import { createProjectHistoryOperationHandlers } from '../../project-history-host/application/createProjectHistoryOperationHandlers';
 import { isCanonicalProjectId } from '../domain/projectResources';
 import { readPublishedTemplate } from '../domain/readPublishedTemplate';
+import { selectProjectsByName } from '../domain/selectProjectsByName';
+import { selectPublishedTemplates } from '../domain/selectPublishedTemplates';
 import type {
   StudioAccessResult,
   StudioApiRequest,
@@ -55,17 +52,16 @@ async function withSessionAsync(
 export function createStudioOperationHandlers(access: StudioProjectAccess) {
   return {
     'templates.list': async (request: StudioApiRequest) =>
-      withSessionAsync(access, request, () =>
-        Promise.resolve({
-          body: listTemplateSummaries(request),
-        }),
-      ),
+      withSessionAsync(access, request, () => Promise.resolve(listTemplateSummaries(request))),
     'templates.inspect': async (request: StudioApiRequest) =>
       withSessionAsync(access, request, () => Promise.resolve(inspectTemplate(request))),
     'projects.list': async (request: StudioApiRequest) =>
       withSessionAsync(access, request, async (session) =>
         withRepositoryAsync(session, 'projects.list', { kind: 'tenant' }, async (repository) => ({
-          body: summarizeProjects(await projects.list(repository)),
+          body: selectProjectsByName(
+            summarizeProjects(await projects.list(repository)),
+            request.query?.query,
+          ),
         })),
       ),
     'projects.create': async (request: StudioApiRequest) =>
@@ -103,16 +99,12 @@ export function createStudioOperationHandlers(access: StudioProjectAccess) {
   };
 }
 
-/*** Read an optional non-blank catalog query without widening the published search contract. */
-function readTemplateQuery(request: StudioApiRequest): string | undefined {
-  const query = request.query?.query;
-  return typeof query === 'string' && query.trim().length > 0 ? query : undefined;
-}
-
-/*** List all published templates or delegate a supplied query to the Templates owner. */
-function listTemplateSummaries(request: StudioApiRequest) {
-  const query = readTemplateQuery(request);
-  return (query === undefined ? listTemplates() : searchTemplates(query)).map(toTemplateSummary);
+/*** List the requested published templates, or refuse an unknown filter value. */
+function listTemplateSummaries(request: StudioApiRequest): StudioResponse {
+  const templates = selectPublishedTemplates(request.query ?? {});
+  return templates === undefined
+    ? invalidRequest('A published template filter is required.')
+    : { body: templates.map(toTemplateSummary) };
 }
 
 /*** Project published catalog entries onto Studio's declared transport shape. */

@@ -1,5 +1,6 @@
 import { Button, ButtonGroup } from '@ankhorage/zora/button';
 import { Card } from '@ankhorage/zora/card';
+import { Chip, ChipGroup } from '@ankhorage/zora/chip';
 import { ContentRail } from '@ankhorage/zora/content-rail';
 import { Grid, Screen } from '@ankhorage/zora/layout';
 import { MasterDetail } from '@ankhorage/zora/master-detail';
@@ -19,6 +20,8 @@ export const runtimeComponentRegistry = createZoraComponentRegistry({
   Button,
   ButtonGroup,
   Card,
+  Chip,
+  ChipGroup,
   ContentRail,
   Grid,
   Screen,
