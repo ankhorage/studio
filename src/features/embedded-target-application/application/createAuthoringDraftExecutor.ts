@@ -48,6 +48,7 @@ export function createAuthoringDraftExecutor(input: {
       },
       componentDataBindingRegistry: manifest.dataBindings ?? {},
       request,
+      theme: manifest.themes[manifest.activeThemeId],
       uiNode: node,
     });
     if (result.status === 'rejected')
