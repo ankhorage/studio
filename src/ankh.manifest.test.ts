@@ -95,7 +95,7 @@ test('declares the Package Updater through the authorized APM host operations', 
   const project = manifest.screens['studio-project'];
   if (api === undefined) throw new Error('Expected Studio workspace manifest.');
 
-  expect(project.root.children?.[0]?.children?.[1]?.children).toContainEqual({
+  expect(findNode(project.root, 'studio-editor-tools-content')?.children).toContainEqual({
     id: 'package-updater',
     type: 'PackageUpdater',
   });

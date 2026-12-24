@@ -1,9 +1,8 @@
-import { Button, ButtonGroup } from '@ankhorage/zora/button';
+import { Button } from '@ankhorage/zora/button';
 import { Card } from '@ankhorage/zora/card';
 import { Chip, ChipGroup } from '@ankhorage/zora/chip';
 import { ContentRail } from '@ankhorage/zora/content-rail';
-import { Grid, Screen } from '@ankhorage/zora/layout';
-import { MasterDetail } from '@ankhorage/zora/master-detail';
+import { Grid, Screen, ScrollView } from '@ankhorage/zora/layout';
 import { Modal } from '@ankhorage/zora/modal';
 import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
 import { SearchInput } from '@ankhorage/zora/search-input';
@@ -13,19 +12,19 @@ import { TextInput } from '@ankhorage/zora/text-input';
 import { View } from '@ankhorage/zora/view';
 
 import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
+import { StudioAuthoringMode as GeneratedApplicationComponent2 } from '@/features/embedded-target-application/adapters/inbound/StudioAuthoringMode';
 import { PackageUpdater as GeneratedApplicationComponent1 } from '@/features/project-updates/adapters/inbound/PackageUpdater';
-import { StudioProjectContext as GeneratedApplicationComponent2 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
+import { StudioProjectContext as GeneratedApplicationComponent3 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
 
 export const runtimeComponentRegistry = createZoraComponentRegistry({
   Button,
-  ButtonGroup,
   Card,
   Chip,
   ChipGroup,
   ContentRail,
   Grid,
   Screen,
-  MasterDetail,
+  ScrollView,
   Modal,
   SearchInput,
   Tab,
@@ -38,5 +37,6 @@ export const runtimeComponentRegistry = createZoraComponentRegistry({
   View,
   EmbeddedTargetApplication: GeneratedApplicationComponent0,
   PackageUpdater: GeneratedApplicationComponent1,
-  StudioProjectContext: GeneratedApplicationComponent2,
+  StudioAuthoringMode: GeneratedApplicationComponent2,
+  StudioProjectContext: GeneratedApplicationComponent3,
 });

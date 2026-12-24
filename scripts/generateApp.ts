@@ -33,6 +33,11 @@ const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
     type: 'EmbeddedTargetApplication',
   },
   {
+    exportName: 'StudioAuthoringMode',
+    moduleSpecifier: '@/features/embedded-target-application/adapters/inbound/StudioAuthoringMode',
+    type: 'StudioAuthoringMode',
+  },
+  {
     exportName: 'StudioProjectContext',
     moduleSpecifier: '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext',
     type: 'StudioProjectContext',

@@ -1,5 +1,5 @@
 import { Button } from '@ankhorage/zora/button';
-import { View } from '@ankhorage/zora/view';
+import { ScrollView, View } from '@ankhorage/zora/view';
 
 import type {
   EmbeddedTargetAuthoringNavigationItem,
@@ -23,17 +23,23 @@ export function EmbeddedTargetAuthoringNavigation({
 }) {
   if (items.length === 0) return null;
   return (
-    <View accessibilityLabel="Authoring navigation" direction="row" gap="xs" p="xs" wrap="wrap">
-      {items.map((item) => (
-        <Button
-          key={item.label}
-          onPress={() => openAuthoringRoute(navigation, item)}
-          size="s"
-          variant="outline"
-        >
-          {item.label}
-        </Button>
-      ))}
+    // One scrollable strip keeps every route reachable without taking canvas height on compact widths.
+    // The wrapper keeps the horizontal ScrollView at its content height instead of growing.
+    <View>
+      <ScrollView accessibilityLabel="Authoring navigation" horizontal>
+        <View direction="row" gap="xs" p="xs">
+          {items.map((item) => (
+            <Button
+              key={item.label}
+              onPress={() => openAuthoringRoute(navigation, item)}
+              size="s"
+              variant="outline"
+            >
+              {item.label}
+            </Button>
+          ))}
+        </View>
+      </ScrollView>
     </View>
   );
 }

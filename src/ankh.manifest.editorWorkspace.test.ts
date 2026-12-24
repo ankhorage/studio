@@ -1,0 +1,45 @@
+import type { UiNode } from '@ankhorage/contracts';
+import { expect, test } from 'bun:test';
+
+import manifest from './ankh.manifest';
+
+const { root } = manifest.screens['studio-project'];
+
+test('keeps every target canvas in one tree that no breakpoint or tool panel unmounts', () => {
+  for (const id of [
+    'embedded-target-application',
+    'embedded-revision-preview',
+    'embedded-revision-comparison',
+  ]) {
+    const path = findPath(root, id);
+    expect(path.map((node) => node.id)).toContain('studio-editor-canvas');
+    expect(path.filter((node) => node.props?.when !== undefined)).toEqual([]);
+    expect(path.map((node) => node.type)).not.toContain('MasterDetail');
+  }
+});
+
+test('stacks the canvas above the project tools on compact widths', () => {
+  const workspace = findPath(root, 'studio-editor-workspace').at(-1);
+
+  expect(workspace?.props?.direction).toEqual({ base: 'column', lg: 'row' });
+  expect(workspace?.children?.map(({ id }) => id)).toEqual([
+    'studio-editor-canvas',
+    'studio-editor-tools',
+  ]);
+});
+
+test('keeps project switching, history and package updates in the scrollable tools', () => {
+  for (const id of ['workspace-project-open', 'project-revision-restore', 'package-updater']) {
+    expect(findPath(root, id).map((node) => node.id)).toContain('studio-editor-tools-scroll');
+  }
+});
+
+/*** Return the nodes from the screen root down to one authored node. */
+function findPath(node: UiNode, id: string): readonly UiNode[] {
+  if (node.id === id) return [node];
+  for (const child of node.children ?? []) {
+    const path = findPath(child, id);
+    if (path.length > 0) return [node, ...path];
+  }
+  return [];
+}
