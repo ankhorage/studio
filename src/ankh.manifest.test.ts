@@ -109,10 +109,6 @@ test('declares the Package Updater through the authorized APM host operations', 
     method: 'POST',
     path: '/projects/:projectId/updates/apply',
   });
-  expect(api.endpoints['project-update-recover'].operations['apm.recover']).toMatchObject({
-    method: 'POST',
-    path: '/projects/:projectId/updates/recover',
-  });
   expect(api.endpoints['project-update-verify'].operations['apm.verify']).toMatchObject({
     method: 'POST',
     path: '/projects/:projectId/updates/verify',

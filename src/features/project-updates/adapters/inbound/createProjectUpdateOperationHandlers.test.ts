@@ -1,10 +1,14 @@
 import * as projectsModule from '@ankhorage/projects';
 import { beforeEach, expect, mock, test } from 'bun:test';
 
-import type { StudioProjectAccess } from '../../../studio-project-host/ports/StudioProjectAccess';
+import type {
+  StudioProjectAccess,
+  StudioProjectAction,
+} from '../../../studio-project-host/ports/StudioProjectAccess';
 
 const applied: unknown[] = [];
 const verified: unknown[] = [];
+const decisions: StudioProjectAction[] = [];
 const reviewedPlan = {
   artifacts: [],
   blockers: [],
@@ -71,8 +75,8 @@ await mock.module('@ankhorage/projects', () => ({
 const { createProjectUpdateOperationHandlers } =
   await import('./createProjectUpdateOperationHandlers');
 
-/*** Compose an authorized project host whose materialized root is selected only from the project identity. */
-function createAccess(): StudioProjectAccess {
+/*** Compose a project host that records every decision and refuses only the denied action. */
+function createAccess(denied?: StudioProjectAction): StudioProjectAccess {
   return {
     beginAsync: () =>
       Promise.resolve({
@@ -80,13 +84,19 @@ function createAccess(): StudioProjectAccess {
         value: {
           allocateWorkspaceAsync: () =>
             Promise.resolve({ ok: false, denial: { body: { error: 'unused' }, status: 503 } }),
-          authorizeAsync: () =>
-            Promise.resolve({
-              ok: true,
-              value: {
-                openRepositoryAsync: () => Promise.resolve({ ok: true, value: {} as never }),
-              },
-            }),
+          authorizeAsync: ({ action }) => {
+            decisions.push(action);
+            return Promise.resolve(
+              action === denied
+                ? { ok: false, denial: { body: { error: 'forbidden' }, status: 403 } }
+                : {
+                    ok: true,
+                    value: {
+                      openRepositoryAsync: () => Promise.resolve({ ok: true, value: {} as never }),
+                    },
+                  },
+            );
+          },
           authorizeMaterializationAsync: () =>
             Promise.resolve({ ok: false, denial: { body: { error: 'unused' }, status: 503 } }),
           createMaterializer: (() => ({})) as never,
@@ -107,6 +117,7 @@ const request = (projectId: string, body?: unknown) => ({
 beforeEach(() => {
   applied.splice(0);
   verified.splice(0);
+  decisions.splice(0);
 });
 
 test('executes only the server-held plan for the resolved project and preserves a blocked owner result', async () => {
@@ -115,7 +126,11 @@ test('executes only the server-held plan for the resolved project and preserves 
     request('project-a', { policy: { dependencyUpdates: 'safe' } }),
   );
   const response = await handlers['apm.apply'](
-    request('project-a', { permissions, planId: (planned.body as typeof reviewedPlan).id }),
+    request('project-a', {
+      mode: 'start',
+      permissions,
+      planId: (planned.body as typeof reviewedPlan).id,
+    }),
   );
 
   expect(response.status).toBeUndefined();
@@ -128,10 +143,14 @@ test('rejects caller-provided plans and plan identities from another project bef
   await handlers['apm.plan'](request('project-a', {}));
 
   expect(
-    await handlers['apm.apply'](request('project-a', { permissions, plan: reviewedPlan })),
+    await handlers['apm.apply'](
+      request('project-a', { mode: 'start', permissions, plan: reviewedPlan }),
+    ),
   ).toEqual({ body: { error: 'invalid_project_update_request' }, status: 400 });
   expect(
-    await handlers['apm.apply'](request('project-b', { permissions, planId: reviewedPlan.id })),
+    await handlers['apm.apply'](
+      request('project-b', { mode: 'start', permissions, planId: reviewedPlan.id }),
+    ),
   ).toEqual({ body: { error: 'invalid_project_update_request' }, status: 400 });
   expect(applied).toEqual([]);
 });
@@ -145,4 +164,61 @@ test('preserves an unverified owner result and its authoritative operation ident
   expect(response.status).toBeUndefined();
   expect(response.body).toMatchObject({ operationId: 'operation-a', verified: false });
   expect(verified).toEqual([{ operationId: 'operation-a', rootPath: '/trusted/project-a' }]);
+});
+
+test('resumes a durable operation in the trusted root under the recovery decision only', async () => {
+  const handlers = createProjectUpdateOperationHandlers(createAccess('project-updates.apply'));
+  const response = await handlers['apm.apply'](
+    request('project-a', { mode: 'resume', operationId: 'operation-a', permissions }),
+  );
+
+  expect(response.body).toMatchObject({ operationId: 'operation-a' });
+  expect(decisions).toEqual(['projects.read', 'project-updates.recover']);
+  expect(applied).toEqual([
+    { mode: 'resume', operationId: 'operation-a', permissions, rootPath: '/trusted/project-a' },
+  ]);
+});
+
+test('refuses each apply mode when its own decision is denied', async () => {
+  const startDenied = createProjectUpdateOperationHandlers(createAccess('project-updates.apply'));
+  const resumeDenied = createProjectUpdateOperationHandlers(
+    createAccess('project-updates.recover'),
+  );
+  await startDenied['apm.plan'](request('project-a', {}));
+
+  expect(
+    await startDenied['apm.apply'](
+      request('project-a', { mode: 'start', permissions, planId: reviewedPlan.id }),
+    ),
+  ).toMatchObject({ status: 403 });
+  expect(
+    await resumeDenied['apm.apply'](
+      request('project-a', { mode: 'resume', operationId: 'operation-a', permissions }),
+    ),
+  ).toMatchObject({ status: 403 });
+  expect(applied).toEqual([]);
+});
+
+test('rejects undiscriminated, mixed or caller-rooted apply input before applying', async () => {
+  const handlers = createProjectUpdateOperationHandlers(createAccess());
+  await handlers['apm.plan'](request('project-a', {}));
+  const planId = reviewedPlan.id;
+  const operationId = 'operation-a';
+
+  for (const body of [
+    { permissions, planId },
+    { operationId, permissions },
+    { mode: 'other', permissions, planId },
+    { mode: 'start', operationId, permissions },
+    { mode: 'resume', permissions, planId },
+    { mode: 'start', operationId, permissions, planId },
+    { mode: 'resume', operationId, permissions, rootPath: '/elsewhere' },
+    { mode: 'resume', operationId, permissions: { ownerCode: true } },
+  ]) {
+    expect(await handlers['apm.apply'](request('project-a', body))).toEqual({
+      body: { error: 'invalid_project_update_request' },
+      status: 400,
+    });
+  }
+  expect(applied).toEqual([]);
 });
