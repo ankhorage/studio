@@ -54,7 +54,7 @@
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.51",
-    "@ankhorage/devtools": "^3.4.44",
+    "@ankhorage/devtools": "^3.4.52",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "@types/bun": "^1.4.5",
     "@types/node": "^24.19.2",
