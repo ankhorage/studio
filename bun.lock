@@ -15,7 +15,7 @@
         "@ankhorage/runtime": "^6.8.9",
         "@ankhorage/state-legend": "^0.2.18",
         "@ankhorage/store": "^0.2.0",
-        "@ankhorage/templates": "^13.32.1",
+        "@ankhorage/templates": "^13.32.4",
         "@ankhorage/zora": "^35.1.1",
         "@expo/metro-runtime": "~58.0.19",
         "@react-navigation/native": "^7.5.5",
