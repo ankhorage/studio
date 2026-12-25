@@ -37,7 +37,7 @@
         "react-native-worklets": "0.13.0",
       },
       "devDependencies": {
-        "@ankhorage/ankh": "^0.13.50",
+        "@ankhorage/ankh": "^0.13.51",
         "@ankhorage/devtools": "^3.4.44",
         "@techstark/opencv-js": "^5.0.0-release.1",
         "@types/bun": "^1.4.5",
@@ -51,7 +51,7 @@
   "packages": {
     "2g": ["2g@1.0.1", "", { "peerDependencies": { "typescript": ">=5.8.0" }, "optionalPeers": ["typescript"], "bin": { "2g": "bin/cli.js" } }, "sha512-+uViadKOS/wwR4pFu5g8TPn3QHpKqoX19JHCnp8k/3cLpImdcXozwvZA6Q/5PeW3AcU8neL8faaMidBcv7o8CA=="],
 
-    "@ankhorage/ankh": ["@ankhorage/ankh@0.13.50", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^31.0.0", "yaml": "^2.9.1" }, "bin": { "ankh": "dist/bin.js" } }, "sha512-WXKsIqlGIgz5A5OX18MgsFgWZvlYlra/q1UFqLkg4bB7l/WEuf/+/9gLmB7LKqnYXt0lMsZyNGiG1o4OAktRMw=="],
+    "@ankhorage/ankh": ["@ankhorage/ankh@0.13.51", "", { "dependencies": { "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^31.1.0", "yaml": "^2.9.1" }, "bin": { "ankh": "dist/bin.js" } }, "sha512-YF7YeE2Qk+E9sLRY3mBsAmWDU0djzg/rv/ZL5GgKkWxBolaEQvNFPudMGwDfSRm/ecoF+YdPhqZiu+MXCGVD4g=="],
 
     "@ankhorage/api": ["@ankhorage/api@0.6.1", "", { "dependencies": { "@ankhorage/capability": "^0.2.1", "@ankhorage/contracts": "^26.10.0" } }, "sha512-LMTrKuzxJ7D9ssUUzHsBqKhxU+7lyB3HgoycytIHV/ev0gy/BlU6QZ3b0nrVO0CRr3aqMjfUyD31rHijFSdnDw=="],
 
