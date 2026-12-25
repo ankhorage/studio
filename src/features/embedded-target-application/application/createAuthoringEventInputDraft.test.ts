@@ -1,7 +1,8 @@
+import { expect, test } from 'bun:test';
+
 import { type AppManifest, parseAppManifest, type SerializableValue } from '@ankhorage/contracts';
 import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
 import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
-import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
 import type { AuthoringDraft } from '@/types/authoringDraft';
@@ -12,6 +13,7 @@ import { createAuthoringDraftPath } from '../domain/createAuthoringDraftPath';
 import { createAuthoringDraftSeeds } from '../domain/createAuthoringDraftSeeds';
 import { createLiveAuthoringConfiguration } from '../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../domain/reconcileAuthoringDraft';
+
 import { createAuthoringDraftExecutor } from './createAuthoringDraftExecutor';
 import { createTemplateManifestMutationExecutor } from './createTemplateManifestMutationExecutor';
 

@@ -1,9 +1,11 @@
-import type { AppManifest } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
+
+import type { AppManifest } from '@ankhorage/contracts';
 
 import manifest from '@/ankh.manifest';
 
 import { MEDIA_MUTATION_CAPABILITIES } from '../constants/authoringMutation';
+
 import { createTemplateManifestMutationExecutor } from './createTemplateManifestMutationExecutor';
 
 const scope = { projectId: 'project-1', revisionId: 'revision-1' };

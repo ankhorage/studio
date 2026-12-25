@@ -1,6 +1,7 @@
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+
 import type { StateAdapter, StateValue } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 
@@ -22,15 +23,15 @@ export function useAuthoringValueDraft<TDraft extends object>({
 }: {
   readonly baseExecutor: RuntimeCapabilityExecutor | undefined;
   readonly capability: string;
+  readonly initialValue: TDraft & StateValue;
+  readonly scope: EmbeddedTargetScope;
+  readonly stateAdapter: StateAdapter | undefined;
   readonly createExecutor: (input: {
     readonly projectId: string;
     readonly revisionId: string;
     readonly stateAdapter: StateAdapter;
   }) => RuntimeCapabilityExecutor;
   readonly createPath: (projectId: string, revisionId: string) => readonly string[];
-  readonly initialValue: TDraft & StateValue;
-  readonly scope: EmbeddedTargetScope;
-  readonly stateAdapter: StateAdapter | undefined;
 }) {
   const { authoringExecutor, projectId, revisionId } = scope;
   const path = useMemo(

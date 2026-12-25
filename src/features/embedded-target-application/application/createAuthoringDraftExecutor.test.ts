@@ -1,7 +1,8 @@
+import { expect, test } from 'bun:test';
+
 import type { AppManifest, SerializableValue, StateAdapter } from '@ankhorage/contracts';
 import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
 import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
-import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
 import { SCREEN_SELECTION_CAPABILITY } from '@/features/screen-management/constants/screenSelection';
@@ -13,6 +14,7 @@ import { createAuthoringDraftPath } from '../domain/createAuthoringDraftPath';
 import { createAuthoringDraftSeeds } from '../domain/createAuthoringDraftSeeds';
 import { createLiveAuthoringConfiguration } from '../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../domain/reconcileAuthoringDraft';
+
 import { createAuthoringDraftExecutor } from './createAuthoringDraftExecutor';
 import { createTemplateManifestMutationExecutor } from './createTemplateManifestMutationExecutor';
 

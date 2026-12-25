@@ -1,6 +1,6 @@
 import { APP_CATEGORIES, listTemplates, searchTemplates } from '@ankhorage/templates';
 
-type TemplateListParameters = Readonly<Record<string, string | readonly string[] | undefined>>;
+type TemplateListParameters = Readonly<Record<string, readonly string[] | string | undefined>>;
 
 /*** Select published catalog entries for a listing request, or refuse unknown filter values. */
 export function selectPublishedTemplates(

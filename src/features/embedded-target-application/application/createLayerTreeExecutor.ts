@@ -11,11 +11,11 @@ import { LAYER_TREE_CAPABILITIES } from '../constants/authoringMutation';
 export function createLayerTreeExecutor(input: {
   readonly baseExecutor: RuntimeCapabilityExecutor | undefined;
   readonly expansionPath: readonly string[];
-  readonly onSelectionChange: (componentId: string | undefined) => void;
   readonly projectId: string;
   readonly revisionId: string;
   readonly selectedComponentId: string | undefined;
   readonly stateAdapter: StateAdapter | undefined;
+  readonly onSelectionChange: (componentId: string | undefined) => void;
 }): RuntimeCapabilityExecutor {
   const { baseExecutor, expansionPath, projectId, revisionId, stateAdapter } = input;
   return (args) => {

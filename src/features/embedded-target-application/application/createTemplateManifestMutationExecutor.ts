@@ -32,6 +32,7 @@ import {
 } from '../constants/screenMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
+
 import { applyManifestScreenCreation } from './applyManifestScreenCreation';
 import { applyManifestTreeMutation } from './applyManifestTreeMutation';
 
@@ -40,9 +41,9 @@ const TEMPLATE_MUTATION_PREFIX = 'templates.manifest.';
 /*** Compose Studio's explicit, project-scoped authority for published Templates manifest mutations. */
 export function createTemplateManifestMutationExecutor(input: {
   readonly manifest: AppManifest;
-  readonly onManifestChange: (manifest: AppManifest) => void;
   readonly projectId: string;
   readonly revisionId: string;
+  readonly onManifestChange: (manifest: AppManifest) => void;
 }): RuntimeCapabilityExecutor {
   return (args) => {
     if (!args.capability.startsWith(TEMPLATE_MUTATION_PREFIX))

@@ -1,3 +1,5 @@
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+
 import type { AppManifest, StateAdapter } from '@ankhorage/contracts';
 import {
   ExpoAuthoringRouteScreen,
@@ -7,7 +9,6 @@ import { resolveExpoRouterRoute } from '@ankhorage/navigator';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
 import { Text } from '@ankhorage/zora';
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import { createScreenSelectionExecutor } from '@/features/screen-management/application/createScreenSelectionExecutor';
 import type {
@@ -26,6 +27,7 @@ import { createAuthoringDraftStore } from '../../domain/createAuthoringDraftStor
 import { createAuthoringRouteParameters } from '../../domain/createAuthoringRouteParameters';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../../domain/reconcileAuthoringDraft';
+
 import { useAuthoringMediaDraft } from './useAuthoringMediaDraft';
 import { useAuthoringScreenDraft } from './useAuthoringScreenDraft';
 import { useComponentPicker } from './useComponentPicker';
@@ -44,10 +46,10 @@ export function EmbeddedTargetAuthoringRoute({
   scope,
 }: {
   readonly authoringStateAdapter: StateAdapter | undefined;
-  readonly onSelectScreen: (screenId: string) => void;
   readonly routeId: string;
   readonly routeParameters: EmbeddedTargetAuthoringRouteParameters;
   readonly scope: EmbeddedTargetScope;
+  readonly onSelectScreen: (screenId: string) => void;
 }) {
   const { manifest, projectId, revisionId } = scope;
   const authoring = useAuthoringDraft(scope, authoringStateAdapter, routeParameters);

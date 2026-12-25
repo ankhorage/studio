@@ -272,7 +272,7 @@ function readName(value: unknown): string | undefined {
 
 /*** Remove the grouped-template root redirect before standalone materialization. */
 function omitGroupedRootRedirect<
-  T extends { initialRouteName?: string; routes: readonly unknown[] },
+  T extends { routes: readonly unknown[]; initialRouteName?: string },
 >(navigator: T): Omit<T, 'initialRouteName'> {
   const { initialRouteName: _initialRouteName, ...withoutInitialRoute } = navigator;
   return withoutInitialRoute;

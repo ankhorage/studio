@@ -9,6 +9,7 @@ import type {
   StudioProjectGrant,
   StudioProjectSession,
 } from '../ports/StudioProjectAccess';
+
 import { createStudioProjectMaterializer } from './createStudioProjectMaterializer';
 
 /*** Wrap a value as an allowed access result. */

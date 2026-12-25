@@ -1,11 +1,13 @@
+import { expect, test } from 'bun:test';
+
 import type { AppManifest } from '@ankhorage/contracts';
 import { createAnkhComponentPicker } from '@ankhorage/templates/authoring';
-import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
 
 import { createTemplateManifestMutationExecutor } from '../application/createTemplateManifestMutationExecutor';
 import { TREE_MUTATION_CAPABILITIES } from '../constants/authoringMutation';
+
 import { createComponentPickerPlacement } from './createComponentPickerPlacement';
 
 const screenId = 'studio-workspace';

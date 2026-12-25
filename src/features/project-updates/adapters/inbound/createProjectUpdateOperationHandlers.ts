@@ -119,7 +119,7 @@ async function readExistingProjectAsync(
 /*** Read the optional availability mode without accepting other query values. */
 function readAvailability(
   value: unknown,
-): Readonly<{ availability?: ApmStatusAvailabilityMode }> | null {
+): null | Readonly<{ availability?: ApmStatusAvailabilityMode }> {
   return value === undefined
     ? {}
     : value === 'offline' || value === 'refresh'

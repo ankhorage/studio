@@ -10,12 +10,12 @@ import { isStructureMutationPayload } from '../utils/isStructureMutationPayload'
  * write with the adapter's own error.
  */
 export function createAuthoringValueDraftExecutor<TDraft extends object>(input: {
-  readonly apply: (stored: TDraft, request: ValueDraftMutationRequest) => ValueDraftResult;
   readonly capability: string;
   readonly projectId: string;
   readonly revisionId: string;
   readonly stateAdapter: StateAdapter;
   readonly statePath: readonly string[];
+  readonly apply: (stored: TDraft, request: ValueDraftMutationRequest) => ValueDraftResult;
 }): RuntimeCapabilityExecutor {
   const { apply, capability, projectId, revisionId, stateAdapter, statePath } = input;
 
@@ -45,7 +45,7 @@ export function createAuthoringValueDraftExecutor<TDraft extends object>(input: 
 type ValueDraftMutationRequest = ApplyAnkhMediaDraftMutationInput['request'];
 
 type ValueDraftResult =
-  | { readonly status: 'rejected'; readonly reason: string }
+  | { readonly reason: string; readonly status: 'rejected' }
   | { readonly status: 'updated'; readonly value: StateValue };
 
 /*** Accept only a Structure mutation for the active project and loaded revision. */
@@ -53,7 +53,7 @@ function readDraftRequest(
   value: unknown,
   projectId: string,
   revisionId: string,
-): ValueDraftMutationRequest | undefined {
+): undefined | ValueDraftMutationRequest {
   if (!isRecord(value) || value.projectId !== projectId || value.revisionId !== revisionId)
     return undefined;
   const { projectId: _projectId, revisionId: _revisionId, ...request } = value;

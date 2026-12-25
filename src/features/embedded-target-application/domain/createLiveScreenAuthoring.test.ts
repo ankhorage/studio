@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import manifest from '@/ankh.manifest';
 
 import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
+
 import { createLiveAuthoringConfiguration } from './createLiveAuthoringConfiguration';
 
 const screenId = 'studio-workspace';

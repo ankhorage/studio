@@ -34,30 +34,30 @@ export function EmbeddedTargetAuthoringPanel({
   themeSurface,
 }: {
   readonly authoringStateAdapter: StateAdapter | undefined;
-  readonly onSelectScreen: (screenId: string) => void;
-  readonly onSelectTab: (tab: EmbeddedTargetAuthoringTab) => void;
-  readonly onSelectThemeSurface: (label: string) => void;
   readonly scope: EmbeddedTargetScope;
   readonly surfaces: readonly EmbeddedTargetAuthoringSurface[];
   readonly tab: EmbeddedTargetAuthoringTab;
   readonly tabs: readonly EmbeddedTargetAuthoringTab[];
   readonly themeSurface: string | undefined;
+  readonly onSelectScreen: (screenId: string) => void;
+  readonly onSelectTab: (tab: EmbeddedTargetAuthoringTab) => void;
+  readonly onSelectThemeSurface: (label: string) => void;
 }) {
   const offered = surfaces.filter((surface) => surface.tab === tab);
   const active = offered.find(({ label }) => label === themeSurface) ?? offered.at(0);
   return (
     <View flex={1} minHeight={0}>
-      <EmbeddedTargetAuthoringTabs active={tab} onSelect={onSelectTab} tabs={tabs} />
+      <EmbeddedTargetAuthoringTabs active={tab} tabs={tabs} onSelect={onSelectTab} />
       {offered.length > 1 ? (
         <View>
-          <ScrollView accessibilityLabel="Theme sections" horizontal>
+          <ScrollView horizontal accessibilityLabel="Theme sections">
             <View direction="row" gap="xs" p="xs">
               {offered.map(({ label }) => (
                 <Button
                   key={label}
-                  onPress={() => onSelectThemeSurface(label)}
                   size="s"
                   variant={label === active?.label ? 'soft' : 'ghost'}
+                  onPress={() => onSelectThemeSurface(label)}
                 >
                   {label}
                 </Button>
@@ -73,13 +73,13 @@ export function EmbeddedTargetAuthoringPanel({
       ) : (
         <ScrollView flex={1} minHeight={0}>
           <EmbeddedTargetAuthoringRoute
+            authoringStateAdapter={authoringStateAdapter}
             // A new route or route value starts a fresh surface; drafts stay in the state adapter.
             key={`${active.routeId}:${JSON.stringify(active.params)}`}
-            authoringStateAdapter={authoringStateAdapter}
-            onSelectScreen={onSelectScreen}
             routeId={active.routeId}
             routeParameters={active.params}
             scope={scope}
+            onSelectScreen={onSelectScreen}
           />
         </ScrollView>
       )}

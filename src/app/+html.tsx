@@ -11,9 +11,9 @@ export default function RootHtml({ children }: PropsWithChildren) {
     <html lang="en" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
-        <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <link rel="icon" href={FAVICON} />
+        <meta content="IE=edge" httpEquiv="X-UA-Compatible" />
+        <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport" />
+        <link href={FAVICON} rel="icon" />
         <ScrollViewStyleReset />
         {headNodes}
       </head>

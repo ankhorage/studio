@@ -2,8 +2,8 @@
 export function readOpenProject(
   value: unknown,
 ):
-  | { readonly id: string; readonly manifest: unknown; readonly revisionId: string | undefined }
-  | undefined {
+  | undefined
+  | { readonly id: string; readonly manifest: unknown; readonly revisionId: string | undefined } {
   const id = readField(value, 'id');
   const draft = readField(readField(value, 'manifest'), 'draft');
   const manifest = readField(draft, 'manifest');

@@ -1,3 +1,6 @@
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { StyleSheet, View } from 'react-native';
+
 import {
   type AppManifest,
   isSerializableValue,
@@ -6,13 +9,12 @@ import {
 } from '@ankhorage/contracts';
 import { useManifestContext, useRuntimeRendererConfig } from '@ankhorage/runtime';
 import { Text } from '@ankhorage/zora';
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplication';
 
 import { createProjectAuthoringStateStore } from '../../domain/createProjectAuthoringStateStore';
 import { readOpenProject } from '../../domain/readOpenProject';
+
 import { EmbeddedTargetRuntime } from './EmbeddedTargetRuntime';
 import { resolveEmbeddedTarget } from './resolveEmbeddedTarget';
 
@@ -70,16 +72,16 @@ export function EmbeddedTargetApplication({
 
   return (
     <LiveEmbeddedTargetApplication
-      key={`${project.id}:${project.revisionId ?? ''}`}
       authoringState={resultSlot === undefined ? authoringState : { mode: 'preview' }}
       initialManifest={parsed.manifest}
+      key={`${project.id}:${project.revisionId ?? ''}`}
+      projectId={resultSlot === undefined ? project.id : undefined}
+      revisionId={resultSlot === undefined ? project.revisionId : undefined}
+      stateAdapter={stateAdapter}
       onManifestChange={resultSlot === undefined ? saveDraft : () => undefined}
       onSelectionChange={
         resultSlot === undefined ? authoringStateStore.setSelectedComponentId : () => undefined
       }
-      stateAdapter={stateAdapter}
-      projectId={resultSlot === undefined ? project.id : undefined}
-      revisionId={resultSlot === undefined ? project.revisionId : undefined}
     />
   );
 }
@@ -96,11 +98,11 @@ function LiveEmbeddedTargetApplication({
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly initialManifest: AppManifest;
-  readonly onManifestChange: (manifest: AppManifest) => void;
-  readonly onSelectionChange: (componentId: string | undefined) => void;
   readonly projectId: string | undefined;
   readonly revisionId: string | undefined;
   readonly stateAdapter: StateAdapter | undefined;
+  readonly onManifestChange: (manifest: AppManifest) => void;
+  readonly onSelectionChange: (componentId: string | undefined) => void;
 }) {
   const [manifest, setManifest] = useState(initialManifest);
   useEffect(() => {
@@ -129,11 +131,11 @@ function LiveEmbeddedTargetApplication({
       <EmbeddedTargetRuntime
         authoringState={authoringState}
         manifest={manifest}
-        onManifestChange={updateManifest}
-        onSelectionChange={onSelectionChange}
         projectId={projectId}
         revisionId={revisionId}
         stateAdapter={stateAdapter}
+        onManifestChange={updateManifest}
+        onSelectionChange={onSelectionChange}
       />
     </View>
   );

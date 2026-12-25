@@ -1,3 +1,5 @@
+import { useCallback, useState } from 'react';
+
 import type { BindingValue } from '@ankhorage/contracts';
 import { useRuntimeRendererConfig } from '@ankhorage/runtime';
 import { Button } from '@ankhorage/zora/button';
@@ -5,7 +7,6 @@ import { Card } from '@ankhorage/zora/card';
 import { Text } from '@ankhorage/zora/text';
 import { TextInput } from '@ankhorage/zora/text-input';
 import { View } from '@ankhorage/zora/view';
-import { useCallback, useState } from 'react';
 
 import { readOpenProject } from '../../../embedded-target-application/domain/readOpenProject';
 import {
@@ -119,15 +120,15 @@ function ProjectPackageUpdater({ projectId }: Readonly<{ projectId: string }>) {
     >
       <View gap="sm">
         <Button onPress={() => void inspectAsync()}>Inspect updates</Button>
-        <Button onPress={() => void planAsync()} variant="outline">
+        <Button variant="outline" onPress={() => void planAsync()}>
           Review plan
         </Button>
         <Result label="Status" value={state.status} />
         <Result label="Reviewed plan" value={state.plan} />
         <Button
           disabled={state.plan === undefined}
-          onPress={() => setState((current) => projectUpdateLifecycleState.toggleReviewed(current))}
           variant="outline"
+          onPress={() => setState((current) => projectUpdateLifecycleState.toggleReviewed(current))}
         >
           {state.reviewed ? 'Plan reviewed' : 'Confirm plan review'}
         </Button>
@@ -142,23 +143,23 @@ function ProjectPackageUpdater({ projectId }: Readonly<{ projectId: string }>) {
         </Button>
         <TextInput
           accessibilityLabel="APM operation ID"
+          placeholder="APM operation ID"
+          value={state.operationId}
           onChangeText={(operationId) =>
             setState((current) => projectUpdateLifecycleState.setOperationId(current, operationId))
           }
-          placeholder="APM operation ID"
-          value={state.operationId}
         />
         <Button
           disabled={state.operationId.trim() === ''}
-          onPress={() => void recoverAsync()}
           variant="outline"
+          onPress={() => void recoverAsync()}
         >
           Resume recovery
         </Button>
         <Button
           disabled={state.operationId.trim() === ''}
-          onPress={() => void verifyAsync()}
           variant="outline"
+          onPress={() => void verifyAsync()}
         >
           Verify operation
         </Button>
@@ -179,29 +180,29 @@ function PermissionControls({
   onChange,
   permissions,
 }: Readonly<{
-  onChange: (permissions: ProjectUpdateLifecycleState['permissions']) => void;
   permissions: ProjectUpdateLifecycleState['permissions'];
+  onChange: (permissions: ProjectUpdateLifecycleState['permissions']) => void;
 }>) {
   return (
     <View gap="xs">
       <Text>Explicit execution permissions</Text>
       <Button
-        onPress={() => onChange({ ...permissions, ownerCode: !permissions.ownerCode })}
         variant="outline"
+        onPress={() => onChange({ ...permissions, ownerCode: !permissions.ownerCode })}
       >
         {`Owner code: ${permissions.ownerCode ? 'allowed' : 'not allowed'}`}
       </Button>
       <Button
+        variant="outline"
         onPress={() =>
           onChange({ ...permissions, lifecycleScripts: !permissions.lifecycleScripts })
         }
-        variant="outline"
       >
         {`Lifecycle scripts: ${permissions.lifecycleScripts ? 'allowed' : 'not allowed'}`}
       </Button>
       <Button
-        onPress={() => onChange({ ...permissions, externalEffects: !permissions.externalEffects })}
         variant="outline"
+        onPress={() => onChange({ ...permissions, externalEffects: !permissions.externalEffects })}
       >
         {`External effects: ${permissions.externalEffects ? 'allowed' : 'not allowed'}`}
       </Button>

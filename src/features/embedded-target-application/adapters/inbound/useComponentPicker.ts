@@ -1,7 +1,8 @@
+import { useMemo, useSyncExternalStore } from 'react';
+
 import type { StateAdapter } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import { createAnkhComponentPicker } from '@ankhorage/templates/authoring';
-import { useMemo, useSyncExternalStore } from 'react';
 
 import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 

@@ -9,8 +9,8 @@ import { SCREEN_SELECTION_CAPABILITY } from '../constants/screenSelection';
  */
 export function createScreenSelectionExecutor(input: {
   readonly baseExecutor: RuntimeCapabilityExecutor | undefined;
-  readonly onSelectScreen: (screenId: string) => void;
   readonly screenRegistry: ScreenRegistry;
+  readonly onSelectScreen: (screenId: string) => void;
 }): RuntimeCapabilityExecutor {
   const { baseExecutor, onSelectScreen, screenRegistry } = input;
   return (args) => {

@@ -1,11 +1,12 @@
+import { type ReactNode, useMemo, useState } from 'react';
+import { View as NativeView, StyleSheet, useWindowDimensions } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
 import type { StateAdapter } from '@ankhorage/contracts';
 import { useManifestContext } from '@ankhorage/runtime';
 import { ZoraProvider } from '@ankhorage/zora';
 import { BottomSheet, BottomSheetScrollView } from '@ankhorage/zora/bottom-sheet';
 import { View } from '@ankhorage/zora/view';
-import { type ReactNode, useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View as NativeView } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import type {
   EmbeddedTargetAuthoringTab,
@@ -20,6 +21,7 @@ import { resolveAuthoringPanelLayout } from '../../domain/resolveAuthoringPanelL
 import { resolveTargetScreenRouteChain } from '../../domain/resolveTargetScreenRouteChain';
 import { selectAuthoringTab } from '../../domain/selectAuthoringTab';
 import { createNestedRouteParams } from '../../utils/createNestedRouteParams';
+
 import { EmbeddedTargetAuthoringPanel } from './EmbeddedTargetAuthoringPanel';
 import { EmbeddedTargetAuthoringTabs } from './EmbeddedTargetAuthoringTabs';
 
@@ -94,14 +96,14 @@ export function EmbeddedTargetAuthoringWorkspace({
   ) => (
     <EmbeddedTargetAuthoringPanel
       authoringStateAdapter={authoringStateAdapter}
-      onSelectScreen={selectScreen}
-      onSelectTab={selectTab}
-      onSelectThemeSurface={(themeSurface) => setTools((current) => ({ ...current, themeSurface }))}
       scope={scope}
       surfaces={surfaces ?? []}
       tab={tab}
       tabs={tabs}
       themeSurface={tools.themeSurface}
+      onSelectScreen={selectScreen}
+      onSelectTab={selectTab}
+      onSelectThemeSurface={(themeSurface) => setTools((current) => ({ ...current, themeSurface }))}
     />
   );
 
@@ -115,8 +117,8 @@ export function EmbeddedTargetAuthoringWorkspace({
       <GestureHandlerRootView style={styles.root}>
         {/* ZORA's View reports no layout, so a native wrapper measures the shared area. */}
         <NativeView
-          onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
           style={styles.root}
+          onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
         >
           <View direction={layout === 'sheet' ? 'column' : 'row'} flex={1} minHeight={0}>
             {layout === 'split' ? (
@@ -137,19 +139,19 @@ export function EmbeddedTargetAuthoringWorkspace({
             {layout === 'sheet' ? (
               <>
                 <EmbeddedTargetAuthoringTabs
+                  tabs={ALL_TABS}
                   onSelect={(tab) =>
                     setTools((current) => ({
                       ...selectAuthoringTab(current, tab),
                       sheetOpen: true,
                     }))
                   }
-                  tabs={ALL_TABS}
                 />
                 <BottomSheet
                   enableDynamicSizing={false}
-                  onDismiss={() => setTools((current) => ({ ...current, sheetOpen: false }))}
                   open={tools.sheetOpen}
                   snapPoints={[`${SHEET_HEIGHT_RATIO * 100}%`]}
+                  onDismiss={() => setTools((current) => ({ ...current, sheetOpen: false }))}
                 >
                   <BottomSheetScrollView style={{ maxHeight: height * SHEET_HEIGHT_RATIO }}>
                     {renderPanel(focusedTab, ALL_TABS)}

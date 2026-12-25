@@ -1,5 +1,6 @@
-import type { AppManifest, UiNode } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
+
+import type { AppManifest, UiNode } from '@ankhorage/contracts';
 
 import { createAuthoringMediaDraftContext } from './createAuthoringMediaDraftContext';
 import { createAuthoringMediaDraftPath } from './createAuthoringMediaDraftPath';

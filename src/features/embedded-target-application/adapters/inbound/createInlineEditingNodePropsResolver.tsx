@@ -4,6 +4,7 @@ import type { RuntimeNodePropsResolver } from '@ankhorage/runtime';
 import type { EmbeddedTargetInlineEditing } from '@/types/embeddedTargetApplication';
 
 import { resolveInlineContentSlot } from '../../domain/resolveInlineContentSlot';
+
 import { InlineContentEditor } from './InlineContentEditor';
 
 /*** Swap the edited node's content slot for the shared editor through Runtime's node-props extension point. */

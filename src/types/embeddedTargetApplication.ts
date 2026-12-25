@@ -25,7 +25,7 @@ export interface EmbeddedTargetNavigation {
 
 /** Studio tool tabs, grouped by the side of the canvas that presents them on wide layouts. */
 export type EmbeddedTargetAuthoringTab =
-  'screens' | 'screen-detail' | 'properties' | 'bindings' | 'theme' | 'media';
+  'bindings' | 'media' | 'properties' | 'screen-detail' | 'screens' | 'theme';
 
 /** One published authoring route that a Studio tool tab can present with host-known values. */
 export interface EmbeddedTargetAuthoringSurface {
@@ -45,9 +45,9 @@ export interface EmbeddedTargetAuthoringToolState {
   readonly focus: 'inspector' | 'screens';
   readonly inspectorTab: 'bindings' | 'media' | 'properties' | 'theme';
   readonly screensTab: 'screen-detail' | 'screens';
+  readonly sheetOpen: boolean;
   readonly screenId?: string;
   readonly themeSurface?: string;
-  readonly sheetOpen: boolean;
 }
 
 /** A node qualified by the canonical manifest screen that renders it. */
@@ -75,8 +75,6 @@ export interface EmbeddedTargetInlineEditing {
 /** Runtime state and ports owned by exactly one mounted target application. */
 export interface EmbeddedTargetScope {
   readonly apiExecutor: RuntimeCapabilityExecutor;
-  /** Present only while Studio owns the active project's edit authority. */
-  readonly authoringExecutor?: RuntimeCapabilityExecutor;
   readonly authoringOverlayAdapter: RuntimeAuthoringOverlayAdapter;
   readonly inlineEditing: EmbeddedTargetInlineEditing;
   /** Hides Studio's inherited Runtime scope from the target without mutating Studio. */
@@ -86,13 +84,15 @@ export interface EmbeddedTargetScope {
   >;
   readonly manifest: AppManifest;
   readonly navigator: AppNavigatorManifest;
-  /** Replaces the project's selected node, shared with the authoring overlay. */
-  readonly onSelectionChange: (componentId: string | undefined) => void;
-  readonly projectId?: string;
   readonly registry: ComponentRegistry;
   readonly resolveEventCapability: RuntimeEventCapabilityResolver;
   readonly resultSlots: RuntimeBindingResultCache;
+  readonly writeResultSlot: RuntimeBindingResultWriter;
+  /** Present only while Studio owns the active project's edit authority. */
+  readonly authoringExecutor?: RuntimeCapabilityExecutor;
+  readonly projectId?: string;
   readonly revisionId?: string;
   readonly selectedComponentId?: string;
-  readonly writeResultSlot: RuntimeBindingResultWriter;
+  /** Replaces the project's selected node, shared with the authoring overlay. */
+  readonly onSelectionChange: (componentId: string | undefined) => void;
 }

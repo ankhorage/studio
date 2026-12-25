@@ -18,21 +18,21 @@ export function EmbeddedTargetAuthoringTabs({
   onSelect,
   tabs,
 }: {
+  readonly tabs: readonly EmbeddedTargetAuthoringTab[];
   readonly active?: EmbeddedTargetAuthoringTab;
   readonly onSelect: (tab: EmbeddedTargetAuthoringTab) => void;
-  readonly tabs: readonly EmbeddedTargetAuthoringTab[];
 }) {
   return (
     // The wrapper keeps the horizontal ScrollView at its content height instead of growing.
     <View>
-      <ScrollView accessibilityLabel="Authoring tools" horizontal>
+      <ScrollView horizontal accessibilityLabel="Authoring tools">
         <View direction="row" gap="xs" p="xs">
           {tabs.map((tab) => (
             <Button
               key={tab}
-              onPress={() => onSelect(tab)}
               size="s"
               variant={tab === active ? 'solid' : 'outline'}
+              onPress={() => onSelect(tab)}
             >
               {TAB_LABELS.get(tab) ?? tab}
             </Button>

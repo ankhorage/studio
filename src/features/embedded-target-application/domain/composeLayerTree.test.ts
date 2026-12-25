@@ -1,6 +1,7 @@
+import { expect, test } from 'bun:test';
+
 import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
 import { createAnkhLayerTree } from '@ankhorage/templates/authoring';
-import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
 
@@ -9,6 +10,7 @@ import {
   LAYER_TREE_CAPABILITIES,
   TREE_MUTATION_CAPABILITIES,
 } from '../constants/authoringMutation';
+
 import { composeLayerTree } from './composeLayerTree';
 import { createLiveAuthoringConfiguration } from './createLiveAuthoringConfiguration';
 

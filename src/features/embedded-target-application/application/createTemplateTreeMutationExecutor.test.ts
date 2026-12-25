@@ -1,10 +1,12 @@
+import { expect, test } from 'bun:test';
+
 import { type AppManifest, parseAppManifest, type UiNode } from '@ankhorage/contracts';
 import { insertManifestUiNode } from '@ankhorage/templates/authoring';
-import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
 
 import { TREE_MUTATION_CAPABILITIES } from '../constants/authoringMutation';
+
 import { createTargetCapabilityExecutor } from './createTargetCapabilityExecutor';
 import { createTemplateManifestMutationExecutor } from './createTemplateManifestMutationExecutor';
 

@@ -1,8 +1,10 @@
-import type { ProjectRepository } from '@ankhorage/projects';
-import { listTemplates, searchTemplates } from '@ankhorage/templates';
 import { expect, test } from 'bun:test';
 
+import type { ProjectRepository } from '@ankhorage/projects';
+import { listTemplates, searchTemplates } from '@ankhorage/templates';
+
 import type { StudioProjectAccess, StudioProjectAction } from '../ports/StudioProjectAccess';
+
 import { createStudioOperationHandlers } from './createStudioOperationHandlers';
 
 test('derives one category choice per published category from the live catalog', async () => {
@@ -80,7 +82,7 @@ test('returns no project matches when listing is not authorized', async () => {
 });
 
 /*** Run the template listing handler for one query string. */
-async function listTemplatesAsync(query: Readonly<Record<string, string | readonly string[]>>) {
+async function listTemplatesAsync(query: Readonly<Record<string, readonly string[] | string>>) {
   return createStudioOperationHandlers(createAccess([]))['templates.list']({
     headers: {},
     params: {},

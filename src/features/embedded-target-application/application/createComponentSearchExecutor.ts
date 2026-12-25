@@ -11,8 +11,8 @@ export function createComponentSearchExecutor(input: {
   readonly baseExecutor: RuntimeCapabilityExecutor | undefined;
   readonly projectId: string;
   readonly revisionId: string;
-  readonly statePath: readonly string[];
   readonly stateAdapter: StateAdapter | undefined;
+  readonly statePath: readonly string[];
 }): RuntimeCapabilityExecutor {
   const { baseExecutor, projectId, revisionId, statePath, stateAdapter } = input;
   return (args) => {

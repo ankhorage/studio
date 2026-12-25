@@ -1,3 +1,6 @@
+import { type ParamListBase, useNavigationContainerRef } from '@react-navigation/native';
+import { useCallback, useMemo, useState } from 'react';
+
 import type { AppManifest, StateAdapter } from '@ankhorage/contracts';
 import { createExpoRuntimeEventCapabilityResolver } from '@ankhorage/expo-runtime/capability-bridge';
 import { resolveExpoRuntimePlan } from '@ankhorage/expo-runtime/planning';
@@ -18,8 +21,6 @@ import {
   ZoraProvider,
 } from '@ankhorage/zora';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
-import { type ParamListBase, useNavigationContainerRef } from '@react-navigation/native';
-import { useCallback, useMemo, useState } from 'react';
 
 import type {
   EmbeddedTargetAuthoringState,
@@ -31,6 +32,7 @@ import { blankRecordValues } from '@/utils/blankRecordValues';
 
 import { createTemplateManifestMutationExecutor } from '../../application/createTemplateManifestMutationExecutor';
 import { commitInlineContent } from '../../domain/commitInlineContent';
+
 import { EmbeddedTargetAuthoringWorkspace } from './EmbeddedTargetAuthoringWorkspace';
 import { EmbeddedTargetScreen } from './EmbeddedTargetScreen';
 
@@ -48,11 +50,11 @@ export function EmbeddedTargetRuntime({
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly manifest: AppManifest;
-  readonly onManifestChange: (manifest: AppManifest) => void;
-  readonly onSelectionChange: (componentId: string | undefined) => void;
+  readonly stateAdapter: StateAdapter | undefined;
   readonly projectId?: string;
   readonly revisionId?: string;
-  readonly stateAdapter: StateAdapter | undefined;
+  readonly onManifestChange: (manifest: AppManifest) => void;
+  readonly onSelectionChange: (componentId: string | undefined) => void;
 }) {
   const inheritedConfig = useRuntimeRendererConfig();
   const navigationRef = useNavigationContainerRef<ParamListBase>();
@@ -177,8 +179,8 @@ export function EmbeddedTargetRuntime({
           <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
             <RuntimeAuthoringOverlay
               mode={authoringState.mode}
-              onSelectionChange={onSelectionChange}
               selectedComponentId={authoringState.selectedComponentId}
+              onSelectionChange={onSelectionChange}
             >
               <EmbeddedNavigator
                 manifest={manifest.navigator}

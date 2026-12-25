@@ -1,6 +1,7 @@
-import { View } from '@ankhorage/zora/view';
 import type { ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View as NativeView } from 'react-native';
+import { View as NativeView, StyleSheet, useWindowDimensions } from 'react-native';
+
+import { View } from '@ankhorage/zora/view';
 
 const SIDE_PANEL_MIN_WINDOW_WIDTH = 768;
 const styles = StyleSheet.create({

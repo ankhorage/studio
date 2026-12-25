@@ -1,10 +1,12 @@
-import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
+
+import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
 
 import manifest from '@/ankh.manifest';
 
 import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
 import { createLiveAuthoringConfiguration } from '../domain/createLiveAuthoringConfiguration';
+
 import { createTemplateManifestMutationExecutor } from './createTemplateManifestMutationExecutor';
 
 const projectId = 'studio-project';
