@@ -19,6 +19,7 @@ import {
   SCREEN_REMOVAL_CAPABILITY,
 } from '../constants/screenMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
+
 import { createAuthoringBindingCapabilities } from './createAuthoringBindingCapabilities';
 
 const AUTHORING_STATE_PREFIX = ['workspace', 'authoring'] as const;

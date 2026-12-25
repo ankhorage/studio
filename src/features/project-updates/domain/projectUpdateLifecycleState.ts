@@ -4,17 +4,17 @@ type LifecycleResult = BindingValue;
 type ProjectUpdateResultKind = 'execution' | 'plan' | 'status' | 'verification';
 
 export type ProjectUpdateLifecycleState = Readonly<{
-  execution?: LifecycleResult;
   operationId: string;
   permissions: Readonly<{
     externalEffects: boolean;
     lifecycleScripts: boolean;
     ownerCode: boolean;
   }>;
-  plan?: LifecycleResult;
-  planId?: string;
   projectId: string;
   reviewed: boolean;
+  execution?: LifecycleResult;
+  plan?: LifecycleResult;
+  planId?: string;
   status?: LifecycleResult;
   verification?: LifecycleResult;
 }>;
@@ -30,9 +30,9 @@ export const projectUpdateLifecycleState = {
   acceptResult: (
     state: ProjectUpdateLifecycleState,
     input: Readonly<{
+      kind: ProjectUpdateResultKind;
       projectId: string;
       result: LifecycleResult | undefined;
-      kind: ProjectUpdateResultKind;
     }>,
   ): ProjectUpdateLifecycleState =>
     input.result === undefined || state.projectId !== input.projectId

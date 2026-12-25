@@ -20,6 +20,7 @@ import type {
   StudioProjectOperation,
   StudioProjectSession,
 } from '../ports/StudioProjectAccess';
+
 import { createStudioProjectMaterializer } from './createStudioProjectMaterializer';
 
 const unauthenticated: StudioAccessDenial = { status: 401, body: { error: 'unauthenticated' } };
@@ -160,7 +161,7 @@ function readPrincipal(value: unknown): AuthorizationPrincipal | undefined {
 }
 
 /*** Validate and snapshot a resolved context; undefined means the shape cannot be trusted. */
-function readVerifiedContext(value: unknown): VerifiedStudioContext | undefined {
+function readVerifiedContext(value: unknown): undefined | VerifiedStudioContext {
   if (!isPlainObject(value) || typeof value.tenantId !== 'string') return undefined;
   const principal = readPrincipal(value.principal);
   const attributes = readAttributes(value.attributes);

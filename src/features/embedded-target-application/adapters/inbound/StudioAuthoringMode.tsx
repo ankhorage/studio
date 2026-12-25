@@ -1,6 +1,7 @@
+import { useMemo, useSyncExternalStore } from 'react';
+
 import { useManifestContext, useRuntimeRendererConfig } from '@ankhorage/runtime';
 import { SegmentedControl } from '@ankhorage/zora/segmented-control';
-import { useMemo, useSyncExternalStore } from 'react';
 
 import { createProjectAuthoringStateStore } from '../../domain/createProjectAuthoringStateStore';
 import { readOpenProject } from '../../domain/readOpenProject';
@@ -22,10 +23,10 @@ export function StudioAuthoringMode() {
         { icon: { name: 'eye-outline' }, label: 'Preview', value: 'preview' },
         { icon: { name: 'create-outline' }, label: 'Edit', value: 'edit' },
       ]}
-      onValueChange={(value) => store.setMode(value === 'edit' ? 'edit' : 'preview')}
       presentation="icon-text"
       size="s"
       value={mode}
+      onValueChange={(value) => store.setMode(value === 'edit' ? 'edit' : 'preview')}
     />
   );
 }

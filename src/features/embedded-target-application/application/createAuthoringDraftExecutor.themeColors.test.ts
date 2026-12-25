@@ -1,3 +1,5 @@
+import { describe, expect, test } from 'bun:test';
+
 import {
   type AppManifest,
   parseAppManifest,
@@ -7,7 +9,6 @@ import {
 } from '@ankhorage/contracts';
 import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
 import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
-import { describe, expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
 import type { AuthoringDraft } from '@/types/authoringDraft';
@@ -18,6 +19,7 @@ import { createAuthoringDraftPath } from '../domain/createAuthoringDraftPath';
 import { createAuthoringDraftSeeds } from '../domain/createAuthoringDraftSeeds';
 import { createLiveAuthoringConfiguration } from '../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../domain/reconcileAuthoringDraft';
+
 import { createAuthoringDraftExecutor } from './createAuthoringDraftExecutor';
 import { createTemplateManifestMutationExecutor } from './createTemplateManifestMutationExecutor';
 
@@ -63,8 +65,8 @@ describe('authoring draft colors against the active theme', () => {
     const invalidReferences: readonly SerializableValue[] = [
       { color: 'missing', step: 300 },
       { color: 'accent', step: 999 },
-      { color: 'accent', step: 300, alpha: 1.5 },
-      { color: 'accent', step: 300, opacity: 0.5 },
+      { alpha: 1.5, color: 'accent', step: 300 },
+      { color: 'accent', opacity: 0.5, step: 300 },
     ];
     for (const invalid of invalidReferences) {
       expect(await harness.set([], invalid)).toMatchObject({ ok: false });

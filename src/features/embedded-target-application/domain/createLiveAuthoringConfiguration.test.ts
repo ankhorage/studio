@@ -1,7 +1,9 @@
-import type { AppManifest } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
 
+import type { AppManifest } from '@ankhorage/contracts';
+
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
+
 import { createLiveAuthoringConfiguration } from './createLiveAuthoringConfiguration';
 
 const manifest = {

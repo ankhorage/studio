@@ -46,8 +46,8 @@ export function createProjectAuthoringStateStore(
 function readProjectAuthoringState(
   stateAdapter: StateAdapter | undefined,
   paths:
-    | { readonly mode: readonly string[]; readonly selectedComponentId: readonly string[] }
-    | undefined,
+    | undefined
+    | { readonly mode: readonly string[]; readonly selectedComponentId: readonly string[] },
 ): EmbeddedTargetAuthoringState {
   const mode = paths === undefined ? undefined : stateAdapter?.get<string>(paths.mode);
   const selectedComponentId =

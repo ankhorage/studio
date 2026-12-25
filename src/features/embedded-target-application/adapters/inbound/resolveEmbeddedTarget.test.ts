@@ -1,5 +1,6 @@
-import { createTemplateArtifact, listTemplates, resolveTemplate } from '@ankhorage/templates';
 import { expect, test } from 'bun:test';
+
+import { createTemplateArtifact, listTemplates, resolveTemplate } from '@ankhorage/templates';
 
 import { resolveEmbeddedTarget } from './resolveEmbeddedTarget';
 

@@ -1,5 +1,6 @@
-import * as projectsModule from '@ankhorage/projects';
 import { beforeEach, expect, mock, test } from 'bun:test';
+
+import * as projectsModule from '@ankhorage/projects';
 
 import type {
   StudioProjectAccess,

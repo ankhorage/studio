@@ -1,7 +1,8 @@
+import { expect, test } from 'bun:test';
+
 import type { UiNode } from '@ankhorage/contracts';
 import { createRuntimeMemoryStateAdapter, resolveBindingInputMapSync } from '@ankhorage/runtime';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
-import { expect, test } from 'bun:test';
 
 import manifest from './ankh.manifest';
 
@@ -288,8 +289,8 @@ test('requires confirmation before deleting a project and refreshes only after o
       source: { capability: 'state.workspace.currentProject' },
       value: {
         capability: 'api.studio-workspace.projects.delete',
-        result: 'deletedProject',
         path: 'id',
+        result: 'deletedProject',
       },
     },
   });

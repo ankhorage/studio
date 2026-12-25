@@ -1,7 +1,9 @@
-import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
 import { expect, test } from 'bun:test';
 
+import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
+
 import { COMPONENT_SEARCH_CAPABILITY } from '../constants/authoringMutation';
+
 import { createComponentSearchExecutor } from './createComponentSearchExecutor';
 
 const statePath = ['workspace', 'authoring', 'project', 'revision', 'component-search'];

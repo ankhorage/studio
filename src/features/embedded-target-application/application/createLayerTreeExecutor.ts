@@ -1,7 +1,9 @@
-import type { DataSourceDiagnostic, StateAdapter } from '@ankhorage/contracts';
+import type { StateAdapter } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 
 import { LAYER_TREE_CAPABILITIES } from '../constants/authoringMutation';
+import { delegateToBaseExecutorAsync } from '../utils/delegateToBaseExecutorAsync';
+import { rejected } from '../utils/rejected';
 
 /***
  * Add the layer tree's selection and expansion capabilities to the scoped executor. Both address the
@@ -11,20 +13,17 @@ import { LAYER_TREE_CAPABILITIES } from '../constants/authoringMutation';
 export function createLayerTreeExecutor(input: {
   readonly baseExecutor: RuntimeCapabilityExecutor | undefined;
   readonly expansionPath: readonly string[];
-  readonly onSelectionChange: (componentId: string | undefined) => void;
   readonly projectId: string;
   readonly revisionId: string;
   readonly selectedComponentId: string | undefined;
   readonly stateAdapter: StateAdapter | undefined;
+  readonly onSelectionChange: (componentId: string | undefined) => void;
 }): RuntimeCapabilityExecutor {
   const { baseExecutor, expansionPath, projectId, revisionId, stateAdapter } = input;
   return (args) => {
     const isSelection = args.capability === LAYER_TREE_CAPABILITIES.selection;
     if (!isSelection && args.capability !== LAYER_TREE_CAPABILITIES.expansion)
-      return (
-        baseExecutor?.(args) ??
-        Promise.resolve(rejected('missing-adapter', 'Edit authority is unavailable.'))
-      );
+      return delegateToBaseExecutorAsync(baseExecutor, args);
     const request: Readonly<Record<string, unknown>> =
       typeof args.input === 'object' && args.input !== null ? { ...args.input } : {};
     const ids = isSelection ? request.selectedIds : request.expandedIds;
@@ -52,9 +51,4 @@ export function createLayerTreeExecutor(input: {
 /*** Accept only a list of non-empty node identities. */
 function isIdentityList(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every((id) => typeof id === 'string' && id.length > 0);
-}
-
-/*** Return one normalized Runtime diagnostic without changing the layer state. */
-function rejected(code: DataSourceDiagnostic['code'], message: string) {
-  return { diagnostics: [{ code, message, severity: 'error' as const }], ok: false as const };
 }

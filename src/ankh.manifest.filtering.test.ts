@@ -1,10 +1,11 @@
+import { expect, test } from 'bun:test';
+
 import {
   dispatchRuntimeComponentEvent,
   resolveRuntimeBindingsAsync,
   resolveScreenOperationLoaders,
 } from '@ankhorage/runtime';
 import { createLegendStateAdapter } from '@ankhorage/state-legend';
-import { expect, test } from 'bun:test';
 
 import manifest from './ankh.manifest';
 

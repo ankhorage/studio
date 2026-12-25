@@ -1,4 +1,4 @@
-import type { AppManifest, DataSourceDiagnostic, StateAdapter, UiNode } from '@ankhorage/contracts';
+import type { AppManifest, StateAdapter, UiNode } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import {
   type AnkhAuthoringDraftMutationRequest,
@@ -12,7 +12,9 @@ import { createAuthoringBindingCapabilities } from '../domain/createAuthoringBin
 import { createAuthoringDraftContext } from '../domain/createAuthoringDraftContext';
 import { createAuthoringDraftPath } from '../domain/createAuthoringDraftPath';
 import { createAuthoringDraftStore } from '../domain/createAuthoringDraftStore';
+import { isRecord } from '../utils/isRecord';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
+import { rejected } from '../utils/rejected';
 
 /***
  * Compose the Edit-only draft capability for one selected node. Templates applies each control
@@ -92,14 +94,4 @@ function isDraftMutationRequest(
     value.draftPath.every((entry) => typeof entry === 'string') &&
     isStructureMutationPayload(value)
   );
-}
-
-/*** Check the record boundary without accepting arrays as capability object input. */
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/*** Return one normalized Runtime diagnostic without changing the current draft. */
-function rejected(code: DataSourceDiagnostic['code'], message: string) {
-  return { diagnostics: [{ code, message, severity: 'error' }], ok: false } as const;
 }

@@ -1,9 +1,11 @@
-import { type AppManifest, parseAppManifest, type ThemeConfig } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
+
+import { type AppManifest, parseAppManifest, type ThemeConfig } from '@ankhorage/contracts';
 
 import manifest from '@/ankh.manifest';
 
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
+
 import { createTemplateManifestMutationExecutor } from './createTemplateManifestMutationExecutor';
 
 const projectId = 'studio-project';
@@ -146,7 +148,7 @@ test('rejects Theme requests outside the loaded draft or the supported mutation 
   const execute = createExecutor(themedManifest, updated);
   const valid = { path: ['name'], pathPrefix: [], value: 'Renamed' };
 
-  const overrides: readonly Readonly<Record<string, number | object | string | null>>[] = [
+  const overrides: readonly Readonly<Record<string, null | number | object | string>>[] = [
     { revisionId: 'stale' },
     { projectId: 'other-project' },
     { themeId: 'other-theme' },

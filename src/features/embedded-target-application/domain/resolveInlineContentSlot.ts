@@ -9,7 +9,7 @@ import type {
 
 /** The primary literal content slot of each supported ZORA component and the prop that renders it. */
 const INLINE_CONTENT_SLOTS: Readonly<
-  Record<string, { readonly property: string; readonly renderProperty: string } | undefined>
+  Record<string, undefined | { readonly property: string; readonly renderProperty: string }>
 > = {
   Button: { property: 'children', renderProperty: 'children' },
   Card: { property: 'title', renderProperty: 'title' },

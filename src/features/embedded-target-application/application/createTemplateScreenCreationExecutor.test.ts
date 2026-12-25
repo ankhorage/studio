@@ -1,9 +1,11 @@
-import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
+
+import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
 
 import manifest from '@/ankh.manifest';
 
 import { SCREEN_CREATION_CAPABILITY } from '../constants/screenMutation';
+
 import { createTargetCapabilityExecutor } from './createTargetCapabilityExecutor';
 import { createTemplateManifestMutationExecutor } from './createTemplateManifestMutationExecutor';
 

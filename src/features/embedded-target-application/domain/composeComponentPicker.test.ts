@@ -1,5 +1,6 @@
-import { createAnkhComponentPicker } from '@ankhorage/templates/authoring';
 import { expect, test } from 'bun:test';
+
+import { createAnkhComponentPicker } from '@ankhorage/templates/authoring';
 
 import manifest from '@/ankh.manifest';
 

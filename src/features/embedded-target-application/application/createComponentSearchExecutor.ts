@@ -1,7 +1,9 @@
-import type { DataSourceDiagnostic, StateAdapter } from '@ankhorage/contracts';
+import type { StateAdapter } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 
 import { COMPONENT_SEARCH_CAPABILITY } from '../constants/authoringMutation';
+import { delegateToBaseExecutorAsync } from '../utils/delegateToBaseExecutorAsync';
+import { rejected } from '../utils/rejected';
 
 /***
  * Add the component search capability to the scoped executor. It stores only a query addressed to
@@ -11,16 +13,13 @@ export function createComponentSearchExecutor(input: {
   readonly baseExecutor: RuntimeCapabilityExecutor | undefined;
   readonly projectId: string;
   readonly revisionId: string;
-  readonly statePath: readonly string[];
   readonly stateAdapter: StateAdapter | undefined;
+  readonly statePath: readonly string[];
 }): RuntimeCapabilityExecutor {
   const { baseExecutor, projectId, revisionId, statePath, stateAdapter } = input;
   return (args) => {
     if (args.capability !== COMPONENT_SEARCH_CAPABILITY)
-      return (
-        baseExecutor?.(args) ??
-        Promise.resolve(rejected('missing-adapter', 'Edit authority is unavailable.'))
-      );
+      return delegateToBaseExecutorAsync(baseExecutor, args);
     const request: Readonly<Record<string, unknown>> =
       typeof args.input === 'object' && args.input !== null ? { ...args.input } : {};
     const { value } = request;
@@ -39,9 +38,4 @@ export function createComponentSearchExecutor(input: {
       written.ok ? { data: null, ok: true } : rejected(written.error.code, written.error.message),
     );
   };
-}
-
-/*** Return one normalized Runtime diagnostic without changing the query. */
-function rejected(code: DataSourceDiagnostic['code'], message: string) {
-  return { diagnostics: [{ code, message, severity: 'error' as const }], ok: false as const };
 }

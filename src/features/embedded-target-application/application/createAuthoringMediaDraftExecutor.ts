@@ -6,6 +6,7 @@ import {
 
 import { MEDIA_DRAFT_MUTATION_CAPABILITY } from '../constants/authoringMutation';
 import { createAuthoringMediaDraftPath } from '../domain/createAuthoringMediaDraftPath';
+
 import { createAuthoringValueDraftExecutor } from './createAuthoringValueDraftExecutor';
 
 /*** Compose the Edit-only URL media draft capability over Templates' media draft mutation. */

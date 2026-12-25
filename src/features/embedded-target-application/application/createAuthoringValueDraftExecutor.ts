@@ -1,8 +1,10 @@
-import type { DataSourceDiagnostic, StateAdapter, StateValue } from '@ankhorage/contracts';
+import type { StateAdapter, StateValue } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import type { ApplyAnkhMediaDraftMutationInput } from '@ankhorage/templates/authoring';
 
+import { isRecord } from '../utils/isRecord';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
+import { rejected } from '../utils/rejected';
 
 /***
  * Compose one Edit-only value draft capability. Templates applies each control mutation; Studio only
@@ -10,12 +12,12 @@ import { isStructureMutationPayload } from '../utils/isStructureMutationPayload'
  * write with the adapter's own error.
  */
 export function createAuthoringValueDraftExecutor<TDraft extends object>(input: {
-  readonly apply: (stored: TDraft, request: ValueDraftMutationRequest) => ValueDraftResult;
   readonly capability: string;
   readonly projectId: string;
   readonly revisionId: string;
   readonly stateAdapter: StateAdapter;
   readonly statePath: readonly string[];
+  readonly apply: (stored: TDraft, request: ValueDraftMutationRequest) => ValueDraftResult;
 }): RuntimeCapabilityExecutor {
   const { apply, capability, projectId, revisionId, stateAdapter, statePath } = input;
 
@@ -45,7 +47,7 @@ export function createAuthoringValueDraftExecutor<TDraft extends object>(input: 
 type ValueDraftMutationRequest = ApplyAnkhMediaDraftMutationInput['request'];
 
 type ValueDraftResult =
-  | { readonly status: 'rejected'; readonly reason: string }
+  | { readonly reason: string; readonly status: 'rejected' }
   | { readonly status: 'updated'; readonly value: StateValue };
 
 /*** Accept only a Structure mutation for the active project and loaded revision. */
@@ -53,7 +55,7 @@ function readDraftRequest(
   value: unknown,
   projectId: string,
   revisionId: string,
-): ValueDraftMutationRequest | undefined {
+): undefined | ValueDraftMutationRequest {
   if (!isRecord(value) || value.projectId !== projectId || value.revisionId !== revisionId)
     return undefined;
   const { projectId: _projectId, revisionId: _revisionId, ...request } = value;
@@ -69,14 +71,4 @@ function isDraftMutationRequest(
     value.draftPath.every((entry) => typeof entry === 'string') &&
     isStructureMutationPayload(value)
   );
-}
-
-/*** Check the record boundary without accepting arrays as capability object input. */
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/*** Return one normalized Runtime diagnostic without changing the current draft. */
-function rejected(code: DataSourceDiagnostic['code'], message: string) {
-  return { diagnostics: [{ code, message, severity: 'error' }], ok: false } as const;
 }

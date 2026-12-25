@@ -7,6 +7,7 @@ import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
 import { createAuthoringScreenDraftExecutor } from '../../application/createAuthoringScreenDraftExecutor';
 import { SCREEN_DRAFT_MUTATION_CAPABILITY } from '../../constants/screenMutation';
 import { createAuthoringScreenDraftPath } from '../../domain/createAuthoringScreenDraftPath';
+
 import { useAuthoringValueDraft } from './useAuthoringValueDraft';
 
 const EMPTY_SCREEN_DRAFT = { id: '', name: '', rootNodeId: '' };

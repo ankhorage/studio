@@ -1,5 +1,6 @@
-import type { UiNode } from '@ankhorage/contracts';
 import { expect, test } from 'bun:test';
+
+import type { UiNode } from '@ankhorage/contracts';
 
 import manifest from './ankh.manifest';
 

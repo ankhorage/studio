@@ -32,6 +32,7 @@ import {
 } from '../constants/screenMutation';
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
+
 import { applyManifestScreenCreation } from './applyManifestScreenCreation';
 import { applyManifestTreeMutation } from './applyManifestTreeMutation';
 
@@ -40,9 +41,9 @@ const TEMPLATE_MUTATION_PREFIX = 'templates.manifest.';
 /*** Compose Studio's explicit, project-scoped authority for published Templates manifest mutations. */
 export function createTemplateManifestMutationExecutor(input: {
   readonly manifest: AppManifest;
-  readonly onManifestChange: (manifest: AppManifest) => void;
   readonly projectId: string;
   readonly revisionId: string;
+  readonly onManifestChange: (manifest: AppManifest) => void;
 }): RuntimeCapabilityExecutor {
   return (args) => {
     if (!args.capability.startsWith(TEMPLATE_MUTATION_PREFIX))
@@ -346,25 +347,14 @@ function readPropBinding(
   propName: string,
   value: unknown,
 ) {
-  const current = readRecordEntry(manifest.dataBindings ?? {}, componentId);
-  const candidate: unknown = {
-    ...manifest,
-    dataBindings: {
-      ...withRecordEntry<unknown>(manifest.dataBindings ?? {}, componentId, {
-        ...current,
-        componentId,
-        componentType,
-        props: withRecordEntry<unknown>(current?.props ?? {}, propName, value),
-      }),
-    },
-  };
-  const parsed = parseAppManifest(candidate);
-  return parsed.ok
-    ? readRecordEntry(
-        readRecordEntry(parsed.manifest.dataBindings ?? {}, componentId)?.props ?? {},
-        propName,
-      )
-    : undefined;
+  const binding = parseComponentBinding(manifest, {
+    componentId,
+    componentType,
+    section: 'props',
+    name: propName,
+    entry: value,
+  });
+  return readRecordEntry(binding?.props ?? {}, propName);
 }
 
 /*** Decode an event action through its canonical manifest placement before delegating its mutation. */
@@ -375,6 +365,28 @@ function readEventBinding(
   eventName: string,
   value: unknown,
 ) {
+  const binding = parseComponentBinding(manifest, {
+    componentId,
+    componentType,
+    section: 'events',
+    name: eventName,
+    entry: [value],
+  });
+  return readRecordEntry(binding?.events ?? {}, eventName)?.[0];
+}
+
+/*** Parse the manifest with one component binding entry placed, then read that component back. */
+function parseComponentBinding(
+  manifest: AppManifest,
+  placement: {
+    readonly componentId: string;
+    readonly componentType: string;
+    readonly entry: unknown;
+    readonly name: string;
+    readonly section: 'events' | 'props';
+  },
+) {
+  const { componentId, componentType, section, name, entry } = placement;
   const current = readRecordEntry(manifest.dataBindings ?? {}, componentId);
   const candidate: unknown = {
     ...manifest,
@@ -383,17 +395,16 @@ function readEventBinding(
         ...current,
         componentId,
         componentType,
-        events: withRecordEntry<unknown>(current?.events ?? {}, eventName, [value]),
+        [section]: withRecordEntry<unknown>(
+          (section === 'props' ? current?.props : current?.events) ?? {},
+          name,
+          entry,
+        ),
       }),
     },
   };
   const parsed = parseAppManifest(candidate);
-  return parsed.ok
-    ? readRecordEntry(
-        readRecordEntry(parsed.manifest.dataBindings ?? {}, componentId)?.events ?? {},
-        eventName,
-      )?.[0]
-    : undefined;
+  return parsed.ok ? readRecordEntry(parsed.manifest.dataBindings ?? {}, componentId) : undefined;
 }
 
 /*** Read a request whose project and revision prove it belongs to the live Studio draft. */

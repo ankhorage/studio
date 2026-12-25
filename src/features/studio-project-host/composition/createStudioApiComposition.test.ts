@@ -1,8 +1,10 @@
-import { createFastifyApiServer, registerAuthorizedFastifyApiAsync } from '@ankhorage/api-fastify';
 import { expect, test } from 'bun:test';
+
+import { createFastifyApiServer, registerAuthorizedFastifyApiAsync } from '@ankhorage/api-fastify';
 
 import manifest from '../../../ankh.manifest';
 import type { StudioProjectAccess } from '../ports/StudioProjectAccess';
+
 import { createStudioApiComposition } from './createStudioApiComposition';
 
 const access: StudioProjectAccess = {
@@ -39,8 +41,8 @@ function summarizeOperations(
     Record<
       string,
       Readonly<{
-        path?: string;
         operations: Readonly<Record<string, Readonly<{ intent: string; method?: string }>>>;
+        path?: string;
       }>
     >
   >,

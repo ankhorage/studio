@@ -1,3 +1,4 @@
+import { afterEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,11 +9,11 @@ import type {
 } from '@ankhorage/contracts/authorization';
 import type { Project, ProjectRepository } from '@ankhorage/projects';
 import { listTemplates, searchTemplates } from '@ankhorage/templates';
-import { afterEach, expect, test } from 'bun:test';
 
 import { createStudioOperationHandlers } from '../application/createStudioOperationHandlers';
 import type { CloudStudioCapabilities } from '../ports/CloudStudioCapabilities';
 import type { StudioApiRequest } from '../ports/StudioProjectAccess';
+
 import { createCloudStudioProjectAccess } from './createCloudStudioProjectAccess';
 import { createStudioApiComposition } from './createStudioApiComposition';
 
@@ -92,11 +93,11 @@ function createHarness(
           if (
             ![
               'projects.create',
+              'projects.materialize',
               'projects.read',
               'projects.reload',
-              'projects.revision',
               'projects.restore',
-              'projects.materialize',
+              'projects.revision',
             ].includes(tokens.get(accessToken) ?? '')
           )
             throw new Error('credential cannot read');
@@ -265,7 +266,7 @@ test('binds the exact tenant resource and ignores request-supplied tenant data',
   expect(harness.decisions[0]).toMatchObject({
     action: 'projects.list',
     principal: { id: 'user-1' },
-    resource: { kind: 'tenant', id: 'tenant-a' },
+    resource: { id: 'tenant-a', kind: 'tenant' },
   });
   expect(harness.issued[0]).toBe(harness.decisions[0]);
 });
@@ -779,7 +780,7 @@ test('refuses malformed credential results without creating a repository', async
     undefined,
     null,
     { ok: true },
-    { ok: true, data: null },
+    { data: null, ok: true },
     { ok: true, data: { accessToken: '' } },
     { ok: true, data: { accessToken: 5 } },
     { ok: false, data: { accessToken: 'token' } },

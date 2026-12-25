@@ -2,10 +2,10 @@ import type { ProjectMaterializer, ProjectRepository } from '@ankhorage/projects
 
 /*** Describe the transport-neutral request fields the trusted host reads. */
 export type StudioApiRequest = Readonly<{
-  body?: unknown;
   headers: Readonly<Record<string, string>>;
   params: Readonly<Record<string, string>>;
-  query?: Readonly<Record<string, string | readonly string[] | undefined>>;
+  body?: unknown;
+  query?: Readonly<Record<string, readonly string[] | string | undefined>>;
 }>;
 
 /*** Name every project action a Studio operation may be authorized for. */
@@ -20,9 +20,9 @@ export type StudioProjectAction =
   | 'projects.list'
   | 'projects.materialize'
   | 'projects.read'
+  | 'projects.reload'
   | 'projects.restore'
   | 'projects.revision'
-  | 'projects.reload'
   | 'projects.save';
 
 /*** Select the tenant itself or one project inside the verified tenant. */
@@ -55,16 +55,16 @@ export interface StudioProjectGrant {
 export interface StudioProjectSession {
   /** Allocate an isolated trusted workspace for one project materialization. */
   allocateWorkspaceAsync(projectId: string): Promise<StudioAccessResult<string>>;
-  /** Compose the canonical owner materializer for an already-authorized isolated workspace. */
-  createMaterializer(targetDirectory: string): ProjectMaterializer;
-  /** Resolve an existing trusted materialization without allocating or regenerating a workspace. */
-  resolveMaterializedProjectRootAsync(projectId: string): Promise<StudioAccessResult<string>>;
   /** Evaluate one persistence operation without touching persistence. */
   authorizeAsync(
     operation: StudioProjectOperation,
   ): Promise<StudioAccessResult<StudioProjectGrant>>;
   /** Evaluate whether one project revision may be materialized into a workspace. */
   authorizeMaterializationAsync(projectId: string): Promise<StudioAccessResult<true>>;
+  /** Compose the canonical owner materializer for an already-authorized isolated workspace. */
+  createMaterializer(targetDirectory: string): ProjectMaterializer;
+  /** Resolve an existing trusted materialization without allocating or regenerating a workspace. */
+  resolveMaterializedProjectRootAsync(projectId: string): Promise<StudioAccessResult<string>>;
 }
 
 /*** Describe the composition that opens a session for one request, or refuses it. */

@@ -1,5 +1,6 @@
-import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
 import { expect, test } from 'bun:test';
+
+import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
 
 import { createProjectAuthoringStateStore } from './createProjectAuthoringStateStore';
 

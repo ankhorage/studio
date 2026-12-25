@@ -1,3 +1,6 @@
+import { usePathname } from 'expo-router';
+import { createElement } from 'react';
+
 import { type AppManifest, type ScreenSpec } from '@ankhorage/contracts';
 import { WorkspaceNavigator, type WorkspaceNavigatorProps } from '@ankhorage/navigator/workspace';
 import {
@@ -8,8 +11,6 @@ import {
   useRuntimeScreenOperationLoaders,
 } from '@ankhorage/runtime';
 import { useZoraTheme } from '@ankhorage/zora';
-import { usePathname } from 'expo-router';
-import { createElement } from 'react';
 
 import { readOpenProject } from '@/features/embedded-target-application/domain/readOpenProject';
 
@@ -18,6 +19,7 @@ import {
   resolveStudioWorkspaceProjectId,
   resolveStudioWorkspaceRoute,
 } from '../../domain/resolveStudioWorkspaceRoute';
+
 import { createStudioWorkspaceRoutes } from './createStudioWorkspaceRoutes';
 import { resolveStudioWorkspacePresentation } from './resolveStudioWorkspacePresentation';
 import { StudioRuntimeScreenLoaderContext } from './StudioRuntimeScreenLoaderContext';

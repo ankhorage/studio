@@ -12,9 +12,9 @@ export interface TargetNavigationPort {
 /*** Execute the target application's capabilities inside its own navigation and API boundary. */
 export function createTargetCapabilityExecutor(input: {
   readonly apiExecutor: RuntimeCapabilityExecutor;
-  readonly authoringExecutor?: RuntimeCapabilityExecutor;
   readonly navigation: TargetNavigationPort;
   readonly navigator: AppNavigatorManifest;
+  readonly authoringExecutor?: RuntimeCapabilityExecutor;
 }): RuntimeCapabilityExecutor {
   return (args) => {
     if (args.capability === 'navigator.navigate') {
@@ -79,7 +79,7 @@ function navigateTarget(
 /*** Read the serializable `navigator.navigate` input without trusting manifest-resolved values. */
 function readNavigateInput(
   value: unknown,
-): { readonly route: string; readonly params: Readonly<Record<string, unknown>> } | undefined {
+): undefined | { readonly params: Readonly<Record<string, unknown>>; readonly route: string } {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
   const route: unknown = Reflect.get(value, 'route');
   const params: unknown = Reflect.get(value, 'params');

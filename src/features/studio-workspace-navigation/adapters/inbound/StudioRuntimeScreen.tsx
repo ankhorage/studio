@@ -1,9 +1,10 @@
+import { usePathname } from 'expo-router';
+import { use } from 'react';
+
 import type { AppManifest, ScreenSpec } from '@ankhorage/contracts';
 import type { ComponentRegistry } from '@ankhorage/runtime';
 import { RuntimeRenderer, useRuntimeRendererConfig } from '@ankhorage/runtime';
 import { Text } from '@ankhorage/zora/text';
-import { usePathname } from 'expo-router';
-import { use } from 'react';
 
 import { readOpenProject } from '@/features/embedded-target-application/domain/readOpenProject';
 
@@ -11,6 +12,7 @@ import {
   resolveStudioWorkspaceProjectId,
   resolveStudioWorkspaceRoute,
 } from '../../domain/resolveStudioWorkspaceRoute';
+
 import { StudioRuntimeScreenLoaderContext } from './StudioRuntimeScreenLoaderContext';
 
 /*** Render the canonical screen result, withholding project chapter content after a failed project load. */
@@ -37,16 +39,16 @@ export function StudioRuntimeScreen({
   }
   return (
     <RuntimeRenderer
+      isRoot
       dataBindings={manifest.dataBindings}
       executeCapability={executeCapability}
-      isRoot
+      key={`${screen.id}:${renderVersion}`}
       mediaAssets={manifest.media?.assets}
       node={screen.root}
       registry={registry}
       resultLifecycle={resultLifecycle}
       resultSlots={resultSlots}
       stateAdapter={stateAdapter}
-      key={`${screen.id}:${renderVersion}`}
     />
   );
 }

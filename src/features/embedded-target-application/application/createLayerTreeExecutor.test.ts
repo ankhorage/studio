@@ -1,10 +1,12 @@
-import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
 import { expect, test } from 'bun:test';
+
+import { createRuntimeMemoryStateAdapter } from '@ankhorage/runtime';
 
 import {
   LAYER_TREE_CAPABILITIES,
   TREE_MUTATION_CAPABILITIES,
 } from '../constants/authoringMutation';
+
 import { createLayerTreeExecutor } from './createLayerTreeExecutor';
 
 const expansionPath = [

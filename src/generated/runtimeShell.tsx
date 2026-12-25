@@ -1,3 +1,9 @@
+import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import type { ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Platform, Text, useColorScheme, View } from 'react-native';
+
 import {
   createExpoRuntimeEventCapabilityResolver,
   createExpoRuntimeNavigationExecutor,
@@ -20,13 +26,9 @@ import { createLegendStateAdapter } from '@ankhorage/state-legend';
 import { createIndexedDbStore } from '@ankhorage/store';
 import { ZoraProvider } from '@ankhorage/zora';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
-import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import type { ReactNode } from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { Platform, Text, useColorScheme, View } from 'react-native';
 
 import runtimeManifest from '../ankh.manifest';
+
 import { runtimeComponentRegistry } from './runtimeComponentRegistry';
 
 const manifest = runtimeManifest;
@@ -80,12 +82,12 @@ function createGeneratedRuntimeStateAdapter() {
 /** Read only the provider explicitly selected for the current platform. */
 function resolveGeneratedRuntimeStateStoreProvider(
   providers:
+    | undefined
     | {
         readonly android?: { readonly provider: string };
         readonly ios?: { readonly provider: string };
         readonly web?: { readonly provider: string };
-      }
-    | undefined,
+      },
 ): string | undefined {
   return Platform.OS === 'android'
     ? providers?.android?.provider

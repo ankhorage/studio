@@ -1,11 +1,11 @@
 type StudioWorkspaceRoute = Readonly<{
   activeRouteId:
-    | 'projects'
     | 'project-build'
     | 'project-operate'
     | 'project-process-engine'
     | 'project-release'
-    | 'project-studio';
+    | 'project-studio'
+    | 'projects';
   projectId: string | undefined;
   screenId:
     | 'studio-build'

@@ -1,10 +1,11 @@
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useMemo } from 'react';
+
 import {
   createRuntimeAuthoringOverlayConfig,
   RuntimeRendererConfigProvider,
   RuntimeScreen,
 } from '@ankhorage/runtime';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useMemo } from 'react';
 
 import type {
   EmbeddedTargetNavigation,
@@ -15,6 +16,7 @@ import { createTargetCapabilityExecutor } from '../../application/createTargetCa
 import { resolveInlineContentSlot } from '../../domain/resolveInlineContentSlot';
 import { createNestedRouteParams } from '../../utils/createNestedRouteParams';
 import { resolveRootNavigation } from '../../utils/resolveRootNavigation';
+
 import { createInlineEditingNodePropsResolver } from './createInlineEditingNodePropsResolver';
 
 /*** Render one target screen with route parameters and navigation bound to the inner Navigator. */

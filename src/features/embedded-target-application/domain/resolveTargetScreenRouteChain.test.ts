@@ -1,5 +1,6 @@
-import type { NavigatorNode } from '@ankhorage/contracts/navigator';
 import { expect, test } from 'bun:test';
+
+import type { NavigatorNode } from '@ankhorage/contracts/navigator';
 
 import { resolveTargetScreenRouteChain } from './resolveTargetScreenRouteChain';
 
