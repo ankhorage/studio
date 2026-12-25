@@ -8,3 +8,5 @@ node_modules/
 
 expo-env.d.ts
 # @end expo-cli
+.eslintcache
+node_modules/.cache/prettier/.prettier-cache
