@@ -1,0 +1,8 @@
+{
+  "duplicates": {
+    // src/ankh.manifest.ts is generated declarative manifest data, written by
+    // scripts/generateApp.ts from ankh.config.json. It is not independently maintained
+    // implementation code, so its repetition is excluded from duplicate-code detection only.
+    "ignore": ["src/ankh.manifest.ts"],
+  },
+}
