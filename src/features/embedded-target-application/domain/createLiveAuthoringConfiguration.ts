@@ -21,6 +21,7 @@ import {
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 
 import { createAuthoringBindingCapabilities } from './createAuthoringBindingCapabilities';
+import { createAuthoringStateSources } from './createAuthoringStateSources';
 
 const AUTHORING_STATE_PREFIX = ['workspace', 'authoring'] as const;
 
@@ -105,6 +106,7 @@ export function createLiveAuthoringConfiguration(
           authoringInputs: {
             bindingCapabilities: createAuthoringBindingCapabilities(manifest),
             screenId: node.screenId,
+            stateSources: createAuthoringStateSources(manifest),
             ...(draft === undefined ? {} : { draft }),
           },
         }),

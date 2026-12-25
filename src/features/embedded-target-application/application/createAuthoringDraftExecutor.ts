@@ -12,6 +12,7 @@ import { createAuthoringBindingCapabilities } from '../domain/createAuthoringBin
 import { createAuthoringDraftContext } from '../domain/createAuthoringDraftContext';
 import { createAuthoringDraftPath } from '../domain/createAuthoringDraftPath';
 import { createAuthoringDraftStore } from '../domain/createAuthoringDraftStore';
+import { createAuthoringStateSources } from '../domain/createAuthoringStateSources';
 import { isRecord } from '../utils/isRecord';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
 import { rejected } from '../utils/rejected';
@@ -46,6 +47,7 @@ export function createAuthoringDraftExecutor(input: {
       authoringInputs: {
         bindingCapabilities: createAuthoringBindingCapabilities(manifest),
         screenId,
+        stateSources: createAuthoringStateSources(manifest),
         ...(draft === undefined ? {} : { draft: createAuthoringDraftContext(draft, statePath) }),
       },
       componentDataBindingRegistry: manifest.dataBindings ?? {},
