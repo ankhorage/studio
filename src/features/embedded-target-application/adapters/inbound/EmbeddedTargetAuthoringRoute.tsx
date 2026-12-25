@@ -7,12 +7,13 @@ import { resolveExpoRouterRoute } from '@ankhorage/navigator';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
 import { Text } from '@ankhorage/zora';
-import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { createScreenSelectionExecutor } from '@/features/screen-management/application/createScreenSelectionExecutor';
-import type { EmbeddedTargetScope } from '@/types/embeddedTargetApplication';
+import type {
+  EmbeddedTargetAuthoringRouteParameters,
+  EmbeddedTargetScope,
+} from '@/types/embeddedTargetApplication';
 
 import { createAuthoringDraftExecutor } from '../../application/createAuthoringDraftExecutor';
 import { DRAFT_MUTATION_CAPABILITY } from '../../constants/authoringMutation';
@@ -22,7 +23,6 @@ import { createAuthoringDraftContext } from '../../domain/createAuthoringDraftCo
 import { createAuthoringDraftPath } from '../../domain/createAuthoringDraftPath';
 import { createAuthoringDraftSeeds } from '../../domain/createAuthoringDraftSeeds';
 import { createAuthoringDraftStore } from '../../domain/createAuthoringDraftStore';
-import { createAuthoringRouteName } from '../../domain/createAuthoringRouteName';
 import { createAuthoringRouteParameters } from '../../domain/createAuthoringRouteParameters';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../../domain/reconcileAuthoringDraft';
@@ -31,19 +31,25 @@ import { useAuthoringScreenDraft } from './useAuthoringScreenDraft';
 import { useComponentPicker } from './useComponentPicker';
 import { useLayerTree } from './useLayerTree';
 
-/*** Deliver one static Templates authoring route with the active Studio draft and scoped edit authority. */
+/***
+ * Deliver one Templates authoring route with the active Studio draft and scoped edit authority.
+ *
+ * The route values come from Studio's tool state and canvas selection, not from a navigator.
+ */
 export function EmbeddedTargetAuthoringRoute({
   authoringStateAdapter,
+  onSelectScreen,
+  routeId,
+  routeParameters,
   scope,
-  screenId,
 }: {
   readonly authoringStateAdapter: StateAdapter | undefined;
+  readonly onSelectScreen: (screenId: string) => void;
+  readonly routeId: string;
+  readonly routeParameters: EmbeddedTargetAuthoringRouteParameters;
   readonly scope: EmbeddedTargetScope;
-  readonly screenId: string;
 }) {
   const { manifest, projectId, revisionId } = scope;
-  const navigation = useNavigation<AuthoringNavigation>();
-  const routeParameters = useAuthoringRouteParameters();
   const authoring = useAuthoringDraft(scope, authoringStateAdapter, routeParameters);
   const media = useAuthoringMediaDraft(scope, authoringStateAdapter, authoring.capabilityExecutor);
   const creation = useAuthoringScreenDraft(scope, authoringStateAdapter, media.capabilityExecutor);
@@ -72,29 +78,25 @@ export function EmbeddedTargetAuthoringRoute({
     media.mediaDraft,
     creation.screenDraft,
   );
-  const route = configuration.routes.find(({ id }) => id === screenId);
-  if (route === undefined) return <Text>{`Authoring route '${screenId}' is unavailable.`}</Text>;
+  const route = configuration.routes.find(({ id }) => id === routeId);
+  if (route === undefined) return <Text>{`Authoring route '${routeId}' is unavailable.`}</Text>;
   const resolvedRoute = resolveExpoRouterRoute({
     id: route.id,
     parameters: createAuthoringRouteParameters(route.id),
     pathname: route.pathname,
   });
   const presented =
-    screenId === 'properties' && components.picker !== undefined
+    routeId === 'properties' && components.picker !== undefined
       ? composeComponentPicker(configuration, components.picker())
-      : screenId === 'screen-detail' && layers.layerTree !== undefined
+      : routeId === 'screen-detail' && layers.layerTree !== undefined
         ? composeLayerTree(configuration, layers.layerTree())
         : configuration;
   const delivery = resolveExpoAuthoringRouteDelivery(presented, {
     capabilityExecutor:
-      screenId === 'screens'
+      routeId === 'screens'
         ? createScreenSelectionExecutor({
             baseExecutor: layers.capabilityExecutor,
-            onSelectScreen: (selectedScreenId) => {
-              navigation.navigate(createAuthoringRouteName('screen-detail', manifest.navigator), {
-                screenId: selectedScreenId,
-              });
-            },
+            onSelectScreen,
             screenRegistry: manifest.screens,
           })
         : layers.capabilityExecutor,
@@ -108,13 +110,7 @@ export function EmbeddedTargetAuthoringRoute({
   });
 
   if (delivery.status !== 'available') return <Text>{delivery.reason}</Text>;
-  const content = <ExpoAuthoringRouteScreen delivery={delivery} />;
-  // Native Carousel swipe recognition requires a gesture root, which the app shell does not provide.
-  return screenId === 'screens' ? (
-    <GestureHandlerRootView>{content}</GestureHandlerRootView>
-  ) : (
-    content
-  );
+  return <ExpoAuthoringRouteScreen delivery={delivery} />;
 }
 
 /***
@@ -124,7 +120,7 @@ export function EmbeddedTargetAuthoringRoute({
 function useAuthoringDraft(
   scope: EmbeddedTargetScope,
   stateAdapter: StateAdapter | undefined,
-  { nodeId, screenId }: AuthoringRouteParameters,
+  { nodeId, screenId }: EmbeddedTargetAuthoringRouteParameters,
 ) {
   const { authoringExecutor, manifest, projectId, revisionId } = scope;
   const selection = useMemo(
@@ -200,28 +196,4 @@ function resolveSelectedNodes(
   if (nodeId === undefined) return {};
   const result = resolveManifestUiNode(manifest, nodeId, screenId);
   return result.status === 'resolved' ? { [nodeId]: result.resolved.node } : {};
-}
-
-/*** Read only the canonical dynamic values declared by the active Navigator authoring route. */
-function useAuthoringRouteParameters(): AuthoringRouteParameters {
-  const route = useRoute<AuthoringRoute>();
-  const { nodeId, recipeName, screenId } = route.params ?? {};
-  return {
-    ...(recipeName === undefined ? {} : { recipeName }),
-    ...(screenId === undefined ? {} : { screenId }),
-    ...(nodeId === undefined ? {} : { nodeId }),
-  };
-}
-
-type AuthoringRouteParameters = Readonly<
-  Partial<Record<'nodeId' | 'recipeName' | 'screenId', string>>
->;
-type AuthoringRoute = RouteProp<
-  Record<'authoring', AuthoringRouteParameters | undefined>,
-  'authoring'
->;
-
-/** The embedded target navigator owns authoring-route navigation; this surface only supplies canonical route identity. */
-interface AuthoringNavigation {
-  navigate(name: string, params?: object): void;
 }

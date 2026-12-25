@@ -3,9 +3,8 @@ import { expect, test } from 'bun:test';
 
 import { createAuthoringMediaDraftContext } from './createAuthoringMediaDraftContext';
 import { createAuthoringMediaDraftPath } from './createAuthoringMediaDraftPath';
-import { createEmbeddedTargetNavigator } from './createEmbeddedTargetNavigator';
+import { createAuthoringSurfaces } from './createAuthoringSurfaces';
 import { createLiveAuthoringConfiguration } from './createLiveAuthoringConfiguration';
-import { isEmbeddedTargetAuthoringRoute } from './isEmbeddedTargetAuthoringRoute';
 
 const manifest = {
   activeThemeId: 'default',
@@ -74,7 +73,7 @@ const manifestWithUnusedMedia = {
   },
 } satisfies AppManifest;
 
-test('delivers the media inventory, references and usage of the active manifest on /ankh/media', () => {
+test('delivers the media inventory, references and usage of the active manifest on the media tab', () => {
   const configuration = createLiveAuthoringConfiguration(
     manifestWithMedia,
     'project-1',
@@ -96,13 +95,12 @@ test('delivers the media inventory, references and usage of the active manifest 
     { id: 'hero', kind: 'image', name: 'Hero (hero)' },
   ]);
 
-  const navigator = createEmbeddedTargetNavigator(manifestWithMedia, configuration, 'edit');
-  const mediaRoute = navigator.routes.find(({ name }) => name === 'media');
-  if (mediaRoute === undefined) throw new Error('Expected the authoring media route.');
-  expect(mediaRoute.path).toBe('/ankh/media');
-  expect(
-    isEmbeddedTargetAuthoringRoute(mediaRoute, configuration.routes, manifestWithMedia.navigator),
-  ).toBe(true);
+  expect(createAuthoringSurfaces(configuration.routes, {})).toContainEqual({
+    label: 'Media',
+    params: {},
+    routeId: 'media',
+    tab: 'media',
+  });
 });
 
 test('delivers the Templates empty states for a manifest without media', () => {
