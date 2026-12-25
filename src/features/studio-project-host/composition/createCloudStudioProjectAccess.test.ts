@@ -209,6 +209,7 @@ test('searches the published template catalog through the declared host query', 
   expect(response.body).toEqual(
     searchTemplates(firstTemplate.slug).map(({ category, name, selector, slug }) => ({
       category,
+      categoryLabel: expect.any(String) as unknown,
       name,
       selector,
       slug,

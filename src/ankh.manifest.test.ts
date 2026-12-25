@@ -158,13 +158,7 @@ test('composes the Projects and Templates owner data into the workspace catalog'
   });
   expect(bindings['template-card'].props).toEqual({
     description: {
-      value: {
-        kind: 'string',
-        parts: [
-          { kind: 'literal', value: 'Published category: ' },
-          { capability: 'context.template', path: 'category' },
-        ],
-      },
+      value: { capability: 'context.template', path: 'categoryLabel' },
     },
     title: { value: { capability: 'context.template', path: 'name' } },
   });
