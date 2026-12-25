@@ -13,6 +13,7 @@ import type {
 
 import { createTargetCapabilityExecutor } from '../../application/createTargetCapabilityExecutor';
 import { resolveInlineContentSlot } from '../../domain/resolveInlineContentSlot';
+import { createNestedRouteParams } from '../../utils/createNestedRouteParams';
 import { resolveRootNavigation } from '../../utils/resolveRootNavigation';
 import { createInlineEditingNodePropsResolver } from './createInlineEditingNodePropsResolver';
 
@@ -36,7 +37,10 @@ export function EmbeddedTargetScreen({
         navigation: {
           navigate: (chain, params) => {
             const [first, ...rest] = chain;
-            resolveRootNavigation(navigation).navigate(first, createNestedParams(rest, params));
+            resolveRootNavigation(navigation).navigate(
+              first,
+              createNestedRouteParams(rest, params),
+            );
           },
         },
         navigator: scope.navigator,
@@ -104,14 +108,4 @@ export function EmbeddedTargetScreen({
       <RuntimeScreen manifest={manifest} registry={scope.registry} screen={screen} />
     </RuntimeRendererConfigProvider>
   );
-}
-
-/*** Nest leaf params under each remaining parent route as React Navigation expects. */
-function createNestedParams(
-  chain: readonly string[],
-  params: Readonly<Record<string, unknown>>,
-): object {
-  if (chain.length === 0) return params;
-  const [screen, ...rest] = chain;
-  return { params: createNestedParams(rest, params), screen };
 }

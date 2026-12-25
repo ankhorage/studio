@@ -23,17 +23,31 @@ export interface EmbeddedTargetNavigation {
   navigate(name: string, params?: object): void;
 }
 
-/** The embedded Navigator container, as Studio-owned chrome outside the target tree reaches it. */
-export interface EmbeddedTargetNavigationContainer {
-  isReady(): boolean;
-  navigate(name: string, params?: object): void;
+/** Studio tool tabs, grouped by the side of the canvas that presents them on wide layouts. */
+export type EmbeddedTargetAuthoringTab =
+  'screens' | 'screen-detail' | 'properties' | 'bindings' | 'theme' | 'media';
+
+/** One published authoring route that a Studio tool tab can present with host-known values. */
+export interface EmbeddedTargetAuthoringSurface {
+  readonly label: string;
+  readonly params: EmbeddedTargetAuthoringRouteParameters;
+  readonly routeId: string;
+  readonly tab: EmbeddedTargetAuthoringTab;
 }
 
-/** One Edit control that opens a registered authoring route. */
-export interface EmbeddedTargetAuthoringNavigationItem {
-  readonly label: string;
-  readonly params?: { readonly nodeId?: string; readonly recipeName?: string };
-  readonly routeName: string;
+/** The canonical path values of the published authoring routes. */
+export type EmbeddedTargetAuthoringRouteParameters = Readonly<
+  Partial<Record<'nodeId' | 'recipeName' | 'screenId', string>>
+>;
+
+/** Studio-owned tool presentation state. It never drives the target application's Navigator. */
+export interface EmbeddedTargetAuthoringToolState {
+  readonly focus: 'inspector' | 'screens';
+  readonly inspectorTab: 'bindings' | 'media' | 'properties' | 'theme';
+  readonly screensTab: 'screen-detail' | 'screens';
+  readonly screenId?: string;
+  readonly themeSurface?: string;
+  readonly sheetOpen: boolean;
 }
 
 /** A node qualified by the canonical manifest screen that renders it. */

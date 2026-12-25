@@ -1,0 +1,165 @@
+import type { StateAdapter } from '@ankhorage/contracts';
+import { useManifestContext } from '@ankhorage/runtime';
+import { ZoraProvider } from '@ankhorage/zora';
+import { BottomSheet, BottomSheetScrollView } from '@ankhorage/zora/bottom-sheet';
+import { View } from '@ankhorage/zora/view';
+import { type ReactNode, useMemo, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View as NativeView } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import type {
+  EmbeddedTargetAuthoringTab,
+  EmbeddedTargetAuthoringToolState,
+  EmbeddedTargetNavigation,
+  EmbeddedTargetScope,
+} from '@/types/embeddedTargetApplication';
+
+import { createAuthoringSurfaces } from '../../domain/createAuthoringSurfaces';
+import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
+import { resolveAuthoringPanelLayout } from '../../domain/resolveAuthoringPanelLayout';
+import { resolveTargetScreenRouteChain } from '../../domain/resolveTargetScreenRouteChain';
+import { selectAuthoringTab } from '../../domain/selectAuthoringTab';
+import { createNestedRouteParams } from '../../utils/createNestedRouteParams';
+import { EmbeddedTargetAuthoringPanel } from './EmbeddedTargetAuthoringPanel';
+import { EmbeddedTargetAuthoringTabs } from './EmbeddedTargetAuthoringTabs';
+
+const SHEET_HEIGHT_RATIO = 0.8;
+const SCREEN_TABS = ['screens', 'screen-detail'] as const;
+const INSPECTOR_TABS = ['properties', 'bindings', 'theme', 'media'] as const;
+const ALL_TABS = [...SCREEN_TABS, ...INSPECTOR_TABS];
+const INITIAL_TOOLS: EmbeddedTargetAuthoringToolState = {
+  focus: 'screens',
+  inspectorTab: 'properties',
+  screensTab: 'screens',
+  sheetOpen: false,
+};
+const styles = StyleSheet.create({
+  inspector: { width: 300 },
+  root: { flex: 1, minHeight: 0 },
+  screenTools: { width: 240 },
+});
+
+/***
+ * Place Studio's authoring tools around the one live target canvas passed as children.
+ *
+ * The tools exist only under Edit authority. The canvas keeps its position in the tree when a tool is
+ * opened, switched or closed and when the layout changes, so the target is never remounted.
+ */
+export function EmbeddedTargetAuthoringWorkspace({
+  authoringStateAdapter,
+  children,
+  navigation,
+  scope,
+}: {
+  readonly authoringStateAdapter: StateAdapter | undefined;
+  readonly children: ReactNode;
+  readonly navigation: EmbeddedTargetNavigation & { isReady(): boolean };
+  readonly scope: EmbeddedTargetScope;
+}) {
+  const { manifest: studioManifest } = useManifestContext();
+  const { height } = useWindowDimensions();
+  const [width, setWidth] = useState<number>();
+  const [tools, setTools] = useState(INITIAL_TOOLS);
+  const { authoringExecutor, manifest, projectId, revisionId, selectedComponentId } = scope;
+  const screenId = Object.values(manifest.screens).find(({ id }) => id === tools.screenId)?.id;
+  const surfaces = useMemo(
+    () =>
+      authoringExecutor === undefined || projectId === undefined || revisionId === undefined
+        ? undefined
+        : createAuthoringSurfaces(
+            createLiveAuthoringConfiguration(manifest, projectId, revisionId, {
+              nodeId: selectedComponentId,
+            }).routes,
+            { screenId, selectedComponentId },
+          ),
+    [authoringExecutor, manifest, projectId, revisionId, screenId, selectedComponentId],
+  );
+  const layout = surfaces === undefined ? undefined : resolveAuthoringPanelLayout(width);
+  const focusedTab = tools.focus === 'screens' ? tools.screensTab : tools.inspectorTab;
+  const selectTab = (tab: EmbeddedTargetAuthoringTab) =>
+    setTools((current) => selectAuthoringTab(current, tab));
+  const selectScreen = (selectedScreenId: string) => {
+    setTools((current) => ({
+      ...selectAuthoringTab(current, 'screen-detail'),
+      screenId: selectedScreenId,
+    }));
+    const chain = resolveTargetScreenRouteChain(manifest.navigator, selectedScreenId);
+    if (chain === undefined || !navigation.isReady()) return;
+    const [first, ...rest] = chain;
+    navigation.navigate(first, createNestedRouteParams(rest, {}));
+  };
+  const renderPanel = (
+    tab: EmbeddedTargetAuthoringTab,
+    tabs: readonly EmbeddedTargetAuthoringTab[],
+  ) => (
+    <EmbeddedTargetAuthoringPanel
+      authoringStateAdapter={authoringStateAdapter}
+      onSelectScreen={selectScreen}
+      onSelectTab={selectTab}
+      onSelectThemeSurface={(themeSurface) => setTools((current) => ({ ...current, themeSurface }))}
+      scope={scope}
+      surfaces={surfaces ?? []}
+      tab={tab}
+      tabs={tabs}
+      themeSurface={tools.themeSurface}
+    />
+  );
+
+  return (
+    <ZoraProvider
+      bottomSheet
+      mode={studioManifest.activeThemeMode}
+      themeConfig={studioManifest.themes[studioManifest.activeThemeId]}
+    >
+      {/* The sheet's gestures and the screen carousel need a root, which the app shell lacks. */}
+      <GestureHandlerRootView style={styles.root}>
+        {/* ZORA's View reports no layout, so a native wrapper measures the shared area. */}
+        <NativeView
+          onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+          style={styles.root}
+        >
+          <View direction={layout === 'sheet' ? 'column' : 'row'} flex={1} minHeight={0}>
+            {layout === 'split' ? (
+              <View accessibilityLabel="Screen tools" minHeight={0} style={styles.screenTools}>
+                {renderPanel(tools.screensTab, SCREEN_TABS)}
+              </View>
+            ) : null}
+            <View flex={1} key="canvas" minHeight={0} minWidth={0}>
+              {children}
+            </View>
+            {layout === 'split' || layout === 'side' ? (
+              <View accessibilityLabel="Inspector" minHeight={0} style={styles.inspector}>
+                {layout === 'split'
+                  ? renderPanel(tools.inspectorTab, INSPECTOR_TABS)
+                  : renderPanel(focusedTab, ALL_TABS)}
+              </View>
+            ) : null}
+            {layout === 'sheet' ? (
+              <>
+                <EmbeddedTargetAuthoringTabs
+                  onSelect={(tab) =>
+                    setTools((current) => ({
+                      ...selectAuthoringTab(current, tab),
+                      sheetOpen: true,
+                    }))
+                  }
+                  tabs={ALL_TABS}
+                />
+                <BottomSheet
+                  enableDynamicSizing={false}
+                  onDismiss={() => setTools((current) => ({ ...current, sheetOpen: false }))}
+                  open={tools.sheetOpen}
+                  snapPoints={[`${SHEET_HEIGHT_RATIO * 100}%`]}
+                >
+                  <BottomSheetScrollView style={{ maxHeight: height * SHEET_HEIGHT_RATIO }}>
+                    {renderPanel(focusedTab, ALL_TABS)}
+                  </BottomSheetScrollView>
+                </BottomSheet>
+              </>
+            ) : null}
+          </View>
+        </NativeView>
+      </GestureHandlerRootView>
+    </ZoraProvider>
+  );
+}
