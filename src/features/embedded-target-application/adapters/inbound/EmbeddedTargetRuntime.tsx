@@ -12,6 +12,7 @@ import {
   ManifestProvider,
   type RuntimeBindingResultCache,
   type RuntimeBindingResultWriter,
+  type RuntimeMediaAssetResolver,
   useRuntimeRendererConfig,
 } from '@ankhorage/runtime';
 import {
@@ -45,6 +46,7 @@ export function EmbeddedTargetRuntime({
   onManifestChange,
   onSelectionChange,
   projectId,
+  resolveMediaAsset,
   revisionId,
   stateAdapter: authoringStateAdapter,
 }: {
@@ -52,6 +54,7 @@ export function EmbeddedTargetRuntime({
   readonly manifest: AppManifest;
   readonly stateAdapter: StateAdapter | undefined;
   readonly projectId?: string;
+  readonly resolveMediaAsset?: RuntimeMediaAssetResolver;
   readonly revisionId?: string;
   readonly onManifestChange: (manifest: AppManifest) => void;
   readonly onSelectionChange: (componentId: string | undefined) => void;
@@ -139,6 +142,7 @@ export function EmbeddedTargetRuntime({
       projectId,
       registry,
       resolveEventCapability,
+      resolveMediaAsset,
       resultSlots,
       revisionId,
       selectedComponentId: authoringState.selectedComponentId,
@@ -156,6 +160,7 @@ export function EmbeddedTargetRuntime({
       onSelectionChange,
       projectId,
       registry,
+      resolveMediaAsset,
       resultSlots,
       revisionId,
       authoringState.selectedComponentId,

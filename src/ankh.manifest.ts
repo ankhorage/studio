@@ -706,6 +706,38 @@ const manifest: AppManifest = {
               },
             },
           },
+          'project-media': {
+            id: 'project-media',
+            kind: 'http',
+            path: '/projects/:projectId/revisions/:revisionId/media',
+            operations: {
+              'storage.upload': {
+                id: 'storage.upload',
+                protocol: 'http',
+                intent: 'action',
+                method: 'POST',
+              },
+            },
+          },
+          'project-media-asset': {
+            id: 'project-media-asset',
+            kind: 'http',
+            path: '/projects/:projectId/revisions/:revisionId/media/:mediaId',
+            operations: {
+              'storage.resolve': {
+                id: 'storage.resolve',
+                protocol: 'http',
+                intent: 'read',
+                method: 'GET',
+              },
+              'templates.manifest.media.remove': {
+                id: 'templates.manifest.media.remove',
+                protocol: 'http',
+                intent: 'action',
+                method: 'DELETE',
+              },
+            },
+          },
         },
         schemas: {
           TemplateSelector: {
@@ -859,6 +891,18 @@ const manifest: AppManifest = {
           'apm.verify': {
             operationId: 'apm.verify',
             capability: 'apm.verify',
+          },
+          'storage.upload': {
+            operationId: 'storage.upload',
+            capability: 'storage.upload',
+          },
+          'storage.resolve': {
+            operationId: 'storage.resolve',
+            capability: 'storage.resolve',
+          },
+          'templates.manifest.media.remove': {
+            operationId: 'templates.manifest.media.remove',
+            capability: 'templates.manifest.media.remove',
           },
         },
       },

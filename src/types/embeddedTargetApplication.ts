@@ -8,6 +8,7 @@ import type {
   RuntimeBindingResultWriter,
   RuntimeCapabilityExecutor,
   RuntimeEventCapabilityResolver,
+  RuntimeMediaAssetResolver,
   RuntimeRendererConfig,
 } from '@ankhorage/runtime';
 
@@ -91,6 +92,8 @@ export interface EmbeddedTargetScope {
   /** Present only while Studio owns the active project's edit authority. */
   readonly authoringExecutor?: RuntimeCapabilityExecutor;
   readonly projectId?: string;
+  /** Resolves stored media of the mounted project revision; absent for template previews. */
+  readonly resolveMediaAsset?: RuntimeMediaAssetResolver;
   readonly revisionId?: string;
   readonly selectedComponentId?: string;
   /** Replaces the project's selected node, shared with the authoring overlay. */
