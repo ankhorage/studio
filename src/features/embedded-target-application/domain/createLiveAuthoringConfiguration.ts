@@ -77,6 +77,7 @@ export function createLiveAuthoringConfiguration(
           ...(screenDraft === undefined ? {} : { screenDraft }),
         }
       : {}),
+    screenBrowserPresentation: 'vertical-list',
     screenRegistry: manifest.screens,
     screenSelection: { capability: SCREEN_SELECTION_CAPABILITY },
     statePaths: {
