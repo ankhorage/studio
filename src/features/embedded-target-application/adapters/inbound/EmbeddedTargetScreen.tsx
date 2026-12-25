@@ -86,6 +86,7 @@ export function EmbeddedTargetScreen({
       mediaAssets: manifest.media?.assets,
       registry: scope.registry,
       resolveEventCapability: scope.resolveEventCapability,
+      resolveMediaAsset: scope.resolveMediaAsset,
       resolveNodeProps,
       resultSlots: { ...scope.isolation.resultSlots, ...scope.resultSlots },
       writeResultSlot: scope.writeResultSlot,

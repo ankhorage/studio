@@ -30,6 +30,8 @@
     "@ankhorage/projects": "^1.9.4",
     "@ankhorage/runtime": "^6.8.11",
     "@ankhorage/state-legend": "^0.2.18",
+    "@ankhorage/storage": "^0.2.4",
+    "@ankhorage/storage-fs": "^0.3.0",
     "@ankhorage/store": "^0.2.0",
     "@ankhorage/templates": "^13.33.0",
     "@ankhorage/zora": "^36.1.0",

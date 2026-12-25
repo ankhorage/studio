@@ -2,8 +2,13 @@ import type { ComposeAuthorizedApiRuntimeOptions } from '@ankhorage/api-fastify'
 import { CAPABILITIES as apmCapabilities } from '@ankhorage/apm/capabilities';
 import type { InternalRestApiDefinition } from '@ankhorage/contracts/data';
 import { CAPABILITIES as projectCapabilities } from '@ankhorage/projects/capabilities';
+import { CAPABILITIES as storageCapabilities } from '@ankhorage/storage/capabilities';
 import { CAPABILITIES as templateCapabilities } from '@ankhorage/templates';
 
+import type { AuthoringMediaStorage } from '@/types/authoringMedia';
+import type { StudioResponse } from '@/types/studioOperation';
+
+import { createAuthoringMediaOperationHandlers } from '../../authoring-media/application/createAuthoringMediaOperationHandlers';
 import { createProjectUpdateOperationHandlers } from '../../project-updates/adapters/inbound/createProjectUpdateOperationHandlers';
 import { createStudioOperationHandlers } from '../application/createStudioOperationHandlers';
 import type { StudioApiRequest, StudioProjectAccess } from '../ports/StudioProjectAccess';
@@ -195,6 +200,38 @@ const studioApiDefinition = {
         'apm.verify': { id: 'apm.verify', protocol: 'http', intent: 'action', method: 'POST' },
       },
     },
+    'project-media': {
+      id: 'project-media',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/media',
+      operations: {
+        'storage.upload': {
+          id: 'storage.upload',
+          protocol: 'http',
+          intent: 'action',
+          method: 'POST',
+        },
+      },
+    },
+    'project-media-asset': {
+      id: 'project-media-asset',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/media/:mediaId',
+      operations: {
+        'storage.resolve': {
+          id: 'storage.resolve',
+          protocol: 'http',
+          intent: 'read',
+          method: 'GET',
+        },
+        'templates.manifest.media.remove': {
+          id: 'templates.manifest.media.remove',
+          protocol: 'http',
+          intent: 'action',
+          method: 'DELETE',
+        },
+      },
+    },
   },
   handlers: {
     'templates.list': { operationId: 'templates.list', capability: 'templates.list' },
@@ -215,15 +252,19 @@ const studioApiDefinition = {
     'apm.plan': { operationId: 'apm.plan', capability: 'apm.plan' },
     'apm.apply': { operationId: 'apm.apply', capability: 'apm.apply' },
     'apm.verify': { operationId: 'apm.verify', capability: 'apm.verify' },
+    'storage.upload': { operationId: 'storage.upload', capability: 'storage.upload' },
+    'storage.resolve': { operationId: 'storage.resolve', capability: 'storage.resolve' },
+    'templates.manifest.media.remove': {
+      operationId: 'templates.manifest.media.remove',
+      capability: 'templates.manifest.media.remove',
+    },
   },
 } satisfies InternalRestApiDefinition;
 
-type StudioHandlerResponse = Readonly<{ body: unknown; status?: number }>;
-
 /*** Preserve the workspace server's established Fastify error response for owner failures. */
 async function preserveFastifyErrorResponseAsync(
-  operation: () => Promise<StudioHandlerResponse>,
-): Promise<StudioHandlerResponse> {
+  operation: () => Promise<StudioResponse>,
+): Promise<StudioResponse> {
   try {
     return await operation();
   } catch (error) {
@@ -262,21 +303,28 @@ function createAuthenticatedRequestPolicy(
 
 /*** Create the canonical Studio API composition; the gate and handlers share one session per request. */
 export function createStudioApiComposition(
-  composition: Readonly<{ access: StudioProjectAccess }>,
+  composition: Readonly<{
+    access: StudioProjectAccess;
+    mediaStorage?: AuthoringMediaStorage;
+  }>,
 ): ComposeAuthorizedApiRuntimeOptions {
   const access = createRequestScopedAccess(composition.access);
   const handlers = {
     ...createStudioOperationHandlers(access),
     ...createProjectUpdateOperationHandlers(access),
+    ...createAuthoringMediaOperationHandlers(access, composition.mediaStorage),
   };
   return {
     definition: studioApiDefinition,
     context: { appId: 'studio', projectId: 'workspace' },
     authorizeAsync: createAuthenticatedRequestPolicy(access),
     resolveHandler: (request) => {
-      const capability = [...projectCapabilities, ...templateCapabilities, ...apmCapabilities].find(
-        (candidate) => candidate.id === request.declaration.capability,
-      );
+      const capability = [
+        ...projectCapabilities,
+        ...templateCapabilities,
+        ...apmCapabilities,
+        ...storageCapabilities,
+      ].find((candidate) => candidate.id === request.declaration.capability);
       const handler = Object.entries(handlers).find(
         ([operationId]) => operationId === request.binding.operationId,
       )?.[1];

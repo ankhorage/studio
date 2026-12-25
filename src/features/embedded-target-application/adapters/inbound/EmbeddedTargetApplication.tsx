@@ -7,11 +7,16 @@ import {
   parseAppManifest,
   type StateAdapter,
 } from '@ankhorage/contracts';
-import { useManifestContext, useRuntimeRendererConfig } from '@ankhorage/runtime';
+import {
+  type RuntimeMediaAssetResolver,
+  useManifestContext,
+  useRuntimeRendererConfig,
+} from '@ankhorage/runtime';
 import { Text } from '@ankhorage/zora';
 
 import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplication';
 
+import { createAuthoringMediaAssetResolver } from '../../domain/createAuthoringMediaAssetResolver';
 import { createProjectAuthoringStateStore } from '../../domain/createProjectAuthoringStateStore';
 import { readOpenProject } from '../../domain/readOpenProject';
 
@@ -56,6 +61,15 @@ export function EmbeddedTargetApplication({
     authoringStateStore.getSnapshot,
     authoringStateStore.getSnapshot,
   );
+  const resolveMediaAsset = useMemo(
+    () =>
+      createAuthoringMediaAssetResolver({
+        hostUrl: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL,
+        projectId: project?.id,
+        revisionId: project?.revisionId,
+      }),
+    [project?.id, project?.revisionId],
+  );
   const saveDraft = useCallback(
     (manifest: AppManifest) => {
       if (project?.revisionId === undefined || !isSerializableValue(manifest)) return;
@@ -76,6 +90,7 @@ export function EmbeddedTargetApplication({
       initialManifest={parsed.manifest}
       key={`${project.id}:${project.revisionId ?? ''}`}
       projectId={resultSlot === undefined ? project.id : undefined}
+      resolveMediaAsset={resolveMediaAsset}
       revisionId={resultSlot === undefined ? project.revisionId : undefined}
       stateAdapter={stateAdapter}
       onManifestChange={resultSlot === undefined ? saveDraft : () => undefined}
@@ -93,12 +108,14 @@ function LiveEmbeddedTargetApplication({
   onManifestChange,
   onSelectionChange,
   projectId,
+  resolveMediaAsset,
   revisionId,
   stateAdapter,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly initialManifest: AppManifest;
   readonly projectId: string | undefined;
+  readonly resolveMediaAsset: RuntimeMediaAssetResolver | undefined;
   readonly revisionId: string | undefined;
   readonly stateAdapter: StateAdapter | undefined;
   readonly onManifestChange: (manifest: AppManifest) => void;
@@ -132,6 +149,7 @@ function LiveEmbeddedTargetApplication({
         authoringState={authoringState}
         manifest={manifest}
         projectId={projectId}
+        resolveMediaAsset={resolveMediaAsset}
         revisionId={revisionId}
         stateAdapter={stateAdapter}
         onManifestChange={updateManifest}
