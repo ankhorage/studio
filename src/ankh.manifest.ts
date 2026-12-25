@@ -985,7 +985,7 @@ const manifest: AppManifest = {
                     props: {
                       text: 'Projects',
                       level: 1,
-                      size: 'h1',
+                      size: 'h2',
                     },
                   },
                   {
@@ -1010,27 +1010,69 @@ const manifest: AppManifest = {
                 },
                 children: [
                   {
-                    id: 'workspace-create-project',
-                    type: 'Button',
+                    id: 'workspace-create-action',
+                    type: 'View',
                     props: {
-                      children: 'Create Project',
-                      leadingIcon: {
-                        name: 'add-outline',
+                      gap: 'xs',
+                      flex: {
+                        md: 1,
                       },
-                      size: 'm',
                     },
+                    children: [
+                      {
+                        id: 'workspace-create-project',
+                        type: 'Button',
+                        props: {
+                          children: 'Create Project',
+                          leadingIcon: {
+                            name: 'add-outline',
+                          },
+                          size: 'l',
+                        },
+                      },
+                      {
+                        id: 'workspace-create-caption',
+                        type: 'Text',
+                        props: {
+                          text: 'Start a new project from a published template.',
+                          variant: 'caption',
+                          emphasis: 'muted',
+                        },
+                      },
+                    ],
                   },
                   {
-                    id: 'workspace-open-templates',
-                    type: 'Button',
+                    id: 'workspace-templates-action',
+                    type: 'View',
                     props: {
-                      children: 'Templates',
-                      leadingIcon: {
-                        name: 'layers-outline',
+                      gap: 'xs',
+                      flex: {
+                        md: 1,
                       },
-                      variant: 'outline',
-                      size: 'm',
                     },
+                    children: [
+                      {
+                        id: 'workspace-open-templates',
+                        type: 'Button',
+                        props: {
+                          children: 'Templates',
+                          leadingIcon: {
+                            name: 'layers-outline',
+                          },
+                          variant: 'outline',
+                          size: 'l',
+                        },
+                      },
+                      {
+                        id: 'workspace-templates-caption',
+                        type: 'Text',
+                        props: {
+                          text: 'Choose a template to get started.',
+                          variant: 'caption',
+                          emphasis: 'muted',
+                        },
+                      },
+                    ],
                   },
                 ],
               },
@@ -1350,33 +1392,6 @@ const manifest: AppManifest = {
                             },
                           },
                           {
-                            id: 'template-category-filter',
-                            type: 'View',
-                            props: {
-                              direction: 'row',
-                              gap: 's',
-                              wrap: 'wrap',
-                              align: 'center',
-                            },
-                            children: [
-                              {
-                                id: 'template-category-all',
-                                type: 'Chip',
-                                props: {
-                                  children: 'All categories',
-                                  selected: true,
-                                },
-                              },
-                              {
-                                id: 'template-categories',
-                                type: 'ChipGroup',
-                                props: {
-                                  items: [],
-                                },
-                              },
-                            ],
-                          },
-                          {
                             id: 'template-picker-body',
                             type: 'View',
                             props: {
@@ -1388,12 +1403,70 @@ const manifest: AppManifest = {
                             },
                             children: [
                               {
+                                id: 'template-category-filter',
+                                type: 'View',
+                                props: {
+                                  direction: {
+                                    base: 'row',
+                                    lg: 'column',
+                                  },
+                                  gap: 's',
+                                  wrap: 'wrap',
+                                  align: {
+                                    base: 'center',
+                                    lg: 'flex-start',
+                                  },
+                                  flex: {
+                                    lg: 3,
+                                  },
+                                  minWidth: 0,
+                                },
+                                children: [
+                                  {
+                                    id: 'template-category-heading-frame',
+                                    type: 'View',
+                                    props: {
+                                      when: {
+                                        base: false,
+                                        lg: true,
+                                      },
+                                    },
+                                    children: [
+                                      {
+                                        id: 'template-category-heading',
+                                        type: 'Heading',
+                                        props: {
+                                          text: 'Templates',
+                                          level: 3,
+                                          size: 'h4',
+                                        },
+                                      },
+                                    ],
+                                  },
+                                  {
+                                    id: 'template-category-all',
+                                    type: 'Chip',
+                                    props: {
+                                      children: 'All',
+                                      selected: true,
+                                    },
+                                  },
+                                  {
+                                    id: 'template-categories',
+                                    type: 'ChipGroup',
+                                    props: {
+                                      items: [],
+                                    },
+                                  },
+                                ],
+                              },
+                              {
                                 id: 'template-catalog',
                                 type: 'View',
                                 props: {
                                   gap: 'm',
                                   flex: {
-                                    lg: 4,
+                                    lg: 9,
                                   },
                                   minWidth: 0,
                                 },
@@ -1412,7 +1485,7 @@ const manifest: AppManifest = {
                                     type: 'ContentRail',
                                     props: {
                                       accessibilityLabel: 'Published template catalog',
-                                      itemSize: 'regular',
+                                      itemSize: 'responsive',
                                       showControls: true,
                                       peek: 32,
                                     },
@@ -1494,7 +1567,7 @@ const manifest: AppManifest = {
                                 props: {
                                   gap: 's',
                                   flex: {
-                                    lg: 3,
+                                    lg: 7,
                                   },
                                   minWidth: 0,
                                 },
