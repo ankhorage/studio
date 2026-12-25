@@ -1,17 +1,19 @@
 import { type ProjectRepository, projects } from '@ankhorage/projects';
 
+import type { StudioResponse } from '@/types/studioOperation';
+import { thenAsync } from '@/utils/thenAsync';
+import { withRepositoryAsync } from '@/utils/withRepositoryAsync';
+import { withSessionAsync } from '@/utils/withSessionAsync';
+
 import { isCanonicalProjectId } from '../../studio-project-host/domain/projectResources';
 import type {
-  StudioAccessResult,
   StudioApiRequest,
   StudioProjectAccess,
   StudioProjectAction,
   StudioProjectScope,
-  StudioProjectSession,
 } from '../../studio-project-host/ports/StudioProjectAccess';
 
 type RestoreProjectRequest = Readonly<{ expectedRevisionId: null | string; revisionId: string }>;
-type StudioResponse = Readonly<{ body: unknown; status?: number }>;
 
 /*** Bind immutable revision history operations to Projects through the trusted Studio access composition. */
 export function createProjectHistoryOperationHandlers(access: StudioProjectAccess) {
@@ -62,35 +64,6 @@ export function createProjectHistoryOperationHandlers(access: StudioProjectAcces
       );
     },
   };
-}
-
-/*** Return the closed refusal response of a denied access result, or run the next step. */
-async function thenAsync<T>(
-  result: StudioAccessResult<T>,
-  next: (value: T) => Promise<StudioResponse>,
-): Promise<StudioResponse> {
-  return result.ok ? next(result.value) : result.denial;
-}
-
-/*** Open the access session of one request, or return its closed refusal. */
-async function withSessionAsync(
-  access: StudioProjectAccess,
-  request: StudioApiRequest,
-  next: (session: StudioProjectSession) => Promise<StudioResponse>,
-): Promise<StudioResponse> {
-  return thenAsync(await access.beginAsync(request), next);
-}
-
-/*** Authorize one project action and scope a repository to exactly that grant. */
-async function withRepositoryAsync(
-  session: StudioProjectSession,
-  action: StudioProjectAction,
-  scope: StudioProjectScope,
-  next: (repository: ProjectRepository) => Promise<StudioResponse>,
-): Promise<StudioResponse> {
-  return thenAsync(await session.authorizeAsync({ action, scope }), async (grant) =>
-    thenAsync(await grant.openRepositoryAsync(), next),
-  );
 }
 
 /*** Resolve the canonical project scope before any authorization decision. */

@@ -1,8 +1,10 @@
-import type { DataSourceDiagnostic, StateAdapter, StateValue } from '@ankhorage/contracts';
+import type { StateAdapter, StateValue } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import type { ApplyAnkhMediaDraftMutationInput } from '@ankhorage/templates/authoring';
 
+import { isRecord } from '../utils/isRecord';
 import { isStructureMutationPayload } from '../utils/isStructureMutationPayload';
+import { rejected } from '../utils/rejected';
 
 /***
  * Compose one Edit-only value draft capability. Templates applies each control mutation; Studio only
@@ -69,14 +71,4 @@ function isDraftMutationRequest(
     value.draftPath.every((entry) => typeof entry === 'string') &&
     isStructureMutationPayload(value)
   );
-}
-
-/*** Check the record boundary without accepting arrays as capability object input. */
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/*** Return one normalized Runtime diagnostic without changing the current draft. */
-function rejected(code: DataSourceDiagnostic['code'], message: string) {
-  return { diagnostics: [{ code, message, severity: 'error' }], ok: false } as const;
 }

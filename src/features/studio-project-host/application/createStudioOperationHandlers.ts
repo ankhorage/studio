@@ -2,23 +2,24 @@ import type { AppCategory } from '@ankhorage/contracts';
 import { deriveProjectIdentity, type ProjectRepository, projects } from '@ankhorage/projects';
 import { createTemplateArtifact, type listTemplates, resolveTemplate } from '@ankhorage/templates';
 
+import type { StudioResponse } from '@/types/studioOperation';
+import { withRepositoryAsync } from '@/utils/withRepositoryAsync';
+import { withSessionAsync } from '@/utils/withSessionAsync';
+
 import { createProjectHistoryOperationHandlers } from '../../project-history-host/application/createProjectHistoryOperationHandlers';
 import { isCanonicalProjectId } from '../domain/projectResources';
 import { readPublishedTemplate } from '../domain/readPublishedTemplate';
 import { selectProjectsByName } from '../domain/selectProjectsByName';
 import { selectPublishedTemplates } from '../domain/selectPublishedTemplates';
 import type {
-  StudioAccessResult,
   StudioApiRequest,
   StudioProjectAccess,
   StudioProjectAction,
-  StudioProjectScope,
   StudioProjectSession,
 } from '../ports/StudioProjectAccess';
 
 type CreateProjectRequest = Readonly<{ name?: unknown; template?: unknown }>;
 type SaveProjectRequest = Readonly<{ expectedRevisionId?: unknown; manifest?: unknown }>;
-type StudioResponse = Readonly<{ body: unknown; status?: number }>;
 
 /** Presentation names of the canonical category ids; the ids themselves stay the transported values. */
 const CATEGORY_LABELS = new Map<string, string>(
@@ -48,35 +49,6 @@ const CATEGORY_LABELS = new Map<string, string>(
     weather: 'Weather',
   } satisfies Record<AppCategory, string>),
 );
-
-/*** Return the closed refusal response of a denied access result, or run the next step. */
-async function thenAsync<T>(
-  result: StudioAccessResult<T>,
-  next: (value: T) => Promise<StudioResponse>,
-): Promise<StudioResponse> {
-  return result.ok ? next(result.value) : result.denial;
-}
-
-/*** Authorize one persistence operation, then open a repository scoped to exactly that grant. */
-async function withRepositoryAsync(
-  session: StudioProjectSession,
-  action: StudioProjectAction,
-  scope: StudioProjectScope,
-  next: (repository: ProjectRepository) => Promise<StudioResponse>,
-): Promise<StudioResponse> {
-  return thenAsync(await session.authorizeAsync({ action, scope }), async (grant) =>
-    thenAsync(await grant.openRepositoryAsync(), next),
-  );
-}
-
-/*** Open the access session of one request, or return its closed refusal. */
-async function withSessionAsync(
-  access: StudioProjectAccess,
-  request: StudioApiRequest,
-  next: (session: StudioProjectSession) => Promise<StudioResponse>,
-): Promise<StudioResponse> {
-  return thenAsync(await access.beginAsync(request), next);
-}
 
 /*** Bind each Studio workspace operation to its published owner behavior through one access composition. */
 export function createStudioOperationHandlers(access: StudioProjectAccess) {
