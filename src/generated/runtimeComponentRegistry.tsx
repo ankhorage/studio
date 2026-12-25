@@ -15,6 +15,7 @@ import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/f
 import { StudioAuthoringMode as GeneratedApplicationComponent2 } from '@/features/embedded-target-application/adapters/inbound/StudioAuthoringMode';
 import { PackageUpdater as GeneratedApplicationComponent1 } from '@/features/project-updates/adapters/inbound/PackageUpdater';
 import { StudioProjectContext as GeneratedApplicationComponent3 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
+import { StudioProjectTools as GeneratedApplicationComponent4 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectTools';
 
 export const runtimeComponentRegistry = createZoraComponentRegistry({
   Button,
@@ -39,4 +40,5 @@ export const runtimeComponentRegistry = createZoraComponentRegistry({
   PackageUpdater: GeneratedApplicationComponent1,
   StudioAuthoringMode: GeneratedApplicationComponent2,
   StudioProjectContext: GeneratedApplicationComponent3,
+  StudioProjectTools: GeneratedApplicationComponent4,
 });

@@ -18,14 +18,16 @@ test('keeps every target canvas in one tree that no breakpoint or tool panel unm
   }
 });
 
-test('stacks the canvas above the project tools on compact widths', () => {
+test('gives the primary editor layout to the canvas and overlays the project tools', () => {
   const workspace = findPath(root, 'studio-editor-workspace').at(-1);
 
-  expect(workspace?.props?.direction).toEqual({ base: 'column', lg: 'row' });
-  expect(workspace?.children?.map(({ id }) => id)).toEqual([
-    'studio-editor-canvas',
-    'studio-editor-tools',
+  expect(workspace?.children?.map(({ id, type }) => [id, type])).toEqual([
+    ['studio-editor-canvas', 'View'],
+    ['studio-editor-tools', 'StudioProjectTools'],
   ]);
+  expect(manifest.dataBindings?.['studio-editor-tools']?.props?.open).toBeDefined();
+  expect(manifest.dataBindings?.['studio-editor-tools-open']?.events?.press).toHaveLength(1);
+  expect(manifest.dataBindings?.['studio-editor-tools-close']?.events?.press).toHaveLength(1);
 });
 
 test('keeps project switching, history and package updates in the scrollable tools', () => {

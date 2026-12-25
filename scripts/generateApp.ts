@@ -43,6 +43,11 @@ const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
     type: 'StudioProjectContext',
   },
   {
+    exportName: 'StudioProjectTools',
+    moduleSpecifier: '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectTools',
+    type: 'StudioProjectTools',
+  },
+  {
     exportName: 'PackageUpdater',
     moduleSpecifier: '@/features/project-updates/adapters/inbound/PackageUpdater',
     type: 'PackageUpdater',

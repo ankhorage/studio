@@ -86,13 +86,13 @@ test('offers the returned categories and marks All categories until one is chose
       await resolveRuntimeBindingsAsync({
         dataBindings: manifest.dataBindings,
         node: { id, type: 'View' },
-        resultSlots: { templateCategories: [{ category: 'games' }] },
+        resultSlots: { templateCategories: [{ category: 'games', categoryLabel: 'Games' }] },
         stateAdapter,
       } as never)
     ).props;
 
   expect((await resolveAsync('template-categories')).items).toEqual([
-    { label: 'games', value: 'games' },
+    { label: 'Games', value: 'games' },
   ]);
   expect((await resolveAsync('template-category-all')).selected).toBe(true);
   stateAdapter.set('templateCategory', 'games');
