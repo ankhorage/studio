@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@ankhorage/api-fastify": "^0.4.0",
-    "@ankhorage/apm": "^0.8.87",
+    "@ankhorage/apm": "^0.8.88",
     "@ankhorage/contracts": "^31.0.0",
     "@ankhorage/expo-runtime": "^11.1.32",
     "@ankhorage/navigator": "^3.16.0",
