@@ -15,7 +15,7 @@
     "devtools:knip:check": "ankh devtools knip check",
     "devtools:lint:apply": "ankh devtools lint apply",
     "devtools:lint:check": "ankh devtools lint check",
-    "generate": "bun scripts/generateApp.ts && ankhorage-prettier --write src/ankh.manifest.ts src/generated/runtimeComponentRegistry.tsx src/generated/runtimeShell.tsx src/generated/runtimeManifestScreens.tsx src/app/_layout.tsx src/app/index.tsx && ankhorage-eslint --fix --max-warnings=0 src/ankh.manifest.ts src/generated/runtimeComponentRegistry.tsx src/generated/runtimeShell.tsx src/generated/runtimeManifestScreens.tsx src/app/_layout.tsx src/app/index.tsx",
+    "generate": "bun scripts/generateApp.ts && bun run devtools:lint:apply && bun run devtools:format:apply",
     "start": "expo start --web",
     "start:api": "bun src/server.ts",
     "typecheck": "bun run check-types"
@@ -53,6 +53,7 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@ankhorage/ankh": "^0.13.50",
     "@ankhorage/devtools": "^3.4.42",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "@types/bun": "^1.4.5",
