@@ -114,7 +114,7 @@ const manifest: AppManifest = {
                     type: 'array',
                     items: {
                       type: 'object',
-                      required: ['category', 'name', 'selector', 'slug'],
+                      required: ['category', 'categoryLabel', 'name', 'selector', 'slug'],
                       properties: {
                         category: {
                           type: 'string',
@@ -126,6 +126,9 @@ const manifest: AppManifest = {
                           type: 'string',
                         },
                         selector: {
+                          type: 'string',
+                        },
+                        categoryLabel: {
                           type: 'string',
                         },
                       },
@@ -1014,7 +1017,7 @@ const manifest: AppManifest = {
                       leadingIcon: {
                         name: 'add-outline',
                       },
-                      size: 'l',
+                      size: 'm',
                     },
                   },
                   {
@@ -1026,7 +1029,7 @@ const manifest: AppManifest = {
                         name: 'layers-outline',
                       },
                       variant: 'outline',
-                      size: 'l',
+                      size: 'm',
                     },
                   },
                 ],
@@ -1109,7 +1112,6 @@ const manifest: AppManifest = {
                                 id: 'project-summary-card',
                                 type: 'Card',
                                 props: {
-                                  compact: true,
                                   tone: 'outline',
                                 },
                                 children: [
@@ -1135,6 +1137,7 @@ const manifest: AppManifest = {
                                         type: 'Button',
                                         props: {
                                           children: 'Open project',
+                                          size: 's',
                                         },
                                       },
                                       {
@@ -1142,7 +1145,8 @@ const manifest: AppManifest = {
                                         type: 'Button',
                                         props: {
                                           children: 'Delete project',
-                                          variant: 'outline',
+                                          variant: 'ghost',
+                                          size: 's',
                                         },
                                       },
                                     ],
@@ -1151,7 +1155,7 @@ const manifest: AppManifest = {
                               },
                             ],
                             props: {
-                              minItemWidth: 260,
+                              minItemWidth: 250,
                               gap: 'm',
                             },
                           },
@@ -1389,7 +1393,7 @@ const manifest: AppManifest = {
                                 props: {
                                   gap: 'm',
                                   flex: {
-                                    lg: 1,
+                                    lg: 4,
                                   },
                                   minWidth: 0,
                                 },
@@ -1490,7 +1494,7 @@ const manifest: AppManifest = {
                                 props: {
                                   gap: 's',
                                   flex: {
-                                    lg: 1,
+                                    lg: 3,
                                   },
                                   minWidth: 0,
                                 },
@@ -1508,7 +1512,10 @@ const manifest: AppManifest = {
                                     id: 'template-live-preview-frame',
                                     type: 'View',
                                     props: {
-                                      height: 520,
+                                      height: {
+                                        base: 420,
+                                        lg: 600,
+                                      },
                                     },
                                     children: [
                                       {
@@ -1766,6 +1773,18 @@ const manifest: AppManifest = {
                     type: 'StudioAuthoringMode',
                   },
                   {
+                    id: 'studio-editor-tools-open',
+                    type: 'Button',
+                    props: {
+                      children: 'Project tools',
+                      leadingIcon: {
+                        name: 'folder-open-outline',
+                      },
+                      variant: 'outline',
+                      size: 's',
+                    },
+                  },
+                  {
                     id: 'save-project',
                     type: 'Button',
                     props: {
@@ -1783,11 +1802,6 @@ const manifest: AppManifest = {
               flex: 1,
               minHeight: 0,
               minWidth: 0,
-              direction: {
-                base: 'column',
-                lg: 'row',
-              },
-              gap: 'm',
             },
             children: [
               {
@@ -1795,12 +1809,7 @@ const manifest: AppManifest = {
                 type: 'View',
                 props: {
                   accessibilityLabel: 'Editor canvas',
-                  flexGrow: {
-                    base: 2,
-                    lg: 1,
-                  },
-                  flexShrink: 1,
-                  flexBasis: 0,
+                  flex: 1,
                   minHeight: 0,
                   minWidth: 0,
                   direction: {
@@ -1808,7 +1817,10 @@ const manifest: AppManifest = {
                     lg: 'row',
                   },
                   gap: 's',
-                  p: 's',
+                  p: {
+                    base: 'xs',
+                    lg: 's',
+                  },
                   borderWidth: 1,
                   borderColor: 'border',
                   radius: 'l',
@@ -1844,23 +1856,10 @@ const manifest: AppManifest = {
               },
               {
                 id: 'studio-editor-tools',
-                type: 'View',
+                type: 'StudioProjectTools',
                 props: {
                   accessibilityLabel: 'Project tools',
-                  flexGrow: {
-                    base: 1,
-                    lg: 0,
-                  },
-                  flexShrink: {
-                    base: 1,
-                    lg: 0,
-                  },
-                  flexBasis: {
-                    base: 0,
-                    lg: 320,
-                  },
-                  minHeight: 0,
-                  minWidth: 0,
+                  open: false,
                 },
                 children: [
                   {
@@ -1878,6 +1877,18 @@ const manifest: AppManifest = {
                           gap: 'm',
                         },
                         children: [
+                          {
+                            id: 'studio-editor-tools-close',
+                            type: 'Button',
+                            props: {
+                              children: 'Close',
+                              leadingIcon: {
+                                name: 'close-outline',
+                              },
+                              variant: 'ghost',
+                              size: 's',
+                            },
+                          },
                           {
                             id: 'workspace-projects-pane',
                             type: 'Card',
@@ -2346,6 +2357,10 @@ const manifest: AppManifest = {
                       capability: 'context.template',
                       path: 'slug',
                     },
+                    categoryLabel: {
+                      capability: 'context.template',
+                      path: 'categoryLabel',
+                    },
                   },
                 },
               },
@@ -2399,17 +2414,8 @@ const manifest: AppManifest = {
         },
         description: {
           value: {
-            kind: 'string',
-            parts: [
-              {
-                kind: 'literal',
-                value: 'Published category: ',
-              },
-              {
-                capability: 'context.template',
-                path: 'category',
-              },
-            ],
+            capability: 'context.template',
+            path: 'categoryLabel',
           },
         },
       },
@@ -2443,25 +2449,8 @@ const manifest: AppManifest = {
           value: {
             kind: 'fallback',
             value: {
-              kind: 'string',
-              parts: [
-                {
-                  kind: 'literal',
-                  value: 'Published selector: ',
-                },
-                {
-                  capability: 'state.selectedTemplate',
-                  path: 'category',
-                },
-                {
-                  kind: 'literal',
-                  value: '/',
-                },
-                {
-                  capability: 'state.selectedTemplate',
-                  path: 'slug',
-                },
-              ],
+              capability: 'state.selectedTemplate',
+              path: 'categoryLabel',
             },
             fallback: {
               kind: 'literal',
@@ -3199,6 +3188,21 @@ const manifest: AppManifest = {
           },
           {
             target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectToolsOpen',
+                },
+                value: {
+                  kind: 'literal',
+                  value: false,
+                },
+              },
+            },
+          },
+          {
+            target: {
               capability: 'navigator.navigate',
               input: {
                 route: {
@@ -3370,7 +3374,7 @@ const manifest: AppManifest = {
             },
             fields: {
               value: 'category',
-              label: 'category',
+              label: 'categoryLabel',
             },
           },
         },
@@ -3572,6 +3576,67 @@ const manifest: AppManifest = {
             fallback: {
               kind: 'literal',
               value: 'No projects match your search.',
+            },
+          },
+        },
+      },
+    },
+    'studio-editor-tools-open': {
+      componentId: 'studio-editor-tools-open',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectToolsOpen',
+                },
+                value: {
+                  kind: 'literal',
+                  value: true,
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'studio-editor-tools-close': {
+      componentId: 'studio-editor-tools-close',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectToolsOpen',
+                },
+                value: {
+                  kind: 'literal',
+                  value: false,
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'studio-editor-tools': {
+      componentId: 'studio-editor-tools',
+      props: {
+        open: {
+          value: {
+            kind: 'fallback',
+            value: {
+              capability: 'state.workspace.projectToolsOpen',
+            },
+            fallback: {
+              kind: 'literal',
+              value: false,
             },
           },
         },

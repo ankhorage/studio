@@ -12,6 +12,16 @@ test('derives one category choice per published category from the live catalog',
   expect(categories).toEqual([...new Set(listTemplates().map((template) => template.category))]);
 });
 
+test('labels categories readably and keeps the canonical ids', async () => {
+  const response = await listTemplatesAsync({ distinct: 'category' });
+  const categories = readField(response.body, 'category');
+  const labels = readField(response.body, 'categoryLabel');
+
+  expect(categories).toEqual([...new Set(listTemplates().map((template) => template.category))]);
+  expect(labels).toHaveLength(categories.length);
+  expect(labels.filter((label) => typeof label !== 'string' || label.includes('_'))).toEqual([]);
+});
+
 test('filters the catalog by the exact category', async () => {
   const [{ category }] = listTemplates();
   const response = await listTemplatesAsync({ category });

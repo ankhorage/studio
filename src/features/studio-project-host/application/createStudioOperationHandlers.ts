@@ -1,3 +1,4 @@
+import type { AppCategory } from '@ankhorage/contracts';
 import { deriveProjectIdentity, type ProjectRepository, projects } from '@ankhorage/projects';
 import { createTemplateArtifact, type listTemplates, resolveTemplate } from '@ankhorage/templates';
 
@@ -18,6 +19,35 @@ import type {
 type CreateProjectRequest = Readonly<{ name?: unknown; template?: unknown }>;
 type SaveProjectRequest = Readonly<{ expectedRevisionId?: unknown; manifest?: unknown }>;
 type StudioResponse = Readonly<{ body: unknown; status?: number }>;
+
+/** Presentation names of the canonical category ids; the ids themselves stay the transported values. */
+const CATEGORY_LABELS = new Map<string, string>(
+  Object.entries({
+    books_reading: 'Books & Reading',
+    business_productivity: 'Business & Productivity',
+    developer_tools: 'Developer Tools',
+    education_learning: 'Education & Learning',
+    entertainment_media: 'Entertainment & Media',
+    finance_money: 'Finance & Money',
+    food_drink: 'Food & Drink',
+    games: 'Games',
+    graphics_design: 'Graphics & Design',
+    health_fitness: 'Health & Fitness',
+    kids_family: 'Kids & Family',
+    lifestyle: 'Lifestyle',
+    medical: 'Medical',
+    music_audio: 'Music & Audio',
+    navigation_travel: 'Navigation & Travel',
+    news_magazines: 'News & Magazines',
+    photo_video: 'Photo & Video',
+    reference: 'Reference',
+    shopping_commerce: 'Shopping & Commerce',
+    social_community: 'Social & Community',
+    sports: 'Sports',
+    utilities_tools: 'Utilities & Tools',
+    weather: 'Weather',
+  } satisfies Record<AppCategory, string>),
+);
 
 /*** Return the closed refusal response of a denied access result, or run the next step. */
 async function thenAsync<T>(
@@ -114,7 +144,13 @@ function toTemplateSummary({
   selector,
   slug,
 }: ReturnType<typeof listTemplates>[number]) {
-  return { category, name, selector, slug };
+  return {
+    category,
+    categoryLabel: CATEGORY_LABELS.get(category) ?? category,
+    name,
+    selector,
+    slug,
+  };
 }
 
 /*** Resolve one published template into its canonical manifest and referenced asset artifact. */
