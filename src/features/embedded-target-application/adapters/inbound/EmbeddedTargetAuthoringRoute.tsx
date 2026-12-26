@@ -14,6 +14,7 @@ import { createScreenSelectionExecutor } from '@/features/screen-management/appl
 import type {
   EmbeddedTargetAuthoringRouteParameters,
   EmbeddedTargetScope,
+  EmbeddedTargetScreenBrowserPresentation,
 } from '@/types/embeddedTargetApplication';
 
 import { createAuthoringDraftExecutor } from '../../application/createAuthoringDraftExecutor';
@@ -43,12 +44,14 @@ export function EmbeddedTargetAuthoringRoute({
   onSelectScreen,
   routeId,
   routeParameters,
+  screenBrowserPresentation,
   scope,
 }: {
   readonly authoringStateAdapter: StateAdapter | undefined;
   readonly routeId: string;
   readonly routeParameters: EmbeddedTargetAuthoringRouteParameters;
   readonly scope: EmbeddedTargetScope;
+  readonly screenBrowserPresentation: EmbeddedTargetScreenBrowserPresentation;
   readonly onSelectScreen: (screenId: string) => void;
 }) {
   const { manifest, projectId, revisionId } = scope;
@@ -80,6 +83,7 @@ export function EmbeddedTargetAuthoringRoute({
     media.mediaDraft,
     creation.screenDraft,
     { canStoreMedia: scope.canStoreMedia, mediaUris: scope.mediaUris },
+    screenBrowserPresentation,
   );
   const route = configuration.routes.find(({ id }) => id === routeId);
   if (route === undefined) return <Text>{`Authoring route '${routeId}' is unavailable.`}</Text>;

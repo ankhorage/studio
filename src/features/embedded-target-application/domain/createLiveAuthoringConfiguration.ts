@@ -2,6 +2,7 @@ import type { AppManifest } from '@ankhorage/contracts';
 import {
   type AnkhAuthoringDraftContext,
   type AnkhAuthoringMediaDraftContext,
+  type AnkhAuthoringScreenBrowserPresentation,
   type AnkhAuthoringScreenDraftContext,
   createAnkhAuthoringConfiguration,
   resolveManifestUiNode,
@@ -44,6 +45,7 @@ export function createLiveAuthoringConfiguration(
     readonly canStoreMedia?: boolean;
     readonly mediaUris?: Readonly<Record<string, string>>;
   } = {},
+  screenBrowserPresentation: AnkhAuthoringScreenBrowserPresentation = 'vertical-list',
 ) {
   const screen = resolveAuthoringScreen(manifest, target);
   const node = resolveAuthoringNode(manifest, target);
@@ -86,7 +88,7 @@ export function createLiveAuthoringConfiguration(
           ...(screenDraft === undefined ? {} : { screenDraft }),
         }
       : {}),
-    screenBrowserPresentation: 'vertical-list',
+    screenBrowserPresentation,
     screenRegistry: manifest.screens,
     screenSelection: { capability: SCREEN_SELECTION_CAPABILITY },
     statePaths: {

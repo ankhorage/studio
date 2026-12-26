@@ -5,6 +5,7 @@ import { selectAuthoringTab } from './selectAuthoringTab';
 const state = {
   focus: 'screens',
   inspectorTab: 'theme',
+  screenBrowserPresentation: 'vertical-list',
   screensTab: 'screens',
   sheetOpen: false,
 } as const;

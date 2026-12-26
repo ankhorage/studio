@@ -1,5 +1,6 @@
 import type { StateAdapter } from '@ankhorage/contracts';
 import { Button } from '@ankhorage/zora/button';
+import { SegmentedControl } from '@ankhorage/zora/segmented-control';
 import { Text } from '@ankhorage/zora/text';
 import { ScrollView, View } from '@ankhorage/zora/view';
 
@@ -7,6 +8,7 @@ import type {
   EmbeddedTargetAuthoringSurface,
   EmbeddedTargetAuthoringTab,
   EmbeddedTargetScope,
+  EmbeddedTargetScreenBrowserPresentation,
 } from '@/types/embeddedTargetApplication';
 
 import { EmbeddedTargetApiAdminPresentation } from './EmbeddedTargetApiAdminPresentation';
@@ -26,6 +28,7 @@ const EMPTY_TAB_HINTS = new Map<EmbeddedTargetAuthoringTab, string>([
 export function EmbeddedTargetAuthoringPanel({
   authoringStateAdapter,
   onSelectScreen,
+  onSelectScreenBrowserPresentation,
   onSelectTab,
   onSelectThemeSurface,
   scope,
@@ -33,14 +36,19 @@ export function EmbeddedTargetAuthoringPanel({
   tab,
   tabs,
   themeSurface,
+  screenBrowserPresentation,
 }: {
   readonly authoringStateAdapter: StateAdapter | undefined;
   readonly scope: EmbeddedTargetScope;
+  readonly screenBrowserPresentation: EmbeddedTargetScreenBrowserPresentation;
   readonly surfaces: readonly EmbeddedTargetAuthoringSurface[];
   readonly tab: EmbeddedTargetAuthoringTab;
   readonly tabs: readonly EmbeddedTargetAuthoringTab[];
   readonly themeSurface: string | undefined;
   readonly onSelectScreen: (screenId: string) => void;
+  readonly onSelectScreenBrowserPresentation: (
+    presentation: EmbeddedTargetScreenBrowserPresentation,
+  ) => void;
   readonly onSelectTab: (tab: EmbeddedTargetAuthoringTab) => void;
   readonly onSelectThemeSurface: (label: string) => void;
 }) {
@@ -49,6 +57,21 @@ export function EmbeddedTargetAuthoringPanel({
   return (
     <View flex={1} minHeight={0}>
       <EmbeddedTargetAuthoringTabs active={tab} tabs={tabs} onSelect={onSelectTab} />
+      {tab === 'screens' ? (
+        <View p="xs">
+          <SegmentedControl
+            items={[
+              { label: 'List', value: 'vertical-list' },
+              { label: 'Cards', value: 'card-pile' },
+            ]}
+            size="s"
+            value={screenBrowserPresentation}
+            onValueChange={(value) =>
+              onSelectScreenBrowserPresentation(value === 'card-pile' ? value : 'vertical-list')
+            }
+          />
+        </View>
+      ) : null}
       {tab === 'api-admin' ? (
         <EmbeddedTargetApiAdminPresentation manifest={scope.manifest} />
       ) : null}
@@ -83,6 +106,7 @@ export function EmbeddedTargetAuthoringPanel({
             routeId={active.routeId}
             routeParameters={active.params}
             scope={scope}
+            screenBrowserPresentation={screenBrowserPresentation}
             onSelectScreen={onSelectScreen}
           />
         </ScrollView>

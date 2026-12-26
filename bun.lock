@@ -17,8 +17,8 @@
         "@ankhorage/storage": "^0.2.5",
         "@ankhorage/storage-fs": "^0.3.0",
         "@ankhorage/store": "^0.2.0",
-        "@ankhorage/templates": "^13.35.6",
-        "@ankhorage/zora": "^36.3.1",
+        "@ankhorage/templates": "^13.38.0",
+        "@ankhorage/zora": "^36.6.0",
         "@expo/metro-runtime": "~58.0.19",
         "@react-navigation/native": "^7.5.5",
         "expo": "58.1.3",
@@ -2336,6 +2336,8 @@
     "@ankhorage/rules-repository/@ankhorage/contracts": ["@ankhorage/contracts@28.7.1", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/utility": "^1.12.0" } }, "sha512-r7tyW24HbbfKjJo7EjKQB/V6RCIMC6TwMrHCmc6OSD0AegvEHcortElYjEE+IQXWAEGJGuCrWX2DfcnJw3gzhQ=="],
 
     "@ankhorage/secrets/@ankhorage/contracts": ["@ankhorage/contracts@26.20.1", "", { "dependencies": { "@ankhorage/color-theory": "^0.3.4", "@ankhorage/utility": "^1.11.0" } }, "sha512-CfEQFqpsxk0FM9zkL8sP40E96tJRpIsAVk+NcHt4y2Y8KWjdxVrrhp38ZjMVwcCi6Wt112FqsCvA61Op6W5hdw=="],
+
+    "@ankhorage/templates/@ankhorage/data-sources": ["@ankhorage/data-sources@2.12.0", "", { "dependencies": { "@ankhorage/contracts": "^31.2.0" } }, "sha512-X23fEILBnk3Khty/jfJtMqtRiWVICnklam02iDfOvocmXPc6qHTtBWVwgDKKN8ifVkPfgcu9wOguP6d6If2OVw=="],
 
     "@babel/core/semver": ["semver@6.3.2", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
 

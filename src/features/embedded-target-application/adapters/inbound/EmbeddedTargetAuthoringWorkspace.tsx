@@ -32,6 +32,7 @@ const ALL_TABS = [...SCREEN_TABS, ...INSPECTOR_TABS];
 const INITIAL_TOOLS: EmbeddedTargetAuthoringToolState = {
   focus: 'screens',
   inspectorTab: 'properties',
+  screenBrowserPresentation: 'vertical-list',
   screensTab: 'screens',
   sheetOpen: false,
 };
@@ -97,11 +98,15 @@ export function EmbeddedTargetAuthoringWorkspace({
     <EmbeddedTargetAuthoringPanel
       authoringStateAdapter={authoringStateAdapter}
       scope={scope}
+      screenBrowserPresentation={tools.screenBrowserPresentation}
       surfaces={surfaces ?? []}
       tab={tab}
       tabs={tabs}
       themeSurface={tools.themeSurface}
       onSelectScreen={selectScreen}
+      onSelectScreenBrowserPresentation={(screenBrowserPresentation) =>
+        setTools((current) => ({ ...current, screenBrowserPresentation }))
+      }
       onSelectTab={selectTab}
       onSelectThemeSurface={(themeSurface) => setTools((current) => ({ ...current, themeSurface }))}
     />
