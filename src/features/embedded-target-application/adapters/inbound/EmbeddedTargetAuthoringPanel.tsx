@@ -58,7 +58,7 @@ export function EmbeddedTargetAuthoringPanel({
     <View flex={1} minHeight={0}>
       <EmbeddedTargetAuthoringTabs active={tab} tabs={tabs} onSelect={onSelectTab} />
       {tab === 'screens' ? (
-        <View p="xs">
+        <View p="xs" when={{ base: false, md: true }}>
           <SegmentedControl
             items={[
               { label: 'List', value: 'vertical-list' },
@@ -71,9 +71,6 @@ export function EmbeddedTargetAuthoringPanel({
             }
           />
         </View>
-      ) : null}
-      {tab === 'api-admin' ? (
-        <EmbeddedTargetApiAdminPresentation manifest={scope.manifest} />
       ) : null}
       {tab === 'api-admin' || offered.length <= 1 ? null : (
         <View>
@@ -93,12 +90,14 @@ export function EmbeddedTargetAuthoringPanel({
           </ScrollView>
         </View>
       )}
-      {tab === 'api-admin' ? null : active === undefined ? (
-        <View p="s">
-          <Text>{EMPTY_TAB_HINTS.get(tab)}</Text>
-        </View>
-      ) : (
-        <ScrollView flex={1} minHeight={0}>
+      <ScrollView flex={1} minHeight={0}>
+        {tab === 'api-admin' ? (
+          <EmbeddedTargetApiAdminPresentation manifest={scope.manifest} />
+        ) : active === undefined ? (
+          <View p="s">
+            <Text>{EMPTY_TAB_HINTS.get(tab)}</Text>
+          </View>
+        ) : (
           <EmbeddedTargetAuthoringRoute
             authoringStateAdapter={authoringStateAdapter}
             // A new route or route value starts a fresh surface; drafts stay in the state adapter.
@@ -109,8 +108,8 @@ export function EmbeddedTargetAuthoringPanel({
             screenBrowserPresentation={screenBrowserPresentation}
             onSelectScreen={onSelectScreen}
           />
-        </ScrollView>
-      )}
+        )}
+      </ScrollView>
     </View>
   );
 }
