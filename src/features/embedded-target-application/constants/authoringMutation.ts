@@ -10,6 +10,18 @@ export const MEDIA_MUTATION_CAPABILITIES = {
   mediaUrlRegister: 'templates.manifest.media.url.register',
 } as const;
 
+/** Published Storage operation that imports device media into the open project, or replaces it. */
+export const STORAGE_UPLOAD_CAPABILITY = 'storage.upload';
+
+/** Templates Media Pool device operations, both served by the trusted host's Storage upload. */
+export const MEDIA_STORAGE_CAPABILITIES = {
+  mediaImport: STORAGE_UPLOAD_CAPABILITY,
+  mediaReplace: STORAGE_UPLOAD_CAPABILITY,
+} as const;
+
+/** Studio API operation through which the host reaches the trusted Storage upload. */
+export const STORAGE_UPLOAD_OPERATION = 'api.studio-workspace.storage.upload';
+
 /** Published Templates operations the Studio host authorizes for the selected node. */
 export const NODE_MUTATION_CAPABILITIES = {
   bindingEventAppend: 'templates.manifest.binding.event.append',

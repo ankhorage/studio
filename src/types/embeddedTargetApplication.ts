@@ -1,5 +1,6 @@
 import type { AppManifest } from '@ankhorage/contracts';
 import type { AppNavigatorManifest } from '@ankhorage/contracts/navigator';
+import type { ExpoMediaPickerAdapter } from '@ankhorage/expo-runtime/media-picker';
 import type {
   ComponentRegistry,
   RuntimeAuthoringMode,
@@ -73,10 +74,21 @@ export interface EmbeddedTargetInlineEditing {
   readonly onCommit: (value: string) => void;
 }
 
+/** Studio's ports for storing picked device media through the trusted host. */
+export interface AuthoringMediaStorageHost {
+  readonly executeCapability: RuntimeCapabilityExecutor;
+  /** True while the host stores an upload and the live draft must not change. */
+  readonly pending: { current: boolean };
+  readonly pickAsync: ExpoMediaPickerAdapter['pick'];
+  readonly onProjectStored: (project: unknown) => void;
+}
+
 /** Runtime state and ports owned by exactly one mounted target application. */
 export interface EmbeddedTargetScope {
   readonly apiExecutor: RuntimeCapabilityExecutor;
   readonly authoringOverlayAdapter: RuntimeAuthoringOverlayAdapter;
+  /** True while device media can be imported or replaced through the trusted host. */
+  readonly canStoreMedia: boolean;
   readonly inlineEditing: EmbeddedTargetInlineEditing;
   /** Hides Studio's inherited Runtime scope from the target without mutating Studio. */
   readonly isolation: Pick<
@@ -84,6 +96,8 @@ export interface EmbeddedTargetScope {
     'bindingContext' | 'capabilityValues' | 'resultSlots'
   >;
   readonly manifest: AppManifest;
+  /** Trusted-host URIs of the stored media in the loaded revision, keyed by media id. */
+  readonly mediaUris: Readonly<Record<string, string>>;
   readonly navigator: AppNavigatorManifest;
   readonly registry: ComponentRegistry;
   readonly resolveEventCapability: RuntimeEventCapabilityResolver;

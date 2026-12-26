@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -7,16 +7,22 @@ import {
   parseAppManifest,
   type StateAdapter,
 } from '@ankhorage/contracts';
+import { createExpoMediaPickerAdapter } from '@ankhorage/expo-runtime/media-picker';
 import {
+  type RuntimeCapabilityExecutor,
   type RuntimeMediaAssetResolver,
   useManifestContext,
   useRuntimeRendererConfig,
 } from '@ankhorage/runtime';
 import { Text } from '@ankhorage/zora';
 
-import type { EmbeddedTargetAuthoringState } from '@/types/embeddedTargetApplication';
+import type {
+  AuthoringMediaStorageHost,
+  EmbeddedTargetAuthoringState,
+} from '@/types/embeddedTargetApplication';
 
 import { createAuthoringMediaAssetResolver } from '../../domain/createAuthoringMediaAssetResolver';
+import { createAuthoringMediaUris } from '../../domain/createAuthoringMediaUris';
 import { createProjectAuthoringStateStore } from '../../domain/createProjectAuthoringStateStore';
 import { readOpenProject } from '../../domain/readOpenProject';
 
@@ -38,7 +44,7 @@ export function EmbeddedTargetApplication({
   readonly preview?: boolean;
   readonly resultSlot?: string;
 }) {
-  const { resultSlots } = useRuntimeRendererConfig();
+  const { executeCapability, resultSlots, writeResultSlot } = useRuntimeRendererConfig();
   const { stateAdapter } = useManifestContext();
   const openProject = readOpenProject(resultSlots?.openProject);
   const project = resolveEmbeddedTarget({
@@ -70,6 +76,13 @@ export function EmbeddedTargetApplication({
       }),
     [project?.id, project?.revisionId],
   );
+  // Writes the same loader slot as Save, so the saved media revision remounts the target.
+  const openStoredProject = useCallback(
+    (storedProject: unknown) => {
+      if (isSerializableValue(storedProject)) writeResultSlot?.('openProject', storedProject);
+    },
+    [writeResultSlot],
+  );
   const saveDraft = useCallback(
     (manifest: AppManifest) => {
       if (project?.revisionId === undefined || !isSerializableValue(manifest)) return;
@@ -87,6 +100,9 @@ export function EmbeddedTargetApplication({
   return (
     <LiveEmbeddedTargetApplication
       authoringState={resultSlot === undefined ? authoringState : { mode: 'preview' }}
+      executeCapability={
+        resultSlot === undefined && writeResultSlot !== undefined ? executeCapability : undefined
+      }
       initialManifest={parsed.manifest}
       key={`${project.id}:${project.revisionId ?? ''}`}
       projectId={resultSlot === undefined ? project.id : undefined}
@@ -94,6 +110,7 @@ export function EmbeddedTargetApplication({
       revisionId={resultSlot === undefined ? project.revisionId : undefined}
       stateAdapter={stateAdapter}
       onManifestChange={resultSlot === undefined ? saveDraft : () => undefined}
+      onProjectStored={openStoredProject}
       onSelectionChange={
         resultSlot === undefined ? authoringStateStore.setSelectedComponentId : () => undefined
       }
@@ -104,8 +121,10 @@ export function EmbeddedTargetApplication({
 /*** Keep inline edits in one live manifest until the existing save and reload flow replaces its source. */
 function LiveEmbeddedTargetApplication({
   authoringState,
+  executeCapability,
   initialManifest,
   onManifestChange,
+  onProjectStored,
   onSelectionChange,
   projectId,
   resolveMediaAsset,
@@ -113,15 +132,28 @@ function LiveEmbeddedTargetApplication({
   stateAdapter,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
+  readonly executeCapability: RuntimeCapabilityExecutor | undefined;
   readonly initialManifest: AppManifest;
   readonly projectId: string | undefined;
   readonly resolveMediaAsset: RuntimeMediaAssetResolver | undefined;
   readonly revisionId: string | undefined;
   readonly stateAdapter: StateAdapter | undefined;
   readonly onManifestChange: (manifest: AppManifest) => void;
+  readonly onProjectStored: (project: unknown) => void;
   readonly onSelectionChange: (componentId: string | undefined) => void;
 }) {
   const [manifest, setManifest] = useState(initialManifest);
+  const [savedManifest] = useState(initialManifest);
+  const mediaUris = useMemo(
+    () => createAuthoringMediaUris(savedManifest, resolveMediaAsset),
+    [resolveMediaAsset, savedManifest],
+  );
+  const mediaStorage = useAuthoringMediaStorageHost({
+    // The host extends the saved revision, so unsaved edits would be lost by an upload.
+    executeCapability:
+      resolveMediaAsset === undefined || manifest !== savedManifest ? undefined : executeCapability,
+    onProjectStored,
+  });
   useEffect(() => {
     if (
       projectId === undefined ||
@@ -148,6 +180,8 @@ function LiveEmbeddedTargetApplication({
       <EmbeddedTargetRuntime
         authoringState={authoringState}
         manifest={manifest}
+        mediaStorage={mediaStorage}
+        mediaUris={mediaUris}
         projectId={projectId}
         resolveMediaAsset={resolveMediaAsset}
         revisionId={revisionId}
@@ -156,5 +190,29 @@ function LiveEmbeddedTargetApplication({
         onSelectionChange={onSelectionChange}
       />
     </View>
+  );
+}
+
+/*** Bind the published Expo media picker to Studio's trusted-host capability executor. */
+function useAuthoringMediaStorageHost({
+  executeCapability,
+  onProjectStored,
+}: {
+  readonly executeCapability: RuntimeCapabilityExecutor | undefined;
+  readonly onProjectStored: (project: unknown) => void;
+}): AuthoringMediaStorageHost | undefined {
+  const pending = useRef(false);
+  const picker = useMemo(createExpoMediaPickerAdapter, []);
+  return useMemo(
+    () =>
+      executeCapability === undefined
+        ? undefined
+        : {
+            executeCapability,
+            onProjectStored,
+            pending,
+            pickAsync: async (input) => picker.pick(input),
+          },
+    [executeCapability, onProjectStored, picker],
   );
 }

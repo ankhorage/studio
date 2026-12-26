@@ -11,6 +11,7 @@ import { SCREEN_SELECTION_CAPABILITY } from '@/features/screen-management/consta
 
 import {
   MEDIA_MUTATION_CAPABILITIES,
+  MEDIA_STORAGE_CAPABILITIES,
   NODE_MUTATION_CAPABILITIES,
 } from '../constants/authoringMutation';
 import {
@@ -39,6 +40,10 @@ export function createLiveAuthoringConfiguration(
   draft?: AnkhAuthoringDraftContext,
   mediaDraft?: AnkhAuthoringMediaDraftContext,
   screenDraft?: AnkhAuthoringScreenDraftContext,
+  media: {
+    readonly canStoreMedia?: boolean;
+    readonly mediaUris?: Readonly<Record<string, string>>;
+  } = {},
 ) {
   const screen = resolveAuthoringScreen(manifest, target);
   const node = resolveAuthoringNode(manifest, target);
@@ -59,11 +64,13 @@ export function createLiveAuthoringConfiguration(
           screenRequirements: screen.requires ?? {},
         }),
     mediaManifest: manifest,
+    ...(media.mediaUris === undefined ? {} : { mediaUris: media.mediaUris }),
     ...(hasEditAuthority
       ? {
           mutationCapabilities: {
             ...NODE_MUTATION_CAPABILITIES,
             ...MEDIA_MUTATION_CAPABILITIES,
+            ...(media.canStoreMedia === true ? MEDIA_STORAGE_CAPABILITIES : {}),
             ...SCREEN_MUTATION_CAPABILITIES,
             screenCreate: SCREEN_CREATION_CAPABILITY,
             screenRemove: SCREEN_REMOVAL_CAPABILITY,
