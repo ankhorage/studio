@@ -12,6 +12,7 @@ import type {
   RuntimeMediaAssetResolver,
   RuntimeRendererConfig,
 } from '@ankhorage/runtime';
+import type { AnkhAuthoringScreenBrowserPresentation } from '@ankhorage/templates/authoring';
 
 /** Controlled authoring state for one project embedded in the Studio workspace. */
 export interface EmbeddedTargetAuthoringState {
@@ -42,10 +43,17 @@ export type EmbeddedTargetAuthoringRouteParameters = Readonly<
   Partial<Record<'nodeId' | 'recipeName' | 'screenId', string>>
 >;
 
+/** The host-only desktop presentation for the published screen browser. */
+export type EmbeddedTargetScreenBrowserPresentation = Extract<
+  AnkhAuthoringScreenBrowserPresentation,
+  'card-pile' | 'vertical-list'
+>;
+
 /** Studio-owned tool presentation state. It never drives the target application's Navigator. */
 export interface EmbeddedTargetAuthoringToolState {
   readonly focus: 'inspector' | 'screens';
   readonly inspectorTab: 'api-admin' | 'bindings' | 'media' | 'properties' | 'theme';
+  readonly screenBrowserPresentation: EmbeddedTargetScreenBrowserPresentation;
   readonly screensTab: 'screen-detail' | 'screens';
   readonly sheetOpen: boolean;
   readonly screenId?: string;

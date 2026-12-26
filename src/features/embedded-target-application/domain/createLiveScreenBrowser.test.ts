@@ -33,7 +33,7 @@ test('offers screen removal scoped to the project revision under Edit authority'
   });
 });
 
-test('lists screens vertically from md and keeps the compact Carousel', () => {
+test('lists screens vertically by default from md and keeps the compact Carousel', () => {
   const { dataBindings, screens } = createLiveAuthoringConfiguration(
     manifest,
     'project-1',
@@ -58,6 +58,29 @@ test('lists screens vertically from md and keeps the compact Carousel', () => {
       expect(dataBindings).toHaveProperty([`ankh-screen-${operation}-${surface}-${screenId}`]);
     }
   }
+});
+
+test('offers the released Card Pile without changing the registry, actions, or mobile Carousel', () => {
+  const vertical = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1', {}, true);
+  const cardPile = createLiveAuthoringConfiguration(
+    manifest,
+    'project-1',
+    'revision-1',
+    {},
+    true,
+    undefined,
+    undefined,
+    undefined,
+    {},
+    'card-pile',
+  );
+  const [, desktop, mobile] = cardPile.screens.screens?.children?.[1]?.children ?? [];
+
+  expect(desktop.children?.[0]?.id).toBe('ankh-screen-card-pile-frame');
+  expect(JSON.stringify(desktop)).toContain('"presentation":"card-pile"');
+  expect(mobile.children?.[1]?.children?.[0]?.id).toBe('ankh-screen-carousel');
+  expect(JSON.stringify(mobile)).not.toContain('"presentation":"card-pile"');
+  expect(cardPile.dataBindings).toEqual(vertical.dataBindings);
 });
 
 /*** Collect every event target the live configuration binds. */
