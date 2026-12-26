@@ -28,7 +28,7 @@
     "@ankhorage/navigator": "^3.16.4",
     "@ankhorage/permissions": "^0.4.25",
     "@ankhorage/projects": "^2.2.1",
-    "@ankhorage/runtime": "^6.8.20",
+    "@ankhorage/runtime": "^6.8.21",
     "@ankhorage/state-legend": "^0.2.20",
     "@ankhorage/storage": "^0.2.5",
     "@ankhorage/storage-fs": "^0.3.0",
