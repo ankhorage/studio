@@ -14,7 +14,7 @@
         "@ankhorage/projects": "^2.0.0",
         "@ankhorage/runtime": "^6.8.16",
         "@ankhorage/state-legend": "^0.2.19",
-        "@ankhorage/storage": "^0.2.4",
+        "@ankhorage/storage": "^0.2.5",
         "@ankhorage/storage-fs": "^0.3.0",
         "@ankhorage/store": "^0.2.0",
         "@ankhorage/templates": "^13.33.0",
