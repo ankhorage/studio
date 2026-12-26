@@ -96,6 +96,11 @@ test('offers property and binding controls only under Edit authority', () => {
       operation: 'mediaUrlRegister',
       reason: 'The host has not supplied the matching manifest mutation capability and context.',
     },
+    {
+      availability: 'unavailable',
+      operation: 'mediaImport',
+      reason: 'The host has not supplied the matching manifest mutation capability and context.',
+    },
   ]);
   expect(
     preview.operationActions.filter(({ availability }) => availability === 'available'),

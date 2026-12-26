@@ -24,6 +24,7 @@ import {
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import type {
+  AuthoringMediaStorageHost,
   EmbeddedTargetAuthoringState,
   EmbeddedTargetInlineEditing,
   EmbeddedTargetScope,
@@ -31,6 +32,7 @@ import type {
 } from '@/types/embeddedTargetApplication';
 import { blankRecordValues } from '@/utils/blankRecordValues';
 
+import { createAuthoringMediaStorageExecutor } from '../../application/createAuthoringMediaStorageExecutor';
 import { createTemplateManifestMutationExecutor } from '../../application/createTemplateManifestMutationExecutor';
 import { commitInlineContent } from '../../domain/commitInlineContent';
 
@@ -43,6 +45,8 @@ const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COM
 export function EmbeddedTargetRuntime({
   authoringState,
   manifest,
+  mediaStorage,
+  mediaUris,
   onManifestChange,
   onSelectionChange,
   projectId,
@@ -52,7 +56,10 @@ export function EmbeddedTargetRuntime({
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly manifest: AppManifest;
+  readonly mediaUris: Readonly<Record<string, string>>;
   readonly stateAdapter: StateAdapter | undefined;
+  /** Present only while the live draft equals the saved revision the host would extend. */
+  readonly mediaStorage?: AuthoringMediaStorageHost;
   readonly projectId?: string;
   readonly resolveMediaAsset?: RuntimeMediaAssetResolver;
   readonly revisionId?: string;
@@ -84,13 +91,13 @@ export function EmbeddedTargetRuntime({
       onCancel: () => setEditing(undefined),
       onCommit: (value) => {
         setEditing(undefined);
-        if (activeEditing === undefined) return;
+        if (activeEditing === undefined || mediaStorage?.pending.current === true) return;
         const updated = commitInlineContent(manifest, activeEditing, value);
         if (updated !== undefined && updated !== manifest) onManifestChange(updated);
       },
       selectedComponentId: authoringState.selectedComponentId,
     }),
-    [activeEditing, authoringState.selectedComponentId, manifest, onManifestChange],
+    [activeEditing, authoringState.selectedComponentId, manifest, mediaStorage, onManifestChange],
   );
   // A target-owned adapter prevents the target from falling back to Studio's inherited state.
   const stateAdapter = useMemo(createRuntimeMemoryStateAdapter, []);
@@ -113,23 +120,21 @@ export function EmbeddedTargetRuntime({
       }),
     [manifest.infra.apis],
   );
-  const authoringExecutor = useMemo(
-    () =>
-      authoringState.mode !== 'edit' || projectId === undefined || revisionId === undefined
-        ? undefined
-        : createTemplateManifestMutationExecutor({
-            manifest,
-            onManifestChange,
-            projectId,
-            revisionId,
-          }),
-    [authoringState.mode, manifest, onManifestChange, projectId, revisionId],
-  );
+  const authoringExecutor = useMemo(() => {
+    if (authoringState.mode !== 'edit' || projectId === undefined || revisionId === undefined)
+      return undefined;
+    const draft = { manifest, projectId, revisionId };
+    const baseExecutor = createTemplateManifestMutationExecutor({ ...draft, onManifestChange });
+    return mediaStorage === undefined
+      ? baseExecutor
+      : createAuthoringMediaStorageExecutor({ ...draft, ...mediaStorage, baseExecutor });
+  }, [authoringState.mode, manifest, mediaStorage, onManifestChange, projectId, revisionId]);
   const scope = useMemo<EmbeddedTargetScope>(
     () => ({
       apiExecutor,
       authoringExecutor,
       authoringOverlayAdapter,
+      canStoreMedia: mediaStorage !== undefined,
       inlineEditing,
       isolation: {
         bindingContext: blankRecordValues(inheritedConfig.bindingContext),
@@ -137,6 +142,7 @@ export function EmbeddedTargetRuntime({
         resultSlots: blankRecordValues(inheritedConfig.resultSlots),
       },
       manifest,
+      mediaUris,
       navigator: manifest.navigator,
       onSelectionChange,
       projectId,
@@ -157,6 +163,8 @@ export function EmbeddedTargetRuntime({
       inheritedConfig.resultSlots,
       inlineEditing,
       manifest,
+      mediaStorage,
+      mediaUris,
       onSelectionChange,
       projectId,
       registry,

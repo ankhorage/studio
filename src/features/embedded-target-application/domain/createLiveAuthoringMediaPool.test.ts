@@ -133,6 +133,11 @@ test('offers media registration and unused removal under Edit authority without 
     configure(true).authoringInputs.filter(({ operation }) => operation.startsWith('media')),
   ).toEqual([
     { availability: 'available', operation: 'mediaUrlRegister' },
+    {
+      availability: 'unavailable',
+      operation: 'mediaImport',
+      reason: 'The host has not supplied the matching manifest mutation capability and context.',
+    },
     { availability: 'available', name: 'unused', operation: 'mediaRemove' },
   ]);
   expect(configure(false).manifestMutationCapabilities).toEqual([]);

@@ -79,6 +79,7 @@ export function EmbeddedTargetAuthoringRoute({
     authoring.draft,
     media.mediaDraft,
     creation.screenDraft,
+    { canStoreMedia: scope.canStoreMedia, mediaUris: scope.mediaUris },
   );
   const route = configuration.routes.find(({ id }) => id === routeId);
   if (route === undefined) return <Text>{`Authoring route '${routeId}' is unavailable.`}</Text>;
