@@ -17,6 +17,7 @@
       "src/features/embedded-target-application",
       "src/features/project-updates",
       "docs/manifest-workspace-operation-contracts.md",
+      "docs/design-evidence/studio-design-system/screens (15 desktop/mobile PNG pairs)",
       "Templates PR #1669",
       "Studio #2178, #2179, #2181, #2183, #2187; ZORA #1933, #1935; Templates #1678; Projects #119; APM #318"
     ],
@@ -91,6 +92,7 @@
       "owner-api inspection: pass",
       "route and manifest inspection: pass",
       "PR-state inspection: pass",
+      "visual reference presence: pass (15 desktop/mobile PNG pairs)",
       "visual/runtime acceptance: not applicable to documentation-only work"
     ],
     "applicationGate": "not-assessable",
@@ -136,6 +138,8 @@ Use published ZORA AppShell/AppBar, Card, Button, SegmentedControl, BottomSheet,
 ## Screen specifications
 
 The complete desktop/mobile pair matrix, shell, Package Updater lifecycle contract and capability ledger are in `README.md` beside this record. Every listed surface maps to an existing Studio route or authoring tab.
+
+The linked `screens/` directory provides 15 paired PNG references: Projects, Templates, Workspace, Screens, Component picker, Inline editing, Properties, Bindings, Theme, Media, API & Admin, Revision history, Materialization, Package Updater and Project operations. They are generated design evidence only; the documented capability ledger and current owner/runtime evidence remain authoritative.
 
 ## Accessibility and validation
 

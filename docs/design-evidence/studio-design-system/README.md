@@ -59,6 +59,28 @@ Each pair uses the shared shell. “Unavailable” is explicit owner-capability 
 | API & Admin | operation table: method, path, intent, protocol plus unavailable owner-lifecycle message | grouped endpoint cards | unavailable only |
 | Project operations | Build, Operate, Process Engine, Release as existing compact operation cards | one chapter at a time | idle, loading, returned result, error |
 
+## Visual reference evidence
+
+Each linked PNG is a design reference, not a product capture or an implementation specification. The pair is reviewed together: it preserves the shared shell while showing the appropriate wide or narrow composition. The state language in the matrix above remains authoritative; a reference does not turn a visible concept into a shipped action.
+
+| View | Desktop reference | Mobile reference |
+| --- | --- | --- |
+| Projects | [Projects desktop](screens/01-projects-desktop.png) | [Projects mobile](screens/02-projects-mobile.png) |
+| Templates | [Template picker desktop](screens/03-template-picker-desktop.png) | [Template picker mobile](screens/04-template-picker-mobile.png) |
+| Editor — Edit and Preview | [Workspace desktop](screens/05-workspace-desktop.png) | [Workspace mobile](screens/06-workspace-mobile.png) |
+| Screens — List and card-pile capability state | [Screens desktop](screens/07-screens-desktop.png) | [Screens mobile](screens/08-screens-mobile.png) |
+| Component picker | [Component picker desktop](screens/09-components-desktop.png) | [Component picker mobile](screens/10-components-mobile.png) |
+| Inline editing | [Inline editing desktop](screens/11-inline-editing-desktop.png) | [Inline editing mobile](screens/12-inline-editing-mobile.png) |
+| Inspector — Properties | [Properties desktop](screens/13-properties-desktop.png) | [Properties mobile](screens/14-properties-mobile.png) |
+| Inspector — Bindings | [Bindings desktop](screens/15-bindings-desktop.png) | [Bindings mobile](screens/16-bindings-mobile.png) |
+| Inspector — Theme | [Theme desktop](screens/17-theme-desktop.png) | [Theme mobile](screens/18-theme-mobile.png) |
+| Media | [Media desktop](screens/19-media-desktop.png) | [Media mobile](screens/20-media-mobile.png) |
+| API & Admin | [API and Admin desktop](screens/21-api-admin-desktop.png) | [API and Admin mobile](screens/22-api-admin-mobile.png) |
+| Revision history | [Revision history desktop](screens/23-revision-history-desktop.png) | [Revision history mobile](screens/24-revision-history-mobile.png) |
+| Materialization | [Materialization desktop](screens/25-materialization-desktop.png) | [Materialization mobile](screens/26-materialization-mobile.png) |
+| Package Updater | [Package Updater desktop](screens/27-package-updater-desktop.png) | [Package Updater mobile](screens/28-package-updater-mobile.png) |
+| Project operations | [Operations desktop](screens/29-operations-desktop.png) | [Operations mobile](screens/30-operations-mobile.png) |
+
 ## Package Updater: exact state language
 
 | Stage | Display | Do not display |
