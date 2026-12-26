@@ -1,5 +1,5 @@
 import { usePathname } from 'expo-router';
-import { createElement } from 'react';
+import { createElement, useCallback, useState } from 'react';
 
 import { type AppManifest, type ScreenSpec } from '@ankhorage/contracts';
 import { WorkspaceNavigator, type WorkspaceNavigatorProps } from '@ankhorage/navigator/workspace';
@@ -13,15 +13,18 @@ import {
 import { useZoraTheme } from '@ankhorage/zora';
 
 import { readOpenProject } from '@/features/embedded-target-application/domain/readOpenProject';
+import type { StudioResultSlots } from '@/types/studioResultSlots';
 
 import { resolveStudioWorkspaceLoaderScreenId } from '../../domain/resolveStudioWorkspaceLoaderScreenId';
 import {
   resolveStudioWorkspaceProjectId,
   resolveStudioWorkspaceRoute,
 } from '../../domain/resolveStudioWorkspaceRoute';
+import { selectStudioProjectResults } from '../../domain/selectStudioProjectResults';
 
 import { createStudioWorkspaceRoutes } from './createStudioWorkspaceRoutes';
 import { resolveStudioWorkspacePresentation } from './resolveStudioWorkspacePresentation';
+import { StudioProjectResultsContext } from './StudioProjectResultsContext';
 import { StudioRuntimeScreenLoaderContext } from './StudioRuntimeScreenLoaderContext';
 
 /*** Bind Studio's canonical route manifest to Navigator's published workspace chrome. */
@@ -47,18 +50,53 @@ export function StudioWorkspaceRuntimeProvider() {
     screen,
     stateAdapter,
   });
-  return createElement(StudioRuntimeScreenLoaderContext, {
-    children: createElement(RuntimeRendererConfigProvider, {
-      children: createElement(StudioWorkspaceNavigation, { route }),
-      value: {
-        executeCapability,
-        resultLifecycle: loaderState.resultLifecycle,
-        resultSlots: loaderState.resultSlots,
-        stateAdapter,
-      },
+  const { resultSlots, retainProjectResults } = useRetainedProjectResults(
+    route.projectId,
+    loaderState,
+  );
+  return createElement(StudioProjectResultsContext, {
+    children: createElement(StudioRuntimeScreenLoaderContext, {
+      children: createElement(RuntimeRendererConfigProvider, {
+        children: createElement(StudioWorkspaceNavigation, { route }),
+        value: {
+          executeCapability,
+          resultLifecycle: loaderState.resultLifecycle,
+          resultSlots,
+          stateAdapter,
+        },
+      }),
+      value: loaderState.renderVersion,
     }),
-    value: loaderState.renderVersion,
+    value: retainProjectResults,
   });
+}
+
+/***
+ * Keep restored and saved project results above the routed screen, so returning to a chapter does not
+ * reopen the originally loaded revision. A new loader generation discards them.
+ */
+function useRetainedProjectResults(
+  projectId: string | undefined,
+  { renderVersion, resultSlots }: ReturnType<typeof useRuntimeScreenOperationLoaders>,
+) {
+  const [retained, setRetained] = useState<{
+    readonly renderVersion: number;
+    readonly resultSlots: StudioResultSlots;
+  }>();
+  const retainProjectResults = useCallback(
+    (routedResultSlots: StudioResultSlots | undefined) => {
+      const selected = selectStudioProjectResults(projectId, routedResultSlots);
+      if (selected !== undefined) setRetained({ renderVersion, resultSlots: selected });
+    },
+    [projectId, renderVersion],
+  );
+  return {
+    resultSlots:
+      retained?.renderVersion === renderVersion
+        ? { ...resultSlots, ...retained.resultSlots }
+        : resultSlots,
+    retainProjectResults,
+  };
 }
 
 /*** Render the published Navigator only after the active project's canonical loader has succeeded. */
