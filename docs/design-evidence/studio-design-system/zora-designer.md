@@ -41,9 +41,9 @@
   },
   "derivation": {
     "provenance": [
-      "owner-api inspection completed with @ankhorage/zora 36.7.2, Contracts 31.3.0 and Color Theory 0.5.0",
+      "owner-api inspection ran against the locked Studio dependency graph before the consolidated render pass",
       "Studio manifest uses developer_tools, analogous harmony, #5B21E6 light and #C4A7E7 dark",
-      "Templates #1669 supplied the approved visual-quality reference"
+      "Approved Social Media Manager design references supplied the visual-quality reference"
     ],
     "diagnostics": [],
     "assumptions": [
@@ -59,7 +59,7 @@
   },
   "tokens": {
     "authority": "Owner-computed Surface themes; no copied token inventory.",
-    "sharedShell": "64px desktop app bar, 56px mobile app bar, 240px screen tools, fluid canvas, 300px inspector, 16px mobile gutters."
+    "sharedShell": "76px desktop app bar, 72px mobile app bar, 240px screen tools, fluid canvas, 300px inspector, 16px mobile gutters."
   },
   "components": {
     "recipeDecisions": {
@@ -93,7 +93,7 @@
       "route and manifest inspection: pass",
       "PR-state inspection: pass",
       "visual reference presence: pass (15 desktop/mobile PNG pairs)",
-      "final visual consistency review: pass (all 30 original PNGs, all desktop/mobile pairs, editor sequence, full system, and merged Social Media Manager reference)",
+      "consolidated visual review: pass (30 redrawn PNGs, all desktop/mobile pairs, editor sequence, full system, and approved Social Media Manager reference)",
       "visual/runtime acceptance: not applicable to documentation-only work"
     ],
     "applicationGate": "not-assessable",

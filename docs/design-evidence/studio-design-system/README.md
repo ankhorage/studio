@@ -20,7 +20,7 @@ Studio metadata owns the brand seed: **Ankhorage Studio**, light `#5B21E6`, dark
 
 | Region | Desktop (>=1024) | Mobile (<1024) |
 | --- | --- | --- |
-| App bar | 72px; `/\\` mark, breadcrumb/current project, Edit/Preview, contextual utilities | 56px; `/\\` mark/name, current project/screen, Edit/Preview when open |
+| App bar | 76px; `/\\` mark, breadcrumb/current project, Edit/Preview, contextual utilities | 72px; `/\\` mark/name, current project/screen, Edit/Preview when open |
 | Root navigation | One fixed rail: Projects and Templates. Project chapters appear only after a project opens. | One compact root navigation: Projects and Templates. Project chapters are contextual. |
 | Editor | Three columns: screen tools 240px, live canvas fluid, inspector 300px. | Canvas primary; one existing tool strip opens the 80% bottom sheet. |
 | Surface | Dark-violet navigation, bright ivory/lavender work surfaces, 12–18px radii, low elevation, semantic 1px borders. | Same roles, 16px gutters, full-width cards; bottom-sheet tools use one stable elevated surface. |
@@ -81,11 +81,11 @@ Each linked PNG is a design reference, not a product capture or an implementatio
 | Package Updater | [Package Updater desktop](screens/27-package-updater-desktop.png) | [Package Updater mobile](screens/28-package-updater-mobile.png) |
 | Project operations | [Operations desktop](screens/29-operations-desktop.png) | [Operations mobile](screens/30-operations-mobile.png) |
 
-## Verified visual consistency
+## Consolidated visual review
 
-The final visual review covered every original PNG in the 15 desktop/mobile pairs, every pair side by side, the complete editor sequence, and the complete 30-screen set as one product system. Each pair uses the same `/\\` mark and **Ankhorage Studio** wordmark, violet/ivory surface roles, compact type scale, line-icon language, project/revision context, and explicit capability-state treatment. The comparison against the merged Social Media Manager reference confirms the shared quality bar for information density, editorial cards, hierarchy, icon rhythm, and responsive composition; its Calendar, Analytics, and Team navigation remains deliberately absent from Studio.
+All 30 PNG references were redrawn in this revision and reviewed as 15 adjacent desktop/mobile pairs. The review checks the shared `/\\` mark and **Ankhorage Studio** wordmark, violet/ivory surface roles, compact type scale, line-icon language, Aurora Launch/r3 content continuity, and explicit capability-state treatment. It also checks the editor sequence as one workflow: desktop preserves screen navigation, canvas and inspector; mobile preserves the same canvas context with tool-sheet content rather than changing application shells.
 
-This review assesses visible design evidence only. Runtime behaviour, semantic accessibility, responsive implementation, and owner-result states remain outside the evidence and require their own implementation verification.
+The approved Social Media Manager reference was used as a quality comparison for density, card hierarchy, spacing rhythm, and responsive composition only. Its Calendar, Analytics, and Team navigation is intentionally absent. This is visible design-evidence review, not a claim of runtime behaviour, semantic accessibility, responsive implementation, or owner-returned execution outcomes.
 
 ## Package Updater: exact state language
 
