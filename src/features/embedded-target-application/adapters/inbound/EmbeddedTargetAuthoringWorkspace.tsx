@@ -27,7 +27,7 @@ import { EmbeddedTargetAuthoringTabs } from './EmbeddedTargetAuthoringTabs';
 
 const SHEET_HEIGHT_RATIO = 0.8;
 const SCREEN_TABS = ['screens', 'screen-detail'] as const;
-const INSPECTOR_TABS = ['properties', 'bindings', 'theme', 'media'] as const;
+const INSPECTOR_TABS = ['properties', 'bindings', 'theme', 'media', 'api-admin'] as const;
 const ALL_TABS = [...SCREEN_TABS, ...INSPECTOR_TABS];
 const INITIAL_TOOLS: EmbeddedTargetAuthoringToolState = {
   focus: 'screens',
