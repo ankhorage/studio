@@ -15,6 +15,11 @@ test('keeps the other panel on its own tab', () => {
     focus: 'inspector',
     inspectorTab: 'media',
   });
+  expect(selectAuthoringTab(state, 'api-admin')).toEqual({
+    ...state,
+    focus: 'inspector',
+    inspectorTab: 'api-admin',
+  });
   expect(selectAuthoringTab(state, 'screen-detail')).toEqual({
     ...state,
     screensTab: 'screen-detail',

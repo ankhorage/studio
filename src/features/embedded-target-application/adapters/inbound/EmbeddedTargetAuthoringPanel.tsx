@@ -9,6 +9,7 @@ import type {
   EmbeddedTargetScope,
 } from '@/types/embeddedTargetApplication';
 
+import { EmbeddedTargetApiAdminPresentation } from './EmbeddedTargetApiAdminPresentation';
 import { EmbeddedTargetAuthoringRoute } from './EmbeddedTargetAuthoringRoute';
 import { EmbeddedTargetAuthoringTabs } from './EmbeddedTargetAuthoringTabs';
 
@@ -48,7 +49,10 @@ export function EmbeddedTargetAuthoringPanel({
   return (
     <View flex={1} minHeight={0}>
       <EmbeddedTargetAuthoringTabs active={tab} tabs={tabs} onSelect={onSelectTab} />
-      {offered.length > 1 ? (
+      {tab === 'api-admin' ? (
+        <EmbeddedTargetApiAdminPresentation manifest={scope.manifest} />
+      ) : null}
+      {tab === 'api-admin' || offered.length <= 1 ? null : (
         <View>
           <ScrollView horizontal accessibilityLabel="Theme sections">
             <View direction="row" gap="xs" p="xs">
@@ -65,8 +69,8 @@ export function EmbeddedTargetAuthoringPanel({
             </View>
           </ScrollView>
         </View>
-      ) : null}
-      {active === undefined ? (
+      )}
+      {tab === 'api-admin' ? null : active === undefined ? (
         <View p="s">
           <Text>{EMPTY_TAB_HINTS.get(tab)}</Text>
         </View>

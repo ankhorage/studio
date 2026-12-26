@@ -4,6 +4,7 @@ import { ScrollView, View } from '@ankhorage/zora/view';
 import type { EmbeddedTargetAuthoringTab } from '@/types/embeddedTargetApplication';
 
 const TAB_LABELS = new Map<EmbeddedTargetAuthoringTab, string>([
+  ['api-admin', 'API and admin'],
   ['bindings', 'Bindings'],
   ['media', 'Media'],
   ['properties', 'Properties'],

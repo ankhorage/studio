@@ -27,7 +27,7 @@ export interface EmbeddedTargetNavigation {
 
 /** Studio tool tabs, grouped by the side of the canvas that presents them on wide layouts. */
 export type EmbeddedTargetAuthoringTab =
-  'bindings' | 'media' | 'properties' | 'screen-detail' | 'screens' | 'theme';
+  'api-admin' | 'bindings' | 'media' | 'properties' | 'screen-detail' | 'screens' | 'theme';
 
 /** One published authoring route that a Studio tool tab can present with host-known values. */
 export interface EmbeddedTargetAuthoringSurface {
@@ -45,7 +45,7 @@ export type EmbeddedTargetAuthoringRouteParameters = Readonly<
 /** Studio-owned tool presentation state. It never drives the target application's Navigator. */
 export interface EmbeddedTargetAuthoringToolState {
   readonly focus: 'inspector' | 'screens';
-  readonly inspectorTab: 'bindings' | 'media' | 'properties' | 'theme';
+  readonly inspectorTab: 'api-admin' | 'bindings' | 'media' | 'properties' | 'theme';
   readonly screensTab: 'screen-detail' | 'screens';
   readonly sheetOpen: boolean;
   readonly screenId?: string;
