@@ -1,0 +1,164 @@
+---
+{
+  "schema": "zora-designer/v1",
+  "documentKind": "configuration",
+  "status": "resolved-with-gaps",
+  "language": "en",
+  "source": {
+    "mode": "screens",
+    "inputs": [
+      "Unify all existing Ankhorage Studio desktop and mobile design references without functional implementation.",
+      "Use Templates PR #1669 as a visual-quality reference only.",
+      "Represent only existing Studio routes, released owner capabilities, and verified PR state."
+    ],
+    "evidence": [
+      "src/ankh.manifest.ts",
+      "src/app",
+      "src/features/embedded-target-application",
+      "src/features/project-updates",
+      "docs/manifest-workspace-operation-contracts.md",
+      "Templates PR #1669",
+      "Studio #2178, #2179, #2181, #2183, #2187; ZORA #1933, #1935; Templates #1678; Projects #119; APM #318"
+    ],
+    "limitations": [
+      "This is design documentation, not a runtime manifest or implementation.",
+      "No released standalone Ankhorage logo asset was exposed by the inspected package surface; App Shell/Navigator remains the only allowed logo source.",
+      "Open pull requests are capability gaps, not released behaviour."
+    ]
+  },
+  "config": {
+    "category": { "value": "developer_tools", "origin": "project" },
+    "intent": { "value": "author local project workspaces through existing Projects, Templates, Runtime and ZORA boundaries", "origin": "project" },
+    "platform": { "value": "responsive desktop and mobile", "origin": "user" },
+    "viewport": { "value": { "desktop": "1440x960 minimum", "mobile": "390x844 minimum" }, "origin": "derived" },
+    "themeCoverage": { "value": "light and dark owner themes", "origin": "project" },
+    "primaryColor": { "value": { "light": "#5B21E6", "dark": "#C4A7E7" }, "origin": "project" },
+    "harmony": { "value": "analogous", "origin": "project" },
+    "tonePair": { "value": "owner-computed at composition time", "origin": "derived" },
+    "typography": { "value": "compact sans hierarchy with monospace limited to technical identifiers", "origin": "derived" },
+    "navigator": { "value": "existing Projects/Templates root navigation plus contextual open-project chapters", "origin": "project" }
+  },
+  "derivation": {
+    "provenance": [
+      "owner-api inspection completed with @ankhorage/zora 36.7.2, Contracts 31.3.0 and Color Theory 0.5.0",
+      "Studio manifest uses developer_tools, analogous harmony, #5B21E6 light and #C4A7E7 dark",
+      "Templates #1669 supplied the approved visual-quality reference"
+    ],
+    "diagnostics": [],
+    "assumptions": [
+      "The existing App Shell/Navigator owns released Ankhorage brand media.",
+      "A reference cannot claim an owner result that has not been returned."
+    ],
+    "unsupported": [
+      "Studio does not own API/admin authorization or lifecycle descriptors.",
+      "Native inline text editing parity requires ZORA support.",
+      "Media assignment, accepted-only picker placement, opaque card pile, and runtime labelled read-only values depend on open owner PRs."
+    ],
+    "ownerRuntimeDrift": []
+  },
+  "tokens": {
+    "authority": "Owner-computed Surface themes; no copied token inventory.",
+    "sharedShell": "64px desktop app bar, 56px mobile app bar, 240px screen tools, fluid canvas, 300px inspector, 16px mobile gutters."
+  },
+  "components": {
+    "recipeDecisions": {
+      "workspace": "existing AppShell and contextual navigation",
+      "editor": "existing BottomSheet, SegmentedControl, ScrollView and live target canvas",
+      "screenBrowser": "existing vertical-list or card-pile presentation",
+      "packageUpdater": "existing Card, Button, TextInput and owner-result evidence"
+    },
+    "stateRequirements": [
+      "Loading, empty, unavailable, error, selected and returned-owner-result states are explicit.",
+      "No reference creates actions, permissions, metrics or success states absent from owner results.",
+      "Desktop preserves three editor columns and mobile uses the existing bottom-sheet tool model.",
+      "Status has text and a non-colour cue."
+    ]
+  },
+  "screens": [
+    { "id": "projects", "desktop": "dense list and empty detail surface", "mobile": "compact project cards", "purpose": "Open a real project and show its actual revision." },
+    { "id": "templates", "desktop": "catalogue and selected artifact preview", "mobile": "ContentRail catalogue", "purpose": "Choose a published template without fabricated search or media." },
+    { "id": "editor", "desktop": "three-column editor", "mobile": "canvas plus tool sheet", "purpose": "Edit or preview through existing mode authority." },
+    { "id": "authoring-tools", "desktop": "Screens, Properties, Bindings, Theme, Media and API/admin", "mobile": "same tabs in sheet", "purpose": "Expose current surfaces and gaps." },
+    { "id": "revision-materialization", "desktop": "immutable revision evidence and consequence-separated actions", "mobile": "revision cards/detail sheet", "purpose": "Preview, compare, restore and materialize exact revisions." },
+    { "id": "package-updater", "desktop": "ordered evidence cards", "mobile": "ordered single-column evidence cards", "purpose": "Inspect, review, apply, verify and resume only from actual APM state." },
+    { "id": "api-admin-and-operations", "desktop": "declared operation table and project chapters", "mobile": "endpoint and operation cards", "purpose": "Show declared APIs and existing operations without inventing administration authority." }
+  ],
+  "assets": { "bundlePath": null, "status": "not-applicable", "entries": [] },
+  "validation": {
+    "scope": "configuration",
+    "status": "pass-with-gaps",
+    "gates": [
+      "owner-api inspection: pass",
+      "route and manifest inspection: pass",
+      "PR-state inspection: pass",
+      "visual/runtime acceptance: not applicable to documentation-only work"
+    ],
+    "applicationGate": "not-assessable",
+    "ownerRuntimeDrift": [],
+    "blockers": [
+      "Owner design approval before functional implementation.",
+      "Open owner PRs must merge and be consumed before their capability is represented as available."
+    ]
+  },
+  "openDecisions": [
+    "Owner design approval.",
+    "Whether a released Ankhorage brand asset should be exposed outside the existing App Shell/Navigator boundary."
+  ]
+}
+---
+
+# ZORA Designer
+
+## Design direction
+
+Ankhorage Studio is a precise, high-density authoring environment: quiet violet brand foundations, neutral work surfaces, deliberate grouping and technical evidence without dashboard theatre. It adopts the visual maturity of the approved Social Media Manager references—editorial cards, typography, surface discipline, icon grammar and responsive rhythm—without borrowing their business navigation or workflow.
+
+## Resolved decisions and origins
+
+Category, name, colour seeds, harmony and root routes come from Studio. Responsive coverage and design-only scope come from the request. The three-column editor and mobile bottom-sheet composition come from the existing authoring workspace. State language derives only from current owner capability and PR evidence.
+
+## Color system
+
+Use owner-computed Surface tokens. Light starts from `#5B21E6`; dark starts from `#C4A7E7`; neither is an inversion. Violet denotes selection and primary intent, not health. Owner-returned status determines semantic colour, accompanied by text and a non-colour cue.
+
+## Typography
+
+Use a compact sans hierarchy. Technical strings—revision IDs, paths, versions and APM operation IDs—use restrained monospace. Canvas typography belongs to the target application. Inline web editing follows rendered type after Studio #2178; native parity remains an owner gap.
+
+## Layout, shape, elevation, and motion
+
+Desktop has one app bar, one root rail and one 240px / fluid / 300px editor layout. Mobile keeps the canvas primary and existing tools in the supported bottom sheet. Cards use low elevation, quiet borders and 12px radii. Motion expresses opening, selection and owner-reported async activity; no non-existent progress is animated.
+
+## Component and interaction states
+
+Use published ZORA AppShell/AppBar, Card, Button, SegmentedControl, BottomSheet, ScrollView, ContentRail, MasterDetail, EmptyState, Skeleton, DataTable and authoring elements where metadata supports them. Unsupported surfaces remain explicit. API/admin is unavailable information, not invented administration controls.
+
+## Screen specifications
+
+The complete desktop/mobile pair matrix, shell, Package Updater lifecycle contract and capability ledger are in `README.md` beside this record. Every listed surface maps to an existing Studio route or authoring tab.
+
+## Accessibility and validation
+
+The reference requires headings, visible labels, 44px mobile targets, focus/selected/disabled/loading/error states, readable metadata, non-colour status cues and preserved exits. It is not runtime, assistive-tech, text-scaling or responsive-rendering proof.
+
+## Audit summary
+
+Not an audit: this is a configuration/design-reference record.
+
+## Findings and remediation
+
+The system consolidates fragmented recognition and authoring evidence without adding product behaviour. Open owner work stays a gap, not a Studio-local workaround.
+
+## Risks needing verification
+
+Actual brand-asset delivery, visual implementation, responsive rendering, accessibility behaviour and owner-result states need evidence after design approval.
+
+## Not assessable
+
+Runtime behaviour, API authorization, arbitrary project update output and open owner PR behaviour are not assessable here.
+
+## Open decisions
+
+Owner design approval is required before any functional implementation.
+
+## User notes

@@ -1,0 +1,90 @@
+# Ankhorage Studio design-reference system
+
+## Scope and authority
+
+This is the single responsive visual direction for the existing Ankhorage Studio workspace. It supersedes isolated Projects and Template Picker recognition notes in `docs/design-evidence/studio-1682/` as the product-level reference; those reports remain historical evidence.
+
+The reference is design documentation only. It changes no manifest, routes, bindings, permissions, package behaviour, or materialization. `zora-designer.md` beside this document is the deterministic decision record.
+
+| Evidence | Design use | Never infer |
+| --- | --- | --- |
+| Studio `main` (`3b252952`) | existing routes, themes, editor topology, package updater state | routes or actions |
+| ZORA 36.7.2 owner inspection | supported components, navigator kinds, themes, diagnostics | local substitutes for owner components |
+| Templates PR #1669 | information density, lavender surface quality, type rhythm, icon language, responsive composition | Social Media Manager navigation or workflows |
+| Studio #2178/#2181/#2187, Projects #119, APM #318 | merged behaviour that may be shown | unverified acceptance |
+| Studio #2179/#2183, ZORA #1933/#1935, Templates #1678 | explicit capability gaps | shipped functionality |
+
+Studio metadata owns the brand seed: **Ankhorage Studio**, light `#5B21E6`, dark `#C4A7E7`, analogous harmony. Use the released Ankhorage mark/wordmark supplied by the App Shell/Navigator brand boundary. Never redraw or substitute the mark. When that released asset is unavailable at a delivery surface, show the text name **Ankhorage Studio**, not an invented logo.
+
+## One shared shell
+
+| Region | Desktop (>=1024) | Mobile (<1024) |
+| --- | --- | --- |
+| App bar | 64px; released mark, breadcrumb/current project, Edit/Preview, contextual utilities | 56px; mark/name, current project/screen, Edit/Preview when open |
+| Root navigation | One fixed rail: Projects and Templates. Project chapters appear only after a project opens. | One compact root navigation: Projects and Templates. Project chapters are contextual. |
+| Editor | Three columns: screen tools 240px, live canvas fluid, inspector 300px. | Canvas primary; one existing tool strip opens the 80% bottom sheet. |
+| Surface | Quiet neutral/lavender foundation, 12px radius, low elevation, semantic 1px borders. | Same roles, 16px gutters, full-width cards; top radius only on sheets. |
+| Typography | One compact sans hierarchy: h1 36/44, h2 20/28, body 16/24, metadata 13/18. Monospace only for IDs, paths, versions and operation IDs. | h1 32/40; same body and metadata roles, never tiny status text. |
+| Icons | One released ZORA icon family; 20px tools/nav, 16px metadata. | Same icon/label pairs; selected items have labels, not colour alone. |
+
+Brand violet means selection or primary intent only. Status uses text plus icon/shape and semantic tone: neutral for unavailable/unknown, blue for inspectable, amber for review required, green only for owner-reported verified success, red only for owner-reported failure. Do not show invented percentages, progress, permissions, or success.
+
+## Route continuity
+
+`/` remains Projects and Templates remains the existing catalogue route. The only contextual project chapters are editor/root, Build, Operate, Process Engine and Release. This system adds no dashboard, settings, activity feed, command palette, notification centre, global search, or competing mobile navigation.
+
+A selected project remains visible across rail, app bar and project chapters. On mobile, the contextual chapter chooser belongs in the compact navigation/sheet and returns using platform back. Revision canvas mode shows the existing **Back to current** action; it is not a permanent route.
+
+## Desktop and mobile reference pairs
+
+Each pair uses the shared shell. “Unavailable” is explicit owner-capability information, not a disabled control pretending an action exists.
+
+| Reference | Desktop | Mobile | Required states |
+| --- | --- | --- | --- |
+| Projects | dense project list with revision ID, updated metadata, open action and empty detail surface | compact cards with the same metadata and open action | loading, empty, selected, project-not-found |
+| Templates | catalogue plus selected published-artifact preview | one-card-at-a-time existing ContentRail | loading, no templates, selected preview, failure |
+| Editor — Edit | three-column editor; selected live-canvas node and Properties inspector | canvas plus tool strip and Properties sheet | no selection, selected node, unavailable surface |
+| Editor — Preview | same canvas framing without authoring selection affordance; sole Edit/Preview mode segment | same mode segment, canvas fills body | preview, return-from-revision |
+| Screens — List | title, route and selected marker; local List/Cards segment | vertical list in sheet | empty, selected, unavailable browser |
+| Screens — Card pile | ZORA card-pile only; opaque/clipped pile remains pending ZORA #1933 | sheet presentation, not an invented carousel | pending owner fix, selected card |
+| Inspector — Properties | grouped label/value fields; mutable and read-only values visibly distinct | one section at a time in sheet | selected, no selection, read-only pending ZORA #1935 |
+| Inspector — Bindings | property-to-declared-source rows; no synthetic binding chooser | same groups in one column | no bindings, selected binding, no node |
+| Inspector — Theme | actual theme surfaces and active-surface selector | existing horizontal section strip | available surfaces, unavailable authoring |
+| Inline editing | live type scale; subtle edit boundary; Escape/blur/submit stated | same text-first treatment | active, committed, cancelled, native limitation |
+| Component picker | search and insertion cards only for Templates-accepted placement | search then accepted cards in sheet | no target, no accepted component, pending Studio #2183 |
+| Media | existing pool/stored revision media with source/provenance | sheet list with thumbnail, type, use context | unavailable, persistence feedback, assignment pending Templates #1678 |
+| Revision history | immutable timeline/list; Preview, Compare, Restore, Materialize separated by consequence | revision cards/detail sheet, visible Back to current | loading, selected, preview, compare, restore success/error |
+| Materialization | exact revision identity and directory evidence only when returned | same evidence in detail card | not materialized, owner-reported progress, success/failure, legacy needs materialization |
+| Package Updater | ordered evidence cards: Inspect → Review → Apply → Verify / Resume recovery | same ordered cards, one relevant next primary action | unknown, inspected, blocker plan, reviewed executable plan, execution, recovery, verification |
+| API & Admin | operation table: method, path, intent, protocol plus unavailable owner-lifecycle message | grouped endpoint cards | unavailable only |
+| Project operations | Build, Operate, Process Engine, Release as existing compact operation cards | one chapter at a time | idle, loading, returned result, error |
+
+## Package Updater: exact state language
+
+| Stage | Display | Do not display |
+| --- | --- | --- |
+| Inspect | “Inspect updates” plus returned inventory/status. Show package names and installed/offered versions only when the result supplies them. | update counts, compatibility grades, percentage progress |
+| Review | returned plan ID, actions, blockers and exact package/version changes. “Confirm plan review” is local acknowledgement. | invented plan, risk score or approval |
+| Apply | enabled only after a returned complete blocker-free plan was reviewed. Explicit permission toggles begin “not allowed”. | prechecked owner-code, lifecycle-script, external-effects permission; auto-apply |
+| Verify | operation ID and returned verification evidence. | Verified before owner output says so |
+| Recovery | “Resume recovery” only with operation ID; it continues an operation. | rollback, reset, recovery-success claim |
+
+Known evidence may be shown as release facts, never as a generated project plan: Projects `^2.3.0` declares Bun and emits `bun.lock`; Studio uses APM `^0.8.96`; APM #318 excludes large `ankh.config.json` from dependency evidence. Materialization requires Bun and registry access; it does not imply an update was applied.
+
+## Capability ledger
+
+| Capability | Reference treatment | Basis |
+| --- | --- | --- |
+| Web inline typography | available | Studio #2178 merged |
+| Revision return/restored-project continuity | available | Studio #2181 merged |
+| Repeat materialization and update planning basis | available | Studio #2187, Projects #119, APM #318 merged |
+| Inspector tab retained after save | pending, never promised | Studio #2179 open |
+| Accepted-only component insertion | pending / current empty state | Studio #2183 open |
+| Opaque clipped card pile | explicit gap, no completed pile claim | ZORA #1933 open |
+| Labelled read-only value runtime | explicit pending support | ZORA #1935 draft |
+| Image media assignment | browsing/storage only; assignment pending | Templates #1678 draft |
+| API/admin lifecycle | unavailable information surface | Studio declares operations, not authorization/lifecycle descriptors |
+
+## Review gate
+
+Design approval should check every pair against one shell: released brand source, one navigation model, desktop three-column editor, mobile sheet-only tools, actual route continuity, shared type/icon system, legible high density, explicit empty/loading/error states, and no unsupported interaction treated as real. These references are not runtime, responsive-rendering, or accessibility acceptance evidence.
