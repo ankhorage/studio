@@ -1886,6 +1886,10 @@ const manifest: AppManifest = {
                 },
                 children: [
                   {
+                    id: 'studio-revision-return',
+                    type: 'StudioRevisionReturn',
+                  },
+                  {
                     id: 'workspace-authoring-mode',
                     type: 'StudioAuthoringMode',
                   },
@@ -3258,6 +3262,28 @@ const manifest: AppManifest = {
                 },
               },
               result: 'openProject',
+            },
+          },
+          {
+            when: {
+              source: {
+                capability: 'api.studio-workspace.projects.restore',
+                result: 'restoredProject',
+              },
+              operator: 'exists',
+            },
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.projectToolsOpen',
+                },
+                value: {
+                  kind: 'literal',
+                  value: false,
+                },
+              },
             },
           },
         ],
