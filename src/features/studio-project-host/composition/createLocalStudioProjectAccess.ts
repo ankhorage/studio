@@ -1,8 +1,10 @@
-import { mkdir, stat } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { ProjectRepository } from '@ankhorage/projects';
 
+import { createRevisionMaterializer } from '../adapters/createRevisionMaterializer';
+import { resolveCurrentRevisionDirectoryAsync } from '../adapters/resolveCurrentRevisionDirectoryAsync';
 import type {
   StudioAccessResult,
   StudioProjectAccess,
@@ -26,22 +28,20 @@ export function createLocalStudioProjectAccess(
     authorizeAsync: () => allow(grant),
     authorizeMaterializationAsync: () => allow(true as const),
     allocateWorkspaceAsync: async (projectId) => {
-      const targetDirectory = join(input.materializedDirectory, projectId);
-      await mkdir(targetDirectory, { mode: 0o700 });
-      return { ok: true, value: targetDirectory };
+      const projectDirectory = join(input.materializedDirectory, projectId);
+      await mkdir(projectDirectory, { recursive: true, mode: 0o700 });
+      return { ok: true, value: projectDirectory };
     },
     resolveMaterializedProjectRootAsync: async (projectId) => {
-      const targetDirectory = join(input.materializedDirectory, projectId);
-      try {
-        const packageManifest = await stat(join(targetDirectory, 'package.json'));
-        return packageManifest.isFile()
-          ? { ok: true, value: targetDirectory }
-          : { ok: false, denial: unavailableMaterialization };
-      } catch {
-        return { ok: false, denial: unavailableMaterialization };
-      }
+      const directory = await resolveCurrentRevisionDirectoryAsync(
+        join(input.materializedDirectory, projectId),
+      );
+      return directory === undefined
+        ? { ok: false, denial: unavailableMaterialization }
+        : { ok: true, value: directory };
     },
-    createMaterializer: createStudioProjectMaterializer,
+    createMaterializer: (projectDirectory) =>
+      createRevisionMaterializer(projectDirectory, createStudioProjectMaterializer),
   };
   return { beginAsync: () => allow(session) };
 }

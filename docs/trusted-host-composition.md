@@ -4,7 +4,10 @@ The Studio API handlers (`src/features/studio-project-host`) are the same for lo
 operation. Only the injected access composition differs.
 
 - **Local** (`createLocalStudioProjectAccess`, used by `src/server.ts`) keeps the loopback-only
-  workspace: one local repository and per-project directories under `.studio-data`.
+  workspace: one local repository and per-project directories under `.studio-data`. Each immutable
+  revision is materialized into its own directory and published only when complete. Materializing an
+  existing revision selects it again unchanged; nothing is deleted. Project updates run against the
+  most recently materialized revision.
 - **Online** (`createCloudStudioProjectAccess`) requires every capability below. A missing capability
   throws at composition time; it never falls back to local authorization or persistence.
 
