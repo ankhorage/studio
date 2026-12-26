@@ -23,7 +23,7 @@
     ],
     "limitations": [
       "This is design documentation, not a runtime manifest or implementation.",
-      "No released standalone Ankhorage logo asset was exposed by the inspected package surface; App Shell/Navigator remains the only allowed logo source.",
+      "The references use the user-directed provisional geometric /\\ symbol; it is design evidence, not a released runtime asset.",
       "Open pull requests are capability gaps, not released behaviour."
     ]
   },
@@ -47,7 +47,7 @@
     ],
     "diagnostics": [],
     "assumptions": [
-      "The existing App Shell/Navigator owns released Ankhorage brand media.",
+      "The user-directed provisional geometric /\\ mark is consistent across the design-reference series.",
       "A reference cannot claim an owner result that has not been returned."
     ],
     "unsupported": [
@@ -102,10 +102,7 @@
       "Open owner PRs must merge and be consumed before their capability is represented as available."
     ]
   },
-  "openDecisions": [
-    "Owner design approval.",
-    "Whether a released Ankhorage brand asset should be exposed outside the existing App Shell/Navigator boundary."
-  ]
+  "openDecisions": ["Owner design approval."]
 }
 ---
 
@@ -113,15 +110,15 @@
 
 ## Design direction
 
-Ankhorage Studio is a precise, high-density authoring environment: quiet violet brand foundations, neutral work surfaces, deliberate grouping and technical evidence without dashboard theatre. It adopts the visual maturity of the approved Social Media Manager references—editorial cards, typography, surface discipline, icon grammar and responsive rhythm—without borrowing their business navigation or workflow.
+Ankhorage Studio is a precise, high-density authoring environment: dark-violet navigation, bright ivory/lavender work surfaces, deliberate grouping and technical evidence without dashboard theatre. It adopts the visual maturity of the approved Social Media Manager references—editorial cards, typography, surface discipline, icon grammar and responsive rhythm—without borrowing their business navigation or workflow.
 
 ## Resolved decisions and origins
 
-Category, name, colour seeds, harmony and root routes come from Studio. Responsive coverage and design-only scope come from the request. The three-column editor and mobile bottom-sheet composition come from the existing authoring workspace. State language derives only from current owner capability and PR evidence.
+Category, name, colour seeds, harmony and root routes come from Studio. Responsive coverage, the `/\\` provisional mark, and design-only scope come from the request. The three-column editor and mobile bottom-sheet composition come from the existing authoring workspace. State language derives only from current owner capability and PR evidence.
 
 ## Color system
 
-Use owner-computed Surface tokens. Light starts from `#5B21E6`; dark starts from `#C4A7E7`; neither is an inversion. Violet denotes selection and primary intent, not health. Owner-returned status determines semantic colour, accompanied by text and a non-colour cue.
+Use owner-computed Surface tokens. Light starts from `#5B21E6`; dark starts from `#C4A7E7`; neither is an inversion. Violet denotes selection and primary intent, not health. Owner-returned status determines semantic colour, accompanied by text and a non-colour cue. Every reference uses the same geometric `/\\` mark and **Ankhorage Studio** wordmark; no Ankh sign, anchor, diamond, or alternate logo is permitted.
 
 ## Typography
 

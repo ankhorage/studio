@@ -14,18 +14,18 @@ The reference is design documentation only. It changes no manifest, routes, bind
 | Studio #2178/#2181/#2187, Projects #119, APM #318 | merged behaviour that may be shown | unverified acceptance |
 | Studio #2179/#2183, ZORA #1933/#1935, Templates #1678 | explicit capability gaps | shipped functionality |
 
-Studio metadata owns the brand seed: **Ankhorage Studio**, light `#5B21E6`, dark `#C4A7E7`, analogous harmony. Use the released Ankhorage mark/wordmark supplied by the App Shell/Navigator brand boundary. Never redraw or substitute the mark. When that released asset is unavailable at a delivery surface, show the text name **Ankhorage Studio**, not an invented logo.
+Studio metadata owns the brand seed: **Ankhorage Studio**, light `#5B21E6`, dark `#C4A7E7`, analogous harmony. Every reference uses the same provisional geometric `/\\` symbol beside the wordmark **Ankhorage Studio**. It is never substituted with an Ankh sign, anchor, diamond, or alternative logo.
 
 ## One shared shell
 
 | Region | Desktop (>=1024) | Mobile (<1024) |
 | --- | --- | --- |
-| App bar | 64px; released mark, breadcrumb/current project, Edit/Preview, contextual utilities | 56px; mark/name, current project/screen, Edit/Preview when open |
+| App bar | 72px; `/\\` mark, breadcrumb/current project, Edit/Preview, contextual utilities | 56px; `/\\` mark/name, current project/screen, Edit/Preview when open |
 | Root navigation | One fixed rail: Projects and Templates. Project chapters appear only after a project opens. | One compact root navigation: Projects and Templates. Project chapters are contextual. |
 | Editor | Three columns: screen tools 240px, live canvas fluid, inspector 300px. | Canvas primary; one existing tool strip opens the 80% bottom sheet. |
-| Surface | Quiet neutral/lavender foundation, 12px radius, low elevation, semantic 1px borders. | Same roles, 16px gutters, full-width cards; top radius only on sheets. |
+| Surface | Dark-violet navigation, bright ivory/lavender work surfaces, 12–18px radii, low elevation, semantic 1px borders. | Same roles, 16px gutters, full-width cards; bottom-sheet tools use one stable elevated surface. |
 | Typography | One compact sans hierarchy: h1 36/44, h2 20/28, body 16/24, metadata 13/18. Monospace only for IDs, paths, versions and operation IDs. | h1 32/40; same body and metadata roles, never tiny status text. |
-| Icons | One released ZORA icon family; 20px tools/nav, 16px metadata. | Same icon/label pairs; selected items have labels, not colour alone. |
+| Icons | One geometric line-icon family; 20px tools/nav, 16px metadata. | Same icon/label pairs; selected items have labels, not colour alone. |
 
 Brand violet means selection or primary intent only. Status uses text plus icon/shape and semantic tone: neutral for unavailable/unknown, blue for inspectable, amber for review required, green only for owner-reported verified success, red only for owner-reported failure. Do not show invented percentages, progress, permissions, or success.
 
@@ -109,4 +109,4 @@ Known evidence may be shown as release facts, never as a generated project plan:
 
 ## Review gate
 
-Design approval should check every pair against one shell: released brand source, one navigation model, desktop three-column editor, mobile sheet-only tools, actual route continuity, shared type/icon system, legible high density, explicit empty/loading/error states, and no unsupported interaction treated as real. These references are not runtime, responsive-rendering, or accessibility acceptance evidence.
+Design approval should check every pair against one shell: the exact `/\\` mark and **Ankhorage Studio** wordmark, one navigation model, desktop three-column editor, mobile sheet-only tools, actual route continuity, shared type/icon system, legible high density, explicit empty/loading/error states, and no unsupported interaction treated as real. These references are not runtime, responsive-rendering, or accessibility acceptance evidence.
