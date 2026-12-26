@@ -38,6 +38,11 @@ const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
     type: 'StudioAuthoringMode',
   },
   {
+    exportName: 'StudioRevisionReturn',
+    moduleSpecifier: '@/features/embedded-target-application/adapters/inbound/StudioRevisionReturn',
+    type: 'StudioRevisionReturn',
+  },
+  {
     exportName: 'StudioProjectContext',
     moduleSpecifier: '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext',
     type: 'StudioProjectContext',
