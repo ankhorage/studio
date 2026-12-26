@@ -63,6 +63,8 @@ Each pair uses the shared shell. “Unavailable” is explicit owner-capability 
 
 Each linked PNG is a design reference, not a product capture or an implementation specification. The pair is reviewed together: it preserves the shared shell while showing the appropriate wide or narrow composition. The state language in the matrix above remains authoritative; a reference does not turn a visible concept into a shipped action.
 
+The shared Aurora Launch artwork is an original generated design asset, retained at [`assets/images/aurora-launch-art.png`](assets/images/aurora-launch-art.png). It gives the project, template, canvas and media views a consistent realistic preview without claiming that the image is a persisted runtime media assignment. Runtime media authority remains with the manifest and returned project evidence.
+
 | View | Desktop reference | Mobile reference |
 | --- | --- | --- |
 | Projects | [Projects desktop](screens/01-projects-desktop.png) | [Projects mobile](screens/02-projects-mobile.png) |
@@ -83,7 +85,7 @@ Each linked PNG is a design reference, not a product capture or an implementatio
 
 ## Consolidated visual review
 
-All 30 PNG references were redrawn in this revision and reviewed as 15 adjacent desktop/mobile pairs. The review checks the shared `/\\` mark and **Ankhorage Studio** wordmark, violet/ivory surface roles, compact type scale, line-icon language, Aurora Launch/r3 content continuity, and explicit capability-state treatment. It also checks the editor sequence as one workflow: desktop preserves screen navigation, canvas and inspector; mobile preserves the same canvas context with tool-sheet content rather than changing application shells.
+All 30 PNG references were redrawn in this revision and reviewed as 15 adjacent desktop/mobile pairs. The review checks the shared `/\\` mark and **Ankhorage Studio** wordmark, violet/ivory surface roles, compact type scale, context-specific controls, Aurora Launch/r3 content continuity, realistic project art, and explicit capability-state treatment. It also checks the editor sequence as one workflow: desktop preserves screen navigation, canvas and inspector; mobile preserves the same canvas context with contextual inspector content rather than changing application shells.
 
 The approved Social Media Manager reference was used as a quality comparison for density, card hierarchy, spacing rhythm, and responsive composition only. Its Calendar, Analytics, and Team navigation is intentionally absent. This is visible design-evidence review, not a claim of runtime behaviour, semantic accessibility, responsive implementation, or owner-returned execution outcomes.
 

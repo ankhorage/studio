@@ -84,7 +84,21 @@
     { "id": "package-updater", "desktop": "ordered evidence cards", "mobile": "ordered single-column evidence cards", "purpose": "Inspect, review, apply, verify and resume only from actual APM state." },
     { "id": "api-admin-and-operations", "desktop": "declared operation table and project chapters", "mobile": "endpoint and operation cards", "purpose": "Show declared APIs and existing operations without inventing administration authority." }
   ],
-  "assets": { "bundlePath": null, "status": "not-applicable", "entries": [] },
+  "assets": {
+    "bundlePath": "assets/images/aurora-launch-art.png",
+    "status": "complete-for-design-evidence",
+    "entries": [
+      {
+        "mediaId": "aurora-launch-art",
+        "role": "image",
+        "sourcePath": "assets/images/aurora-launch-art.png",
+        "provenance": "Generated for this design-evidence consolidation; original generated source retained by the task environment.",
+        "dimensions": "1672x941",
+        "usages": "Concept artwork in all 30 PNG references; not a runtime manifest media reference.",
+        "visualReview": "Reviewed in the full desktop/mobile reference series."
+      }
+    ]
+  },
   "validation": {
     "scope": "configuration",
     "status": "pass-with-gaps",
@@ -137,7 +151,7 @@ Use published ZORA AppShell/AppBar, Card, Button, SegmentedControl, BottomSheet,
 
 The complete desktop/mobile pair matrix, shell, Package Updater lifecycle contract and capability ledger are in `README.md` beside this record. Every listed surface maps to an existing Studio route or authoring tab.
 
-The linked `screens/` directory provides 15 paired PNG references: Projects, Templates, Workspace, Screens, Component picker, Inline editing, Properties, Bindings, Theme, Media, API & Admin, Revision history, Materialization, Package Updater and Project operations. They are generated design evidence only; the documented capability ledger and current owner/runtime evidence remain authoritative.
+The linked `screens/` directory provides 15 paired PNG references: Projects, Templates, Workspace, Screens, Component picker, Inline editing, Properties, Bindings, Theme, Media, API & Admin, Revision history, Materialization, Package Updater and Project operations. `assets/images/aurora-launch-art.png` is the original Aurora Launch artwork used for the reference previews; it remains design evidence only. The documented capability ledger and current owner/runtime evidence remain authoritative.
 
 ## Accessibility and validation
 
