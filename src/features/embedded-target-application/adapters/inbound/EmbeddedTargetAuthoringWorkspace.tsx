@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type Dispatch, type ReactNode, type SetStateAction, useMemo, useState } from 'react';
 import { View as NativeView, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -29,13 +29,6 @@ const SHEET_HEIGHT_RATIO = 0.8;
 const SCREEN_TABS = ['screens', 'screen-detail'] as const;
 const INSPECTOR_TABS = ['properties', 'bindings', 'theme', 'media', 'api-admin'] as const;
 const ALL_TABS = [...SCREEN_TABS, ...INSPECTOR_TABS];
-const INITIAL_TOOLS: EmbeddedTargetAuthoringToolState = {
-  focus: 'screens',
-  inspectorTab: 'properties',
-  screenBrowserPresentation: 'vertical-list',
-  screensTab: 'screens',
-  sheetOpen: false,
-};
 const styles = StyleSheet.create({
   inspector: { width: 300 },
   root: { flex: 1, minHeight: 0 },
@@ -52,17 +45,21 @@ export function EmbeddedTargetAuthoringWorkspace({
   authoringStateAdapter,
   children,
   navigation,
+  onToolsChange,
   scope,
+  tools,
 }: {
   readonly authoringStateAdapter: StateAdapter | undefined;
   readonly children: ReactNode;
   readonly navigation: EmbeddedTargetNavigation & { isReady(): boolean };
+  readonly onToolsChange: Dispatch<SetStateAction<EmbeddedTargetAuthoringToolState>>;
   readonly scope: EmbeddedTargetScope;
+  /** Owned by the caller, so it outlives this workspace when a new revision replaces it. */
+  readonly tools: EmbeddedTargetAuthoringToolState;
 }) {
   const { manifest: studioManifest } = useManifestContext();
   const { height } = useWindowDimensions();
   const [width, setWidth] = useState<number>();
-  const [tools, setTools] = useState(INITIAL_TOOLS);
   const { authoringExecutor, manifest, projectId, revisionId, selectedComponentId } = scope;
   const screenId = Object.values(manifest.screens).find(({ id }) => id === tools.screenId)?.id;
   const surfaces = useMemo(
@@ -80,9 +77,9 @@ export function EmbeddedTargetAuthoringWorkspace({
   const layout = surfaces === undefined ? undefined : resolveAuthoringPanelLayout(width);
   const focusedTab = tools.focus === 'screens' ? tools.screensTab : tools.inspectorTab;
   const selectTab = (tab: EmbeddedTargetAuthoringTab) =>
-    setTools((current) => selectAuthoringTab(current, tab));
+    onToolsChange((current) => selectAuthoringTab(current, tab));
   const selectScreen = (selectedScreenId: string) => {
-    setTools((current) => ({
+    onToolsChange((current) => ({
       ...selectAuthoringTab(current, 'screen-detail'),
       screenId: selectedScreenId,
     }));
@@ -105,10 +102,12 @@ export function EmbeddedTargetAuthoringWorkspace({
       themeSurface={tools.themeSurface}
       onSelectScreen={selectScreen}
       onSelectScreenBrowserPresentation={(screenBrowserPresentation) =>
-        setTools((current) => ({ ...current, screenBrowserPresentation }))
+        onToolsChange((current) => ({ ...current, screenBrowserPresentation }))
       }
       onSelectTab={selectTab}
-      onSelectThemeSurface={(themeSurface) => setTools((current) => ({ ...current, themeSurface }))}
+      onSelectThemeSurface={(themeSurface) =>
+        onToolsChange((current) => ({ ...current, themeSurface }))
+      }
     />
   );
 
@@ -146,7 +145,7 @@ export function EmbeddedTargetAuthoringWorkspace({
                 <EmbeddedTargetAuthoringTabs
                   tabs={ALL_TABS}
                   onSelect={(tab) =>
-                    setTools((current) => ({
+                    onToolsChange((current) => ({
                       ...selectAuthoringTab(current, tab),
                       sheetOpen: true,
                     }))
@@ -156,7 +155,7 @@ export function EmbeddedTargetAuthoringWorkspace({
                   enableDynamicSizing={false}
                   open={tools.sheetOpen}
                   snapPoints={[`${SHEET_HEIGHT_RATIO * 100}%`]}
-                  onDismiss={() => setTools((current) => ({ ...current, sheetOpen: false }))}
+                  onDismiss={() => onToolsChange((current) => ({ ...current, sheetOpen: false }))}
                 >
                   <BottomSheetScrollView style={{ maxHeight: height * SHEET_HEIGHT_RATIO }}>
                     {renderPanel(focusedTab, ALL_TABS)}

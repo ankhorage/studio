@@ -1,5 +1,5 @@
 import { type ParamListBase, useNavigationContainerRef } from '@react-navigation/native';
-import { useCallback, useMemo, useState } from 'react';
+import { type Dispatch, type SetStateAction, useCallback, useMemo, useState } from 'react';
 
 import type { AppManifest, StateAdapter } from '@ankhorage/contracts';
 import { createExpoRuntimeEventCapabilityResolver } from '@ankhorage/expo-runtime/capability-bridge';
@@ -26,6 +26,7 @@ import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import type {
   AuthoringMediaStorageHost,
   EmbeddedTargetAuthoringState,
+  EmbeddedTargetAuthoringToolState,
   EmbeddedTargetInlineEditing,
   EmbeddedTargetScope,
   EmbeddedTargetSelection,
@@ -49,15 +50,19 @@ export function EmbeddedTargetRuntime({
   mediaUris,
   onManifestChange,
   onSelectionChange,
+  onToolsChange,
   projectId,
   resolveMediaAsset,
   revisionId,
   stateAdapter: authoringStateAdapter,
+  tools,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly manifest: AppManifest;
   readonly mediaUris: Readonly<Record<string, string>>;
+  readonly onToolsChange: Dispatch<SetStateAction<EmbeddedTargetAuthoringToolState>>;
   readonly stateAdapter: StateAdapter | undefined;
+  readonly tools: EmbeddedTargetAuthoringToolState;
   /** Present only while the live draft equals the saved revision the host would extend. */
   readonly mediaStorage?: AuthoringMediaStorageHost;
   readonly projectId?: string;
@@ -181,6 +186,8 @@ export function EmbeddedTargetRuntime({
       authoringStateAdapter={authoringStateAdapter}
       navigation={navigationRef}
       scope={scope}
+      tools={tools}
+      onToolsChange={onToolsChange}
     >
       {/* The target's own sheet host keeps its sheets out of the Studio tools' host. */}
       <ZoraProvider
