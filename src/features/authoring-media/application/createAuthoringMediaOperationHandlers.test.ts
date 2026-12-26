@@ -49,6 +49,29 @@ test('replaces stored media under the same identity and keeps earlier revisions 
   expect(String((await host.resolveAsync('hero', first)).body)).toBe('hero');
 });
 
+test('imports and replaces an application font type under the same identity', async () => {
+  const host = await createHostAsync();
+  const font = { contentType: 'application/x-font-ttf', data: 'aGVybw==', kind: 'font' };
+
+  expect((await host.uploadAsync({ ...font, name: 'Brand' })).status).toBe(201);
+  const replaced = await host.uploadAsync({
+    ...font,
+    contentType: 'application/font-woff2',
+    data: 'bmV4dA==',
+    mediaId: 'brand',
+    name: 'Brand',
+  });
+
+  expect(replaced.status).toBeUndefined();
+  expect(await host.readAssetAsync('brand')).toMatchObject({
+    contentType: 'application/font-woff2',
+    kind: 'font',
+  });
+  expect((await host.resolveAsync('brand')).headers).toMatchObject({
+    'content-type': 'application/font-woff2',
+  });
+});
+
 test('removes only unreferenced stored media and never deletes revision bytes', async () => {
   const host = await createHostAsync();
   await host.uploadAsync(png);
