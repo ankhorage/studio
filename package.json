@@ -21,7 +21,7 @@
     "typecheck": "bun run check-types"
   },
   "dependencies": {
-    "@ankhorage/api-fastify": "^0.5.0",
+    "@ankhorage/api-fastify": "^0.5.1",
     "@ankhorage/apm": "^0.8.99",
     "@ankhorage/contracts": "^31.5.0",
     "@ankhorage/expo-runtime": "^11.6.0",
