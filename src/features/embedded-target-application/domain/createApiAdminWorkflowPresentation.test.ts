@@ -78,4 +78,29 @@ test('keeps the unavailable workflow state explicit when the manifest has no API
   });
 
   expect(presentation).toMatchObject({ apis: [], status: 'unavailable' });
+  expect(presentation.reason).toBe(
+    'This manifest declares no APIs, so lifecycle administration is unavailable.',
+  );
+});
+
+test('does not claim operations exist when declared APIs have none', () => {
+  const presentation = createApiAdminWorkflowPresentation({
+    ...manifest,
+    infra: {
+      ...manifest.infra,
+      apis: {
+        empty: {
+          baseUrl: 'https://example.test/api',
+          endpoints: {},
+          id: 'empty',
+          origin: 'external',
+          protocol: 'rest',
+        },
+      },
+    },
+  });
+
+  expect(presentation.reason).toBe(
+    'This manifest declares no API operations, so lifecycle administration is unavailable.',
+  );
 });

@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { View as NativeView, StyleSheet } from 'react-native';
+
 import type { AppManifest } from '@ankhorage/contracts';
 import { Badge } from '@ankhorage/zora/badge';
 import { Card } from '@ankhorage/zora/card';
@@ -7,6 +10,9 @@ import { Heading, Text } from '@ankhorage/zora/text';
 import { View } from '@ankhorage/zora/view';
 
 import { createApiAdminWorkflowPresentation } from '../../domain/createApiAdminWorkflowPresentation';
+import { resolveApiAdminPresentationLayout } from '../../domain/resolveApiAdminPresentationLayout';
+
+const styles = StyleSheet.create({ sidePanel: { width: 288 } });
 
 /***
  * Present declared API operations, their API context and the capability status.
@@ -20,49 +26,62 @@ export function EmbeddedTargetApiAdminPresentation({
   readonly manifest: AppManifest;
 }) {
   const { apis, reason } = createApiAdminWorkflowPresentation(manifest);
+  const [containerWidth, setContainerWidth] = useState<number>();
+  const layout = resolveApiAdminPresentationLayout(containerWidth);
 
   return (
-    <View gap="m" p="s">
-      <Heading level={3}>API & Admin Information</Heading>
-      {apis.length === 0 ? (
-        <Text>No API operations are declared by this manifest.</Text>
-      ) : (
-        <>
-          <View gap="s" when={{ base: false, md: true }}>
-            <Heading level={4}>API endpoints</Heading>
-            {apis.map((api) => (
-              <ApiOperationTable api={api} key={api.id} />
-            ))}
+    <NativeView onLayout={({ nativeEvent }) => setContainerWidth(nativeEvent.layout.width)}>
+      <View gap="m" p="s">
+        <Heading level={3}>API & Admin Information</Heading>
+        {apis.length === 0 ? (
+          <Text>No APIs are declared by this manifest.</Text>
+        ) : layout === 'wide' ? (
+          <View align="flex-start" direction="row" gap="s">
+            <View flex={1} gap="s" minWidth={0}>
+              <ApiEndpoints apis={apis} layout={layout} />
+            </View>
+            <View gap="s" style={styles.sidePanel}>
+              <ApiContextList apis={apis} />
+              <CapabilityStatus reason={reason} />
+            </View>
           </View>
-          <View gap="s" when={{ base: true, md: false }}>
-            <Heading level={4}>API endpoints</Heading>
-            {apis.map((api) => (
-              <ApiEndpointCards api={api} key={api.id} />
-            ))}
-          </View>
-          <View gap="s">
-            <Heading level={4}>API context</Heading>
-            {apis.map((api) => (
-              <ApiContext api={api} key={api.id} />
-            ))}
-          </View>
-        </>
-      )}
-      <View gap="s">
-        <Heading level={4}>Capability status</Heading>
-        <Card compact title="Lifecycle administration unavailable" tone="subtle">
-          <View align="flex-start" gap="s">
-            <Badge color="warning">Unavailable</Badge>
-            <Text variant="bodySmall">{reason}</Text>
-          </View>
-        </Card>
+        ) : (
+          <>
+            <ApiEndpoints apis={apis} layout={layout} />
+            <ApiContextList apis={apis} />
+            <CapabilityStatus reason={reason} />
+          </>
+        )}
+        {apis.length === 0 ? <CapabilityStatus reason={reason} /> : null}
       </View>
-    </View>
+    </NativeView>
   );
 }
 
 type PresentedApi = ReturnType<typeof createApiAdminWorkflowPresentation>['apis'][number];
 type PresentedOperation = PresentedApi['endpoints'][number]['operations'][number];
+
+/*** Show endpoint information with the representation appropriate to its measured container. */
+function ApiEndpoints({
+  apis,
+  layout,
+}: {
+  readonly apis: readonly PresentedApi[];
+  readonly layout: ReturnType<typeof resolveApiAdminPresentationLayout>;
+}) {
+  return (
+    <View gap="s">
+      <Heading level={4}>API endpoints</Heading>
+      {apis.map((api) =>
+        layout === 'wide' ? (
+          <ApiOperationTable api={api} key={api.id} />
+        ) : (
+          <ApiEndpointCards api={api} key={api.id} />
+        ),
+      )}
+    </View>
+  );
+}
 
 /*** Lay out one API's operations as method, path, intent and protocol columns. */
 function ApiOperationTable({ api }: { readonly api: PresentedApi }) {
@@ -156,5 +175,32 @@ function ApiContext({ api }: { readonly api: PresentedApi }) {
         layout="stacked"
       />
     </Card>
+  );
+}
+
+/*** List each API's declared context without inventing missing metadata. */
+function ApiContextList({ apis }: { readonly apis: readonly PresentedApi[] }) {
+  return (
+    <View gap="s">
+      <Heading level={4}>API context</Heading>
+      {apis.map((api) => (
+        <ApiContext api={api} key={api.id} />
+      ))}
+    </View>
+  );
+}
+
+/*** Keep lifecycle administration visibly unavailable without implying a capability exists. */
+function CapabilityStatus({ reason }: { readonly reason: string }) {
+  return (
+    <View gap="s">
+      <Heading level={4}>Capability status</Heading>
+      <Card compact title="Lifecycle administration unavailable" tone="subtle">
+        <View align="flex-start" gap="s">
+          <Badge color="warning">Unavailable</Badge>
+          <Text variant="bodySmall">{reason}</Text>
+        </View>
+      </Card>
+    </View>
   );
 }

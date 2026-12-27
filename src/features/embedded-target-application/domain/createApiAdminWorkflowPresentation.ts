@@ -2,12 +2,23 @@ import type { AppManifest } from '@ankhorage/contracts';
 
 /*** Project published API declarations without treating them as owner authorization. */
 export function createApiAdminWorkflowPresentation(manifest: AppManifest) {
+  const apis = Object.values(manifest.infra.apis ?? {}).map(presentApi);
   return {
-    apis: Object.values(manifest.infra.apis ?? {}).map(presentApi),
-    reason:
-      'The published manifest declares API operations, but no owner authorization or lifecycle descriptor is available for an API or admin workflow.',
+    apis,
+    reason: presentUnavailableReason(apis),
     status: 'unavailable' as const,
   };
+}
+
+/*** Explain the unavailable lifecycle capability without claiming undeclared manifest data exists. */
+function presentUnavailableReason(apis: readonly ReturnType<typeof presentApi>[]) {
+  if (apis.length === 0) {
+    return 'This manifest declares no APIs, so lifecycle administration is unavailable.';
+  }
+  if (apis.every((api) => api.endpoints.every((endpoint) => endpoint.operations.length === 0))) {
+    return 'This manifest declares no API operations, so lifecycle administration is unavailable.';
+  }
+  return 'The published manifest declares API operations, but no owner authorization or lifecycle descriptor is available for an API or admin workflow.';
 }
 
 type ApiDeclaration = NonNullable<AppManifest['infra']['apis']>[string];
