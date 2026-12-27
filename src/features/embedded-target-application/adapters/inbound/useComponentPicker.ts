@@ -13,10 +13,13 @@ import {
 } from '../../constants/authoringMutation';
 import { createAuthoringDraftStore } from '../../domain/createAuthoringDraftStore';
 import { createComponentPickerPlacement } from '../../domain/createComponentPickerPlacement';
+import { filterComponentPicker } from '../../domain/filterComponentPicker';
+import { listAcceptedComponentTypes } from '../../domain/listAcceptedComponentTypes';
 
 /***
  * Own the picker's search state and compose the published picker for the route's selected node.
- * The destination and node identity follow the live manifest, so each insertion refreshes them.
+ * The destination, node identity and accepted components follow the live manifest, so each insertion
+ * refreshes them.
  */
 export function useComponentPicker(
   scope: EmbeddedTargetScope,
@@ -37,6 +40,14 @@ export function useComponentPicker(
     [stateAdapter, statePath],
   );
   const search = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot) ?? '';
+  const placement = useMemo(
+    () => createComponentPickerPlacement(manifest, selection),
+    [manifest, selection],
+  );
+  const acceptedTypes = useMemo(
+    () => listAcceptedComponentTypes(manifest, placement),
+    [manifest, placement],
+  );
 
   if (projectId === undefined || revisionId === undefined || statePath === undefined)
     return { capabilityExecutor: baseExecutor, picker: undefined };
@@ -44,7 +55,6 @@ export function useComponentPicker(
     projectId: { kind: 'literal' as const, value: projectId },
     revisionId: { kind: 'literal' as const, value: revisionId },
   };
-  const placement = createComponentPickerPlacement(manifest, selection);
   return {
     capabilityExecutor:
       authoringExecutor === undefined
@@ -57,12 +67,15 @@ export function useComponentPicker(
             statePath,
           }),
     picker: () =>
-      createAnkhComponentPicker({
-        search: { capability: COMPONENT_SEARCH_CAPABILITY, input: request, value: search },
-        ...(authoringExecutor === undefined
-          ? {}
-          : { mutation: { capability: TREE_MUTATION_CAPABILITIES.nodeInsert, input: request } }),
-        ...(placement === undefined ? {} : { placement }),
-      }),
+      filterComponentPicker(
+        createAnkhComponentPicker({
+          search: { capability: COMPONENT_SEARCH_CAPABILITY, input: request, value: search },
+          ...(authoringExecutor === undefined
+            ? {}
+            : { mutation: { capability: TREE_MUTATION_CAPABILITIES.nodeInsert, input: request } }),
+          ...(placement === undefined ? {} : { placement }),
+        }),
+        acceptedTypes,
+      ),
   };
 }

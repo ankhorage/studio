@@ -4,24 +4,12 @@ import type {
   createAnkhAuthoringConfiguration,
 } from '@ankhorage/templates/authoring';
 
-const FEEDBACK_ID = 'ankh-component-picker-feedback';
+import { composeAuthoringFeedback } from './composeAuthoringFeedback';
 
-/*** Show Runtime's own failure message when Templates rejects an insertion. */
-const FEEDBACK_BINDING = {
-  componentId: FEEDBACK_ID,
-  componentType: 'Text',
-  props: {
-    text: {
-      value: {
-        kind: 'fallback' as const,
-        value: { capability: 'runtime.eventOperation' as const, path: 'errorMessage' },
-        fallback: { kind: 'literal' as const, value: '' },
-      },
-    },
-  },
-};
-
-/*** Append the published picker and its bindings to Templates' properties screen of the selection. */
+/***
+ * Make the published picker and its bindings the only content of the properties screen. The picker
+ * is delivered apart from the property form, so form drafts do not re-render the component catalog.
+ */
 export function composeComponentPicker<
   TConfiguration extends Pick<
     ReturnType<typeof createAnkhAuthoringConfiguration>,
@@ -30,17 +18,20 @@ export function composeComponentPicker<
 >(configuration: TConfiguration, picker: AnkhComponentPicker): TConfiguration {
   const screen = configuration.screens.properties;
   if (screen === undefined) return configuration;
-  const feedback: UiNode = { id: FEEDBACK_ID, type: 'Text' };
-  return {
+  const view: UiNode = {
+    children: [],
+    id: screen.id,
+    props: { gap: 'm', px: 'm' },
+    type: 'View',
+  };
+  const composed = composeAuthoringFeedback({
     ...configuration,
-    dataBindings: {
-      ...configuration.dataBindings,
-      ...picker.bindings,
-      [FEEDBACK_ID]: FEEDBACK_BINDING,
-    },
-    screens: {
-      ...configuration.screens,
-      properties: { ...screen, children: [...(screen.children ?? []), feedback, picker.node] },
-    },
+    screens: { ...configuration.screens, properties: view },
+  });
+  const children = composed.screens.properties.children ?? [];
+  return {
+    ...composed,
+    dataBindings: { ...composed.dataBindings, ...picker.bindings },
+    screens: { ...composed.screens, properties: { ...view, children: [...children, picker.node] } },
   };
 }

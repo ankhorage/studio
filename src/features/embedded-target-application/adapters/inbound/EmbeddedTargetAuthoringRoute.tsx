@@ -19,7 +19,7 @@ import type {
 
 import { createAuthoringDraftExecutor } from '../../application/createAuthoringDraftExecutor';
 import { DRAFT_MUTATION_CAPABILITY } from '../../constants/authoringMutation';
-import { composeComponentPicker } from '../../domain/composeComponentPicker';
+import { composeAuthoringFeedback } from '../../domain/composeAuthoringFeedback';
 import { composeLayerTree } from '../../domain/composeLayerTree';
 import { createAuthoringDraftContext } from '../../domain/createAuthoringDraftContext';
 import { createAuthoringDraftPath } from '../../domain/createAuthoringDraftPath';
@@ -29,9 +29,9 @@ import { createAuthoringRouteParameters } from '../../domain/createAuthoringRout
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { reconcileAuthoringDraft } from '../../domain/reconcileAuthoringDraft';
 
+import { EmbeddedTargetComponentPicker } from './EmbeddedTargetComponentPicker';
 import { useAuthoringMediaDraft } from './useAuthoringMediaDraft';
 import { useAuthoringScreenDraft } from './useAuthoringScreenDraft';
-import { useComponentPicker } from './useComponentPicker';
 import { useLayerTree } from './useLayerTree';
 
 /***
@@ -58,16 +58,10 @@ export function EmbeddedTargetAuthoringRoute({
   const authoring = useAuthoringDraft(scope, authoringStateAdapter, routeParameters);
   const media = useAuthoringMediaDraft(scope, authoringStateAdapter, authoring.capabilityExecutor);
   const creation = useAuthoringScreenDraft(scope, authoringStateAdapter, media.capabilityExecutor);
-  const components = useComponentPicker(
-    scope,
-    authoringStateAdapter,
-    creation.capabilityExecutor,
-    routeParameters,
-  );
   const layers = useLayerTree(
     scope,
     authoringStateAdapter,
-    components.capabilityExecutor,
+    creation.capabilityExecutor,
     routeParameters.screenId,
   );
   if (projectId === undefined || revisionId === undefined) {
@@ -93,8 +87,8 @@ export function EmbeddedTargetAuthoringRoute({
     pathname: route.pathname,
   });
   const presented =
-    routeId === 'properties' && components.picker !== undefined
-      ? composeComponentPicker(configuration, components.picker())
+    routeId === 'properties'
+      ? composeAuthoringFeedback(configuration)
       : routeId === 'screen-detail' && layers.layerTree !== undefined
         ? composeLayerTree(configuration, layers.layerTree())
         : configuration;
@@ -117,7 +111,17 @@ export function EmbeddedTargetAuthoringRoute({
   });
 
   if (delivery.status !== 'available') return <Text>{delivery.reason}</Text>;
-  return <ExpoAuthoringRouteScreen delivery={delivery} />;
+  if (routeId !== 'properties') return <ExpoAuthoringRouteScreen delivery={delivery} />;
+  return (
+    <>
+      <ExpoAuthoringRouteScreen delivery={delivery} />
+      <EmbeddedTargetComponentPicker
+        authoringStateAdapter={authoringStateAdapter}
+        routeParameters={routeParameters}
+        scope={scope}
+      />
+    </>
+  );
 }
 
 /***
