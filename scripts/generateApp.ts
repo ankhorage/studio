@@ -15,10 +15,9 @@ import {
 
 const root = process.cwd();
 
-// Studio's manifest declares no bundled media or Navigator branding/theme roles, so these two
-// optional owner-generated modules are unreferenced and are not materialized.
+// Studio's manifest declares no Navigator branding/theme roles, so this optional owner-generated
+// module is unreferenced and is not materialized.
 const UNUSED_GENERATED_RUNTIME_MODULES: ReadonlySet<string> = new Set([
-  'src/generated/runtimeBundledMedia.ts',
   'src/generated/runtimeNavigatorAppearance.ts',
 ]);
 
@@ -86,10 +85,13 @@ async function generateAppAsync(): Promise<void> {
   });
   assertNoErrors(navigator.diagnostics);
 
-  const shell = resolveExpoRuntimeGeneratedAppScaffold(manifest, runtimePlan, {
+  const runtimeScaffold = resolveExpoRuntimeGeneratedAppScaffold(manifest, runtimePlan, {
     componentRegistryEntries: STUDIO_COMPONENT_REGISTRY_ENTRIES,
     environment: STUDIO_RUNTIME_ENVIRONMENT,
-  }).files.find((file) => file.relativePath === 'src/generated/runtimeShell.tsx');
+  });
+  const shell = runtimeScaffold.files.find(
+    (file) => file.relativePath === 'src/generated/runtimeShell.tsx',
+  );
   if (shell === undefined) {
     throw new Error('Expo Runtime did not generate the required Runtime shell.');
   }
@@ -108,9 +110,18 @@ async function generateAppAsync(): Promise<void> {
         navigator.files.map((file) => ({ relativePath: file.path, source: file.contents })),
       ),
     ),
-    writeGeneratedFilesAsync([
-      { relativePath: shell.relativePath, source: replaceRuntimeShellRegistryAlias(shell.source) },
-    ]),
+    writeGeneratedFilesAsync(
+      runtimeScaffold.files
+        .filter((file) => file.relativePath.startsWith('src/generated/'))
+        .map((file) =>
+          file.relativePath === shell.relativePath
+            ? {
+                relativePath: file.relativePath,
+                source: replaceRuntimeShellRegistryAlias(file.source),
+              }
+            : file,
+        ),
+    ),
   ]);
 }
 

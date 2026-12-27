@@ -30,6 +30,7 @@ import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 import runtimeManifest from '../ankh.manifest';
 
 import { runtimeComponentRegistry } from './runtimeComponentRegistry';
+import { useGeneratedRuntimeMapMarkerImages } from './runtimeMapMarkerImages';
 
 const manifest = runtimeManifest;
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
@@ -43,11 +44,7 @@ function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransp
   return () =>
     Promise.resolve({
       diagnostics: [
-        {
-          code: 'adapter-error',
-          message: 'The API operation is unavailable.',
-          severity: 'error',
-        },
+        { code: 'adapter-error', message: 'The API operation is unavailable.', severity: 'error' },
       ],
       ok: false,
     });
@@ -198,23 +195,27 @@ function useGeneratedRuntimeRouteContext() {
   );
   return routeContext;
 }
-/** Inject the host-owned web provider configuration required by published Map nodes. */
-function resolveGeneratedRuntimeNodeProps({
-  node,
-  props,
-}: RuntimeResolveNodePropsArgs): Record<string, unknown> {
+/** Inject host-owned native artwork and web provider configuration required by published Map nodes. */
+function resolveGeneratedRuntimeNodeProps(
+  nativeMarkerImages: Record<string, unknown> | undefined,
+  { node, props }: RuntimeResolveNodePropsArgs,
+): Record<string, unknown> {
   if (node.type !== 'Map') return props;
   const styleUrl = process.env.EXPO_PUBLIC_ANKH_MAP_WEB_STYLE_URL?.trim();
   const workerUrl = process.env.EXPO_PUBLIC_ANKH_MAP_WEB_WORKER_URL?.trim();
-  if (styleUrl === undefined || styleUrl === '' || workerUrl === undefined || workerUrl === '') {
-    return props;
-  }
-  return { ...props, web: { styleUrl, workerUrl } };
+  return {
+    ...props,
+    ...(nativeMarkerImages === undefined ? {} : { native: { markerImages: nativeMarkerImages } }),
+    ...(styleUrl === undefined || styleUrl === '' || workerUrl === undefined || workerUrl === ''
+      ? {}
+      : { web: { styleUrl, workerUrl } }),
+  };
 }
 /** Render the generated Runtime providers around the application content. */
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
   const { executeCapability, routeContext, stateAdapter, statePersistenceStatus } =
     useGeneratedRuntimeConfig();
+  const nativeMarkerImages = useGeneratedRuntimeMapMarkerImages();
   const systemColorScheme = useColorScheme();
   const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, {
     route: routeContext.route,
@@ -228,9 +229,9 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       mediaAssets: manifest.media?.assets,
       registry: runtimeComponentRegistry,
       resolveEventCapability: createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META),
-      resolveNodeProps: resolveGeneratedRuntimeNodeProps,
+      resolveNodeProps: resolveGeneratedRuntimeNodeProps.bind(undefined, nativeMarkerImages),
     }),
-    [executeCapability, routeContext],
+    [executeCapability, nativeMarkerImages, routeContext],
   );
   return (
     <ZoraProvider
