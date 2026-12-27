@@ -4,7 +4,11 @@
 
 This is the single responsive visual direction for the existing Ankhorage Studio workspace. It supersedes isolated Projects and Template Picker recognition notes in `docs/design-evidence/studio-1682/` as the product-level reference; those reports remain historical evidence.
 
-The reference is design documentation only. It changes no manifest, routes, bindings, permissions, package behaviour, or materialization. `zora-designer.md` beside this document is the deterministic decision record.
+The reference is design documentation only. It changes no manifest, routes, bindings, permissions, package behaviour, or materialization. The adjacent historical decision record remains capability evidence; it was not used as the creative methodology for this render pass.
+
+## Render methodology
+
+The thirty canonical references were individually composed with the installed **Expo Native UI** skill as the primary mobile and responsive-design methodology, then generated as complete PNG user-interface compositions. Each mobile view preserves a meaningful canvas or selected-project context and exposes contextual tools through a native-feeling bottom sheet. Each desktop editor view preserves the screens/layers, canvas and inspector relationship. The approved Social Media Manager references informed visual density, hierarchy, typography, imagery, iconography and responsive composition only.
 
 | Evidence | Design use | Never infer |
 | --- | --- | --- |
@@ -85,7 +89,7 @@ The shared Aurora Launch artwork is an original generated design asset, retained
 
 ## Consolidated visual review
 
-All 30 PNG references were redrawn in this revision and reviewed as 15 adjacent desktop/mobile pairs. The review checks the shared `/\\` mark and **Ankhorage Studio** wordmark, violet/ivory surface roles, compact type scale, context-specific controls, Aurora Launch/r3 content continuity, realistic project art, and explicit capability-state treatment. It also checks the editor sequence as one workflow: desktop preserves screen navigation, canvas and inspector; mobile preserves the same canvas context with contextual inspector content rather than changing application shells.
+All 30 PNG references were individually regenerated in this revision and reviewed as 15 adjacent desktop/mobile pairs. The review checks the shared `/\\` mark and **Ankhorage Studio** wordmark, violet/ivory surface roles, compact type scale, context-specific controls, Aurora Launch/r3 content continuity, realistic project art, and explicit capability-state treatment. It also checks the editor sequence as one workflow: desktop preserves screen navigation, canvas and inspector; mobile preserves the same canvas context with contextual inspector content rather than changing application shells.
 
 The approved Social Media Manager reference was used as a quality comparison for density, card hierarchy, spacing rhythm, and responsive composition only. Its Calendar, Analytics, and Team navigation is intentionally absent. This is visible design-evidence review, not a claim of runtime behaviour, semantic accessibility, responsive implementation, or owner-returned execution outcomes.
 
