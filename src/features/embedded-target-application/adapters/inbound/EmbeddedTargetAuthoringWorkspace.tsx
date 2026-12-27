@@ -29,6 +29,13 @@ const SHEET_HEIGHT_RATIO = 0.8;
 const SCREEN_TABS = ['screens', 'screen-detail'] as const;
 const INSPECTOR_TABS = ['properties', 'bindings', 'theme', 'media', 'api-admin'] as const;
 const ALL_TABS = [...SCREEN_TABS, ...INSPECTOR_TABS];
+const PANEL_FRAME = {
+  bg: 'surface',
+  borderColor: 'border',
+  borderWidth: 1,
+  minHeight: 0,
+  radius: 'l',
+} as const;
 const styles = StyleSheet.create({
   inspector: { width: 300 },
   root: { flex: 1, minHeight: 0 },
@@ -124,17 +131,22 @@ export function EmbeddedTargetAuthoringWorkspace({
           style={styles.root}
           onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
         >
-          <View direction={layout === 'sheet' ? 'column' : 'row'} flex={1} minHeight={0}>
+          <View
+            direction={layout === 'sheet' ? 'column' : 'row'}
+            flex={1}
+            gap={layout === 'sheet' ? undefined : 's'}
+            minHeight={0}
+          >
             {layout === 'split' ? (
-              <View accessibilityLabel="Screen tools" minHeight={0} style={styles.screenTools}>
+              <View {...PANEL_FRAME} accessibilityLabel="Screen tools" style={styles.screenTools}>
                 {renderPanel(tools.screensTab, SCREEN_TABS)}
               </View>
             ) : null}
-            <View flex={1} key="canvas" minHeight={0} minWidth={0}>
+            <View {...PANEL_FRAME} flex={1} key="canvas" minWidth={0}>
               {children}
             </View>
             {layout === 'split' || layout === 'side' ? (
-              <View accessibilityLabel="Inspector" minHeight={0} style={styles.inspector}>
+              <View {...PANEL_FRAME} accessibilityLabel="Inspector" style={styles.inspector}>
                 {layout === 'split'
                   ? renderPanel(tools.inspectorTab, INSPECTOR_TABS)
                   : renderPanel(focusedTab, ALL_TABS)}

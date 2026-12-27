@@ -173,7 +173,15 @@ const manifest: AppManifest = {
                   status: 200,
                   schema: {
                     type: 'object',
-                    required: ['assets', 'category', 'manifest', 'name', 'selector', 'slug'],
+                    required: [
+                      'assets',
+                      'category',
+                      'manifest',
+                      'name',
+                      'selector',
+                      'slug',
+                      'pages',
+                    ],
                     properties: {
                       assets: {
                         type: 'array',
@@ -195,6 +203,21 @@ const manifest: AppManifest = {
                       },
                       slug: {
                         type: 'string',
+                      },
+                      pages: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          required: ['id', 'title'],
+                          properties: {
+                            id: {
+                              type: 'string',
+                            },
+                            title: {
+                              type: 'string',
+                            },
+                          },
+                        },
                       },
                     },
                   },
@@ -754,7 +777,7 @@ const manifest: AppManifest = {
           },
           ProjectSummary: {
             type: 'object',
-            required: ['id', 'name', 'revisionId', 'updatedAt'],
+            required: ['id', 'name', 'revisionId', 'updatedAt', 'updatedLabel'],
             properties: {
               id: {
                 type: 'string',
@@ -766,6 +789,9 @@ const manifest: AppManifest = {
                 type: ['string', 'null'],
               },
               updatedAt: {
+                type: 'string',
+              },
+              updatedLabel: {
                 type: 'string',
               },
             },
@@ -826,6 +852,9 @@ const manifest: AppManifest = {
                 type: 'object',
               },
               savedAt: {
+                type: 'string',
+              },
+              savedAtLabel: {
                 type: 'string',
               },
             },
@@ -1012,114 +1041,13 @@ const manifest: AppManifest = {
             id: 'studio-workspace-content',
             type: 'View',
             props: {
+              p: {
+                base: 'md',
+                lg: 'l',
+              },
               gap: 'l',
-              p: 'md',
             },
             children: [
-              {
-                id: 'workspace-header',
-                type: 'View',
-                props: {
-                  gap: 'xs',
-                },
-                children: [
-                  {
-                    id: 'studio-heading',
-                    type: 'Heading',
-                    props: {
-                      level: 1,
-                      size: 'h2',
-                      text: 'Projects',
-                    },
-                  },
-                  {
-                    id: 'studio-description',
-                    type: 'Text',
-                    props: {
-                      emphasis: 'muted',
-                      text: 'Create, organize, and manage your app projects, from idea to build.',
-                    },
-                  },
-                ],
-              },
-              {
-                id: 'workspace-actions',
-                type: 'View',
-                props: {
-                  direction: {
-                    base: 'column',
-                    md: 'row',
-                  },
-                  gap: 'md',
-                },
-                children: [
-                  {
-                    id: 'workspace-create-action',
-                    type: 'View',
-                    props: {
-                      gap: 'xs',
-                      flex: {
-                        md: 1,
-                      },
-                    },
-                    children: [
-                      {
-                        id: 'workspace-create-project',
-                        type: 'Button',
-                        props: {
-                          children: 'Create Project',
-                          leadingIcon: {
-                            name: 'add-outline',
-                          },
-                          size: 'l',
-                        },
-                      },
-                      {
-                        id: 'workspace-create-caption',
-                        type: 'Text',
-                        props: {
-                          emphasis: 'muted',
-                          text: 'Start a new project from a published template.',
-                          variant: 'caption',
-                        },
-                      },
-                    ],
-                  },
-                  {
-                    id: 'workspace-templates-action',
-                    type: 'View',
-                    props: {
-                      gap: 'xs',
-                      flex: {
-                        md: 1,
-                      },
-                    },
-                    children: [
-                      {
-                        id: 'workspace-open-templates',
-                        type: 'Button',
-                        props: {
-                          children: 'Templates',
-                          leadingIcon: {
-                            name: 'layers-outline',
-                          },
-                          variant: 'outline',
-                          size: 'l',
-                        },
-                      },
-                      {
-                        id: 'workspace-templates-caption',
-                        type: 'Text',
-                        props: {
-                          emphasis: 'muted',
-                          text: 'Choose a template to get started.',
-                          variant: 'caption',
-                        },
-                      },
-                    ],
-                  },
-                ],
-              },
               {
                 id: 'workspace-tabs',
                 type: 'Tabs',
@@ -1127,28 +1055,6 @@ const manifest: AppManifest = {
                   value: 'projects',
                 },
                 children: [
-                  {
-                    id: 'workspace-tab-list',
-                    type: 'TabList',
-                    children: [
-                      {
-                        id: 'workspace-tab-projects',
-                        type: 'Tab',
-                        props: {
-                          label: 'Projects',
-                          value: 'projects',
-                        },
-                      },
-                      {
-                        id: 'workspace-tab-templates',
-                        type: 'Tab',
-                        props: {
-                          label: 'Templates',
-                          value: 'templates',
-                        },
-                      },
-                    ],
-                  },
                   {
                     id: 'projects-panel',
                     type: 'TabPanel',
@@ -1165,106 +1071,282 @@ const manifest: AppManifest = {
                         },
                         children: [
                           {
-                            id: 'project-search',
-                            type: 'SearchInput',
+                            id: 'workspace-header',
+                            type: 'View',
                             props: {
-                              placeholder: 'Search projects by name',
-                              value: '',
-                            },
-                          },
-                          {
-                            id: 'projects-list',
-                            type: 'Grid',
-                            repeat: {
-                              source: {
-                                capability: 'api.studio-workspace.projects.list',
-                                result: 'projects',
+                              direction: {
+                                base: 'column',
+                                md: 'row',
                               },
-                              itemAlias: 'project',
-                              keyPath: 'id',
-                              empty: [
-                                {
-                                  id: 'projects-empty',
-                                  type: 'Text',
-                                  props: {
-                                    text: 'No projects yet. Choose a template to create your first one.',
-                                    variant: 'caption',
-                                  },
-                                },
-                              ],
+                              gap: 'md',
+                              align: {
+                                md: 'center',
+                              },
                             },
                             children: [
                               {
-                                id: 'project-summary-card',
-                                type: 'Card',
+                                id: 'workspace-title',
+                                type: 'View',
                                 props: {
-                                  tone: 'outline',
+                                  gap: 'xs',
+                                  flex: {
+                                    md: 1,
+                                  },
                                 },
                                 children: [
                                   {
-                                    id: 'project-revision',
-                                    type: 'Text',
+                                    id: 'studio-heading',
+                                    type: 'Heading',
                                     props: {
-                                      text: 'Loading current revision…',
-                                      variant: 'caption',
+                                      level: 1,
+                                      size: 'h1',
+                                      text: 'Projects',
                                     },
                                   },
                                   {
-                                    id: 'project-actions',
-                                    type: 'View',
+                                    id: 'studio-description',
+                                    type: 'Text',
                                     props: {
-                                      direction: 'row',
-                                      gap: 's',
-                                      wrap: 'wrap',
+                                      emphasis: 'muted',
+                                      text: 'Create, organize, and manage your app projects.',
+                                    },
+                                  },
+                                ],
+                              },
+                              {
+                                id: 'workspace-search',
+                                type: 'View',
+                                props: {
+                                  flex: {
+                                    md: 1,
+                                  },
+                                },
+                                children: [
+                                  {
+                                    id: 'project-search',
+                                    type: 'SearchInput',
+                                    props: {
+                                      placeholder: 'Search projects by name',
+                                      value: '',
+                                    },
+                                  },
+                                ],
+                              },
+                              {
+                                id: 'workspace-open-templates',
+                                type: 'Button',
+                                props: {
+                                  children: 'Templates',
+                                  leadingIcon: {
+                                    name: 'layers-outline',
+                                  },
+                                  size: 'm',
+                                },
+                              },
+                            ],
+                          },
+                          {
+                            id: 'projects-body',
+                            type: 'View',
+                            props: {
+                              direction: {
+                                base: 'column',
+                                lg: 'row',
+                              },
+                              gap: 'l',
+                            },
+                            children: [
+                              {
+                                id: 'projects-main',
+                                type: 'View',
+                                props: {
+                                  gap: 'm',
+                                  flex: {
+                                    lg: 7,
+                                  },
+                                  minWidth: 0,
+                                },
+                                children: [
+                                  {
+                                    id: 'projects-list',
+                                    type: 'Grid',
+                                    repeat: {
+                                      source: {
+                                        capability: 'api.studio-workspace.projects.list',
+                                        result: 'projects',
+                                      },
+                                      itemAlias: 'project',
+                                      keyPath: 'id',
+                                      empty: [
+                                        {
+                                          id: 'projects-empty',
+                                          type: 'Text',
+                                          props: {
+                                            text: 'No projects yet. Choose a template to create your first one.',
+                                            variant: 'caption',
+                                          },
+                                        },
+                                      ],
                                     },
                                     children: [
                                       {
-                                        id: 'project-open',
-                                        type: 'Button',
+                                        id: 'project-summary-card',
+                                        type: 'Card',
                                         props: {
-                                          children: 'Open project',
-                                          size: 's',
+                                          compact: true,
+                                          tone: 'outline',
                                         },
+                                        children: [
+                                          {
+                                            id: 'project-revision',
+                                            type: 'Text',
+                                            props: {
+                                              text: 'Loading current revision…',
+                                              variant: 'label',
+                                            },
+                                          },
+                                          {
+                                            id: 'project-updated',
+                                            type: 'Text',
+                                            props: {
+                                              emphasis: 'muted',
+                                              text: 'Last updated is unavailable.',
+                                              variant: 'caption',
+                                            },
+                                          },
+                                          {
+                                            id: 'project-actions',
+                                            type: 'View',
+                                            props: {
+                                              direction: 'row',
+                                              gap: 's',
+                                              pt: 's',
+                                              wrap: 'wrap',
+                                            },
+                                            children: [
+                                              {
+                                                id: 'project-open',
+                                                type: 'Button',
+                                                props: {
+                                                  children: 'Open workspace',
+                                                  leadingIcon: {
+                                                    name: 'open-outline',
+                                                  },
+                                                  size: 's',
+                                                },
+                                              },
+                                              {
+                                                id: 'project-details',
+                                                type: 'Button',
+                                                props: {
+                                                  children: 'Details',
+                                                  size: 's',
+                                                  variant: 'soft',
+                                                },
+                                              },
+                                              {
+                                                id: 'project-delete-request',
+                                                type: 'Button',
+                                                props: {
+                                                  children: 'Delete project',
+                                                  leadingIcon: {
+                                                    name: 'trash-outline',
+                                                  },
+                                                  variant: 'ghost',
+                                                  size: 's',
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        ],
                                       },
+                                    ],
+                                    props: {
+                                      gap: 'm',
+                                      minItemWidth: 250,
+                                    },
+                                  },
+                                  {
+                                    id: 'choose-template-card',
+                                    type: 'Card',
+                                    props: {
+                                      compact: true,
+                                      description: 'Create a project from a published template.',
+                                      title: 'New project',
+                                      tone: 'subtle',
+                                    },
+                                    children: [
                                       {
-                                        id: 'project-delete-request',
+                                        id: 'choose-template',
                                         type: 'Button',
                                         props: {
-                                          children: 'Delete project',
-                                          size: 's',
-                                          variant: 'ghost',
+                                          children: 'Browse templates',
+                                          trailingIcon: {
+                                            name: 'arrow-forward-outline',
+                                          },
+                                          variant: 'soft',
                                         },
                                       },
                                     ],
                                   },
                                 ],
                               },
-                            ],
-                            props: {
-                              gap: 'm',
-                              minItemWidth: 250,
-                            },
-                          },
-                          {
-                            id: 'choose-template-card',
-                            type: 'Card',
-                            props: {
-                              description:
-                                'Start from a published template and create a new project.',
-                              title: 'Choose a template',
-                              tone: 'subtle',
-                            },
-                            children: [
                               {
-                                id: 'choose-template',
-                                type: 'Button',
+                                id: 'project-detail-pane',
+                                type: 'View',
                                 props: {
-                                  children: 'Browse templates',
-                                  trailingIcon: {
-                                    name: 'arrow-forward-outline',
+                                  flex: {
+                                    lg: 3,
                                   },
-                                  variant: 'soft',
+                                  minWidth: 0,
                                 },
+                                children: [
+                                  {
+                                    id: 'project-detail',
+                                    type: 'Card',
+                                    props: {
+                                      description: 'Choose Details on a project to inspect it.',
+                                      title: 'No project selected',
+                                      tone: 'outline',
+                                    },
+                                    children: [
+                                      {
+                                        id: 'project-detail-content',
+                                        type: 'View',
+                                        props: {
+                                          gap: 's',
+                                        },
+                                        children: [
+                                          {
+                                            id: 'project-detail-revision',
+                                            type: 'Text',
+                                            props: {
+                                              text: 'Revision: —',
+                                            },
+                                          },
+                                          {
+                                            id: 'project-detail-updated',
+                                            type: 'Text',
+                                            props: {
+                                              text: 'Last updated: —',
+                                            },
+                                          },
+                                          {
+                                            id: 'project-detail-open',
+                                            type: 'Button',
+                                            props: {
+                                              children: 'Open workspace',
+                                              leadingIcon: {
+                                                name: 'open-outline',
+                                              },
+                                              disabled: true,
+                                            },
+                                          },
+                                        ],
+                                      },
+                                    ],
+                                  },
+                                ],
                               },
                             ],
                           },
@@ -1293,9 +1375,12 @@ const manifest: AppManifest = {
                             props: {
                               direction: {
                                 base: 'column',
-                                lg: 'row',
+                                md: 'row',
                               },
-                              gap: 'l',
+                              gap: 'md',
+                              align: {
+                                md: 'center',
+                              },
                             },
                             children: [
                               {
@@ -1304,7 +1389,7 @@ const manifest: AppManifest = {
                                 props: {
                                   gap: 'xs',
                                   flex: {
-                                    lg: 1,
+                                    md: 1,
                                   },
                                 },
                                 children: [
@@ -1312,9 +1397,9 @@ const manifest: AppManifest = {
                                     id: 'studio-empty-heading',
                                     type: 'Heading',
                                     props: {
-                                      level: 2,
-                                      size: 'h2',
-                                      text: 'Template Picker',
+                                      level: 1,
+                                      size: 'h1',
+                                      text: 'Templates',
                                     },
                                   },
                                   {
@@ -1328,112 +1413,52 @@ const manifest: AppManifest = {
                                 ],
                               },
                               {
-                                id: 'template-steps',
+                                id: 'template-search-field',
                                 type: 'View',
                                 props: {
-                                  when: {
-                                    base: false,
-                                    lg: true,
-                                  },
-                                  direction: 'row',
-                                  gap: 'l',
                                   flex: {
-                                    lg: 1,
+                                    md: 1,
                                   },
                                 },
                                 children: [
                                   {
-                                    id: 'template-step-browse',
-                                    type: 'View',
+                                    id: 'template-search',
+                                    type: 'SearchInput',
                                     props: {
-                                      flex: 1,
-                                      gap: 'xs',
+                                      placeholder: 'Search templates by name or category',
+                                      value: '',
                                     },
-                                    children: [
-                                      {
-                                        id: 'template-step-browse-title',
-                                        type: 'Text',
-                                        props: {
-                                          text: 'Browse templates',
-                                          weight: 'semiBold',
-                                        },
-                                      },
-                                      {
-                                        id: 'template-step-browse-description',
-                                        type: 'Text',
-                                        props: {
-                                          emphasis: 'muted',
-                                          text: 'Explore the published catalog',
-                                          variant: 'caption',
-                                        },
-                                      },
-                                    ],
-                                  },
-                                  {
-                                    id: 'template-step-preview',
-                                    type: 'View',
-                                    props: {
-                                      flex: 1,
-                                      gap: 'xs',
-                                    },
-                                    children: [
-                                      {
-                                        id: 'template-step-preview-title',
-                                        type: 'Text',
-                                        props: {
-                                          text: 'Preview instantly',
-                                          weight: 'semiBold',
-                                        },
-                                      },
-                                      {
-                                        id: 'template-step-preview-description',
-                                        type: 'Text',
-                                        props: {
-                                          emphasis: 'muted',
-                                          text: 'See it before you create',
-                                          variant: 'caption',
-                                        },
-                                      },
-                                    ],
-                                  },
-                                  {
-                                    id: 'template-step-create',
-                                    type: 'View',
-                                    props: {
-                                      flex: 1,
-                                      gap: 'xs',
-                                    },
-                                    children: [
-                                      {
-                                        id: 'template-step-create-title',
-                                        type: 'Text',
-                                        props: {
-                                          text: 'Create from template',
-                                          weight: 'semiBold',
-                                        },
-                                      },
-                                      {
-                                        id: 'template-step-create-description',
-                                        type: 'Text',
-                                        props: {
-                                          emphasis: 'muted',
-                                          text: 'Start a new project',
-                                          variant: 'caption',
-                                        },
-                                      },
-                                    ],
                                   },
                                 ],
                               },
                             ],
                           },
                           {
-                            id: 'template-search',
-                            type: 'SearchInput',
+                            id: 'template-category-filter',
+                            type: 'View',
                             props: {
-                              placeholder: 'Search templates by name or category',
-                              value: '',
+                              align: 'center',
+                              direction: 'row',
+                              gap: 's',
+                              wrap: 'wrap',
                             },
+                            children: [
+                              {
+                                id: 'template-category-all',
+                                type: 'Chip',
+                                props: {
+                                  children: 'All',
+                                  selected: true,
+                                },
+                              },
+                              {
+                                id: 'template-categories',
+                                type: 'ChipGroup',
+                                props: {
+                                  items: [],
+                                },
+                              },
+                            ],
                           },
                           {
                             id: 'template-picker-body',
@@ -1447,70 +1472,12 @@ const manifest: AppManifest = {
                             },
                             children: [
                               {
-                                id: 'template-category-filter',
-                                type: 'View',
-                                props: {
-                                  direction: {
-                                    base: 'row',
-                                    lg: 'column',
-                                  },
-                                  gap: 's',
-                                  wrap: 'wrap',
-                                  align: {
-                                    base: 'center',
-                                    lg: 'flex-start',
-                                  },
-                                  flex: {
-                                    lg: 3,
-                                  },
-                                  minWidth: 0,
-                                },
-                                children: [
-                                  {
-                                    id: 'template-category-heading-frame',
-                                    type: 'View',
-                                    props: {
-                                      when: {
-                                        base: false,
-                                        lg: true,
-                                      },
-                                    },
-                                    children: [
-                                      {
-                                        id: 'template-category-heading',
-                                        type: 'Heading',
-                                        props: {
-                                          level: 3,
-                                          size: 'h4',
-                                          text: 'Templates',
-                                        },
-                                      },
-                                    ],
-                                  },
-                                  {
-                                    id: 'template-category-all',
-                                    type: 'Chip',
-                                    props: {
-                                      children: 'All',
-                                      selected: true,
-                                    },
-                                  },
-                                  {
-                                    id: 'template-categories',
-                                    type: 'ChipGroup',
-                                    props: {
-                                      items: [],
-                                    },
-                                  },
-                                ],
-                              },
-                              {
                                 id: 'template-catalog',
                                 type: 'View',
                                 props: {
                                   gap: 'm',
                                   flex: {
-                                    lg: 9,
+                                    lg: 7,
                                   },
                                   minWidth: 0,
                                 },
@@ -1519,9 +1486,9 @@ const manifest: AppManifest = {
                                     id: 'template-browse-heading',
                                     type: 'Heading',
                                     props: {
-                                      level: 3,
-                                      size: 'h4',
-                                      text: 'Browse templates',
+                                      level: 2,
+                                      size: 'h3',
+                                      text: 'Template library',
                                     },
                                   },
                                   {
@@ -1538,6 +1505,7 @@ const manifest: AppManifest = {
                                         id: 'template-card',
                                         type: 'Card',
                                         props: {
+                                          compact: true,
                                           tone: 'outline',
                                         },
                                         children: [
@@ -1593,16 +1561,6 @@ const manifest: AppManifest = {
                                       },
                                     ],
                                   },
-                                  {
-                                    id: 'selected-template-preview',
-                                    type: 'Card',
-                                    props: {
-                                      description:
-                                        'Select a template to load its published manifest and referenced assets.',
-                                      title: 'Choose a published template',
-                                      tone: 'subtle',
-                                    },
-                                  },
                                 ],
                               },
                               {
@@ -1611,115 +1569,172 @@ const manifest: AppManifest = {
                                 props: {
                                   gap: 's',
                                   flex: {
-                                    lg: 7,
+                                    lg: 5,
                                   },
                                   minWidth: 0,
                                 },
                                 children: [
                                   {
-                                    id: 'template-live-preview-heading',
-                                    type: 'Heading',
+                                    id: 'selected-template-preview',
+                                    type: 'Card',
                                     props: {
-                                      level: 3,
-                                      size: 'h4',
-                                      text: 'Live Preview',
-                                    },
-                                  },
-                                  {
-                                    id: 'template-live-preview-frame',
-                                    type: 'View',
-                                    props: {
-                                      height: {
-                                        base: 420,
-                                        lg: 600,
-                                      },
+                                      description:
+                                        'Select a template to load its published manifest and referenced assets.',
+                                      title: 'Choose a published template',
+                                      tone: 'outline',
                                     },
                                     children: [
                                       {
-                                        id: 'template-artifact-preview',
-                                        type: 'EmbeddedTargetApplication',
+                                        id: 'selected-template-content',
+                                        type: 'View',
                                         props: {
-                                          flex: 1,
-                                          minHeight: 0,
-                                          preview: true,
-                                          resultSlot: 'templatePreview',
+                                          gap: 'm',
                                         },
+                                        children: [
+                                          {
+                                            id: 'template-live-preview-frame',
+                                            type: 'View',
+                                            props: {
+                                              height: {
+                                                base: 420,
+                                                lg: 480,
+                                              },
+                                            },
+                                            children: [
+                                              {
+                                                id: 'template-artifact-preview',
+                                                type: 'EmbeddedTargetApplication',
+                                                props: {
+                                                  flex: 1,
+                                                  minHeight: 0,
+                                                  preview: true,
+                                                  resultSlot: 'templatePreview',
+                                                },
+                                              },
+                                            ],
+                                          },
+                                          {
+                                            id: 'create-project-card',
+                                            type: 'Card',
+                                            props: {
+                                              compact: true,
+                                              title: 'Create from template',
+                                              tone: 'subtle',
+                                            },
+                                            children: [
+                                              {
+                                                id: 'create-project-bar',
+                                                type: 'View',
+                                                props: {
+                                                  gap: 's',
+                                                },
+                                                children: [
+                                                  {
+                                                    id: 'create-project-fields',
+                                                    type: 'View',
+                                                    props: {
+                                                      gap: 'xs',
+                                                    },
+                                                    children: [
+                                                      {
+                                                        id: 'project-name-label',
+                                                        type: 'Text',
+                                                        props: {
+                                                          text: 'Project name',
+                                                          variant: 'label',
+                                                        },
+                                                      },
+                                                      {
+                                                        id: 'project-name',
+                                                        type: 'TextInput',
+                                                        props: {
+                                                          placeholder: 'Project name',
+                                                          value: '',
+                                                        },
+                                                      },
+                                                      {
+                                                        id: 'selected-template-name',
+                                                        type: 'Text',
+                                                        props: {
+                                                          text: 'Select a published template.',
+                                                          variant: 'caption',
+                                                        },
+                                                      },
+                                                    ],
+                                                  },
+                                                  {
+                                                    id: 'create-project',
+                                                    type: 'Button',
+                                                    props: {
+                                                      children: 'Use template',
+                                                      leadingIcon: {
+                                                        name: 'play-outline',
+                                                      },
+                                                      size: 'l',
+                                                    },
+                                                  },
+                                                ],
+                                              },
+                                            ],
+                                          },
+                                          {
+                                            id: 'template-pages',
+                                            type: 'View',
+                                            props: {
+                                              gap: 'xs',
+                                            },
+                                            children: [
+                                              {
+                                                id: 'template-pages-heading',
+                                                type: 'Heading',
+                                                props: {
+                                                  level: 3,
+                                                  size: 'h5',
+                                                  text: 'Included pages',
+                                                },
+                                              },
+                                              {
+                                                id: 'template-pages-list',
+                                                type: 'View',
+                                                props: {
+                                                  gap: 'xs',
+                                                },
+                                                children: [
+                                                  {
+                                                    id: 'template-page',
+                                                    type: 'Text',
+                                                    props: {
+                                                      text: 'Page',
+                                                    },
+                                                  },
+                                                ],
+                                                repeat: {
+                                                  source: {
+                                                    capability:
+                                                      'api.studio-workspace.templates.inspect',
+                                                    path: 'pages',
+                                                    result: 'templatePreview',
+                                                  },
+                                                  itemAlias: 'page',
+                                                  keyPath: 'id',
+                                                  empty: [
+                                                    {
+                                                      id: 'template-pages-empty',
+                                                      type: 'Text',
+                                                      props: {
+                                                        emphasis: 'muted',
+                                                        text: 'Select a template to list its pages.',
+                                                        variant: 'caption',
+                                                      },
+                                                    },
+                                                  ],
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        ],
                                       },
                                     ],
-                                  },
-                                ],
-                              },
-                            ],
-                          },
-                          {
-                            id: 'create-project-card',
-                            type: 'Card',
-                            props: {
-                              compact: true,
-                              title: 'Create from template',
-                              tone: 'outline',
-                            },
-                            children: [
-                              {
-                                id: 'create-project-bar',
-                                type: 'View',
-                                props: {
-                                  direction: {
-                                    base: 'column',
-                                    md: 'row',
-                                  },
-                                  gap: 'm',
-                                  align: {
-                                    md: 'center',
-                                  },
-                                },
-                                children: [
-                                  {
-                                    id: 'create-project-fields',
-                                    type: 'View',
-                                    props: {
-                                      gap: 'xs',
-                                      flex: {
-                                        md: 1,
-                                      },
-                                    },
-                                    children: [
-                                      {
-                                        id: 'project-name-label',
-                                        type: 'Text',
-                                        props: {
-                                          text: 'Project name',
-                                          variant: 'label',
-                                        },
-                                      },
-                                      {
-                                        id: 'project-name',
-                                        type: 'TextInput',
-                                        props: {
-                                          placeholder: 'Project name',
-                                          value: '',
-                                        },
-                                      },
-                                      {
-                                        id: 'selected-template-name',
-                                        type: 'Text',
-                                        props: {
-                                          text: 'Select a published template.',
-                                          variant: 'caption',
-                                        },
-                                      },
-                                    ],
-                                  },
-                                  {
-                                    id: 'create-project',
-                                    type: 'Button',
-                                    props: {
-                                      children: 'Use template',
-                                      leadingIcon: {
-                                        name: 'play-outline',
-                                      },
-                                      size: 'l',
-                                    },
                                   },
                                 ],
                               },
@@ -1824,11 +1839,16 @@ const manifest: AppManifest = {
             id: 'studio-editor-header',
             type: 'View',
             props: {
-              align: 'center',
               direction: 'row',
-              gap: 'm',
-              justify: 'space-between',
               wrap: 'wrap',
+              align: 'center',
+              justify: 'space-between',
+              gap: 'm',
+              px: {
+                base: 's',
+                lg: 'm',
+              },
+              py: 's',
             },
             children: [
               {
@@ -1842,38 +1862,14 @@ const manifest: AppManifest = {
                     id: 'studio-project-context',
                     type: 'StudioProjectContext',
                     props: {
-                      chapter: 'Studio',
+                      chapter: 'Workspace',
                     },
-                  },
-                  {
-                    id: 'studio-editor-heading',
-                    type: 'Heading',
-                    props: {
-                      level: 1,
-                      size: 'h3',
-                      text: 'Inline Editor',
-                    },
-                  },
-                  {
-                    id: 'studio-editor-description-frame',
-                    type: 'View',
-                    props: {
-                      when: {
-                        base: false,
-                        md: true,
-                      },
-                    },
-                    children: [
-                      {
-                        id: 'studio-editor-description',
-                        type: 'Text',
-                        props: {
-                          text: 'Edit your app directly on the canvas.',
-                        },
-                      },
-                    ],
                   },
                 ],
+              },
+              {
+                id: 'workspace-authoring-mode',
+                type: 'StudioAuthoringMode',
               },
               {
                 id: 'studio-editor-actions',
@@ -1888,10 +1884,6 @@ const manifest: AppManifest = {
                   {
                     id: 'studio-revision-return',
                     type: 'StudioRevisionReturn',
-                  },
-                  {
-                    id: 'workspace-authoring-mode',
-                    type: 'StudioAuthoringMode',
                   },
                   {
                     id: 'studio-editor-tools-open',
@@ -1910,6 +1902,10 @@ const manifest: AppManifest = {
                     type: 'Button',
                     props: {
                       children: 'Save and reload',
+                      leadingIcon: {
+                        name: 'save-outline',
+                      },
+                      size: 's',
                     },
                   },
                 ],
@@ -1942,9 +1938,6 @@ const manifest: AppManifest = {
                     base: 'xs',
                     lg: 's',
                   },
-                  borderWidth: 1,
-                  borderColor: 'border',
-                  radius: 'l',
                 },
                 children: [
                   {
@@ -2011,11 +2004,187 @@ const manifest: AppManifest = {
                             },
                           },
                           {
+                            id: 'project-revision-history',
+                            type: 'Card',
+                            props: {
+                              compact: true,
+                              description:
+                                'Saved revisions are immutable. Restoring one creates a new revision.',
+                              title: 'Revision history',
+                              tone: 'outline',
+                            },
+                            children: [
+                              {
+                                id: 'project-current-draft',
+                                type: 'Text',
+                                props: {
+                                  text: 'Current draft: unavailable',
+                                  variant: 'label',
+                                },
+                              },
+                              {
+                                id: 'project-revisions-list',
+                                type: 'View',
+                                repeat: {
+                                  source: {
+                                    capability: 'api.studio-workspace.projects.reload',
+                                    path: 'revisions',
+                                    result: 'projectHistory',
+                                  },
+                                  itemAlias: 'revision',
+                                  keyPath: 'id',
+                                },
+                                children: [
+                                  {
+                                    id: 'project-revision-row',
+                                    type: 'Card',
+                                    props: {
+                                      compact: true,
+                                      title: 'Saved revision',
+                                      tone: 'subtle',
+                                    },
+                                    children: [
+                                      {
+                                        id: 'project-revision-actions',
+                                        type: 'View',
+                                        props: {
+                                          gap: 's',
+                                        },
+                                        children: [
+                                          {
+                                            id: 'project-revision-inspect',
+                                            type: 'View',
+                                            props: {
+                                              direction: 'row',
+                                              gap: 'xs',
+                                              wrap: 'wrap',
+                                            },
+                                            children: [
+                                              {
+                                                id: 'project-revision-preview',
+                                                type: 'Button',
+                                                props: {
+                                                  children: 'Preview',
+                                                  leadingIcon: {
+                                                    name: 'eye-outline',
+                                                  },
+                                                  variant: 'outline',
+                                                  size: 's',
+                                                },
+                                              },
+                                              {
+                                                id: 'project-revision-compare',
+                                                type: 'Button',
+                                                props: {
+                                                  children: 'Compare',
+                                                  leadingIcon: {
+                                                    name: 'git-compare-outline',
+                                                  },
+                                                  variant: 'outline',
+                                                  size: 's',
+                                                },
+                                              },
+                                            ],
+                                          },
+                                          {
+                                            id: 'project-revision-change',
+                                            type: 'View',
+                                            props: {
+                                              direction: 'row',
+                                              gap: 'xs',
+                                              wrap: 'wrap',
+                                            },
+                                            children: [
+                                              {
+                                                id: 'project-revision-restore',
+                                                type: 'Button',
+                                                props: {
+                                                  children: 'Restore',
+                                                  leadingIcon: {
+                                                    name: 'arrow-undo-outline',
+                                                  },
+                                                  variant: 'soft',
+                                                  size: 's',
+                                                },
+                                              },
+                                              {
+                                                id: 'project-revision-materialize',
+                                                type: 'Button',
+                                                props: {
+                                                  children: 'Materialize',
+                                                  leadingIcon: {
+                                                    name: 'cube-outline',
+                                                  },
+                                                  variant: 'solid',
+                                                  size: 's',
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        ],
+                                      },
+                                    ],
+                                  },
+                                ],
+                                props: {
+                                  gap: 's',
+                                },
+                              },
+                              {
+                                id: 'project-comparison-label',
+                                type: 'Text',
+                                props: {
+                                  text: 'Choose two revisions to compare their canonical previews.',
+                                },
+                              },
+                            ],
+                          },
+                          {
+                            id: 'project-materialization',
+                            type: 'Card',
+                            props: {
+                              compact: true,
+                              description:
+                                'Materialize writes one saved revision into its own project directory.',
+                              title: 'Materialization',
+                              tone: 'outline',
+                            },
+                            children: [
+                              {
+                                id: 'project-materialization-evidence',
+                                type: 'View',
+                                props: {
+                                  gap: 'xs',
+                                },
+                                children: [
+                                  {
+                                    id: 'project-materialization-revision',
+                                    type: 'Text',
+                                    props: {
+                                      text: 'No materialization result has been returned.',
+                                      variant: 'label',
+                                    },
+                                  },
+                                  {
+                                    id: 'project-materialization-saved',
+                                    type: 'Text',
+                                    props: {
+                                      emphasis: 'muted',
+                                      text: 'Choose Materialize on a saved revision.',
+                                      variant: 'caption',
+                                    },
+                                  },
+                                ],
+                              },
+                            ],
+                          },
+                          {
                             id: 'workspace-projects-pane',
                             type: 'Card',
                             props: {
                               compact: true,
                               title: 'Projects',
+                              tone: 'outline',
                             },
                             children: [
                               {
@@ -2042,107 +2211,6 @@ const manifest: AppManifest = {
                                 ],
                                 props: {
                                   gap: 'xs',
-                                },
-                              },
-                            ],
-                          },
-                          {
-                            id: 'project-revision-history',
-                            type: 'Card',
-                            props: {
-                              title: 'Revision history',
-                            },
-                            children: [
-                              {
-                                id: 'project-revision-history-description',
-                                type: 'Text',
-                                props: {
-                                  text: 'Saved revisions are immutable. Restoring one creates a new revision.',
-                                },
-                              },
-                              {
-                                id: 'project-revisions-list',
-                                type: 'View',
-                                repeat: {
-                                  source: {
-                                    capability: 'api.studio-workspace.projects.reload',
-                                    path: 'revisions',
-                                    result: 'projectHistory',
-                                  },
-                                  itemAlias: 'revision',
-                                  keyPath: 'id',
-                                },
-                                children: [
-                                  {
-                                    id: 'project-revision-row',
-                                    type: 'View',
-                                    props: {
-                                      gap: 'xs',
-                                    },
-                                    children: [
-                                      {
-                                        id: 'project-revision-label',
-                                        type: 'Text',
-                                        props: {
-                                          text: 'Saved revision',
-                                        },
-                                      },
-                                      {
-                                        id: 'project-revision-actions',
-                                        type: 'View',
-                                        props: {
-                                          direction: 'row',
-                                          gap: 'xs',
-                                          wrap: 'wrap',
-                                        },
-                                        children: [
-                                          {
-                                            id: 'project-revision-preview',
-                                            type: 'Button',
-                                            props: {
-                                              children: 'Preview',
-                                              size: 's',
-                                              variant: 'outline',
-                                            },
-                                          },
-                                          {
-                                            id: 'project-revision-compare',
-                                            type: 'Button',
-                                            props: {
-                                              children: 'Compare',
-                                              size: 's',
-                                              variant: 'outline',
-                                            },
-                                          },
-                                          {
-                                            id: 'project-revision-restore',
-                                            type: 'Button',
-                                            props: {
-                                              children: 'Restore',
-                                              size: 's',
-                                              variant: 'outline',
-                                            },
-                                          },
-                                          {
-                                            id: 'project-revision-materialize',
-                                            type: 'Button',
-                                            props: {
-                                              children: 'Materialize',
-                                              size: 's',
-                                              variant: 'outline',
-                                            },
-                                          },
-                                        ],
-                                      },
-                                    ],
-                                  },
-                                ],
-                              },
-                              {
-                                id: 'project-comparison-label',
-                                type: 'Text',
-                                props: {
-                                  text: 'Choose two revisions to compare their canonical previews.',
                                 },
                               },
                             ],
@@ -2179,8 +2247,11 @@ const manifest: AppManifest = {
             id: 'studio-build-content',
             type: 'View',
             props: {
+              p: {
+                base: 'md',
+                lg: 'l',
+              },
               gap: 'md',
-              p: 'lg',
             },
             children: [
               {
@@ -2200,11 +2271,23 @@ const manifest: AppManifest = {
                 },
               },
               {
-                id: 'studio-build-unavailable',
-                type: 'Text',
+                id: 'studio-build-status',
+                type: 'Card',
                 props: {
-                  text: 'Build is not available because no Build owner capability is connected to this project.',
+                  eyebrow: 'Capability not connected',
+                  title: 'Unavailable',
+                  tone: 'outline',
                 },
+                children: [
+                  {
+                    id: 'studio-build-unavailable',
+                    type: 'Text',
+                    props: {
+                      emphasis: 'muted',
+                      text: 'Build is not available because no Build owner capability is connected to this project.',
+                    },
+                  },
+                ],
               },
             ],
           },
@@ -2228,8 +2311,11 @@ const manifest: AppManifest = {
             id: 'studio-release-content',
             type: 'View',
             props: {
+              p: {
+                base: 'md',
+                lg: 'l',
+              },
               gap: 'md',
-              p: 'lg',
             },
             children: [
               {
@@ -2249,11 +2335,23 @@ const manifest: AppManifest = {
                 },
               },
               {
-                id: 'studio-release-unavailable',
-                type: 'Text',
+                id: 'studio-release-status',
+                type: 'Card',
                 props: {
-                  text: 'Release is not available because no Release owner capability is connected to this project.',
+                  eyebrow: 'Capability not connected',
+                  title: 'Unavailable',
+                  tone: 'outline',
                 },
+                children: [
+                  {
+                    id: 'studio-release-unavailable',
+                    type: 'Text',
+                    props: {
+                      emphasis: 'muted',
+                      text: 'Release is not available because no Release owner capability is connected to this project.',
+                    },
+                  },
+                ],
               },
             ],
           },
@@ -2277,8 +2375,11 @@ const manifest: AppManifest = {
             id: 'studio-operate-content',
             type: 'View',
             props: {
+              p: {
+                base: 'md',
+                lg: 'l',
+              },
               gap: 'md',
-              p: 'lg',
             },
             children: [
               {
@@ -2298,11 +2399,23 @@ const manifest: AppManifest = {
                 },
               },
               {
-                id: 'studio-operate-unavailable',
-                type: 'Text',
+                id: 'studio-operate-status',
+                type: 'Card',
                 props: {
-                  text: 'Operate is not available because no Operate owner capability is connected to this project.',
+                  eyebrow: 'Capability not connected',
+                  title: 'Unavailable',
+                  tone: 'outline',
                 },
+                children: [
+                  {
+                    id: 'studio-operate-unavailable',
+                    type: 'Text',
+                    props: {
+                      emphasis: 'muted',
+                      text: 'Operate is not available because no Operate owner capability is connected to this project.',
+                    },
+                  },
+                ],
               },
             ],
           },
@@ -2326,8 +2439,11 @@ const manifest: AppManifest = {
             id: 'studio-process-engine-content',
             type: 'View',
             props: {
+              p: {
+                base: 'md',
+                lg: 'l',
+              },
               gap: 'md',
-              p: 'lg',
             },
             children: [
               {
@@ -2347,11 +2463,23 @@ const manifest: AppManifest = {
                 },
               },
               {
-                id: 'studio-process-engine-unavailable',
-                type: 'Text',
+                id: 'studio-process-engine-status',
+                type: 'Card',
                 props: {
-                  text: 'Process Engine is not available because no Process Engine owner capability is connected to this project.',
+                  eyebrow: 'Capability not connected',
+                  title: 'Unavailable',
+                  tone: 'outline',
                 },
+                children: [
+                  {
+                    id: 'studio-process-engine-unavailable',
+                    type: 'Text',
+                    props: {
+                      emphasis: 'muted',
+                      text: 'Process Engine is not available because no Process Engine owner capability is connected to this project.',
+                    },
+                  },
+                ],
               },
             ],
           },
@@ -2819,6 +2947,29 @@ const manifest: AppManifest = {
           {
             when: {
               source: {
+                capability: 'state.workspace.selectedProject',
+                path: 'id',
+              },
+              operator: 'eq',
+              value: {
+                capability: 'api.studio-workspace.projects.delete',
+                path: 'id',
+                result: 'deletedProject',
+              },
+            },
+            target: {
+              capability: 'state.delete',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.selectedProject',
+                },
+              },
+            },
+          },
+          {
+            when: {
+              source: {
                 capability: 'api.studio-workspace.projects.delete',
                 result: 'deletedProject',
               },
@@ -3127,17 +3278,6 @@ const manifest: AppManifest = {
         ],
       },
     },
-    'project-revision-label': {
-      componentId: 'project-revision-label',
-      props: {
-        text: {
-          value: {
-            capability: 'context.revision',
-            path: 'id',
-          },
-        },
-      },
-    },
     'project-revision-preview': {
       componentId: 'project-revision-preview',
       events: {
@@ -3392,28 +3532,6 @@ const manifest: AppManifest = {
         ],
       },
     },
-    'workspace-create-project': {
-      componentId: 'workspace-create-project',
-      events: {
-        press: [
-          {
-            target: {
-              capability: 'state.set',
-              input: {
-                path: {
-                  kind: 'literal',
-                  value: 'workspaceView',
-                },
-                value: {
-                  kind: 'literal',
-                  value: 'templates',
-                },
-              },
-            },
-          },
-        ],
-      },
-    },
     'workspace-open-templates': {
       componentId: 'workspace-open-templates',
       events: {
@@ -3473,25 +3591,6 @@ const manifest: AppManifest = {
             },
           },
         },
-      },
-      events: {
-        valueChange: [
-          {
-            target: {
-              capability: 'state.set',
-              input: {
-                path: {
-                  kind: 'literal',
-                  value: 'workspaceView',
-                },
-                value: {
-                  capability: 'tabs.valueChange',
-                  path: 'payload.value',
-                },
-              },
-            },
-          },
-        ],
       },
     },
     'project-summary-card': {
@@ -3780,6 +3879,402 @@ const manifest: AppManifest = {
             fallback: {
               kind: 'literal',
               value: false,
+            },
+          },
+        },
+      },
+    },
+    'project-updated': {
+      componentId: 'project-updated',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Updated ',
+                },
+                {
+                  capability: 'context.project',
+                  path: 'updatedLabel',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'Last updated is unavailable.',
+            },
+          },
+        },
+      },
+    },
+    'project-details': {
+      componentId: 'project-details',
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.selectedProject',
+                },
+                value: {
+                  kind: 'object',
+                  fields: {
+                    id: {
+                      capability: 'context.project',
+                      path: 'id',
+                    },
+                    name: {
+                      capability: 'context.project',
+                      path: 'name',
+                    },
+                    revisionId: {
+                      capability: 'context.project',
+                      path: 'revisionId',
+                    },
+                    updatedLabel: {
+                      capability: 'context.project',
+                      path: 'updatedLabel',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+    'project-detail': {
+      componentId: 'project-detail',
+      props: {
+        title: {
+          value: {
+            kind: 'fallback',
+            value: {
+              capability: 'state.workspace.selectedProject',
+              path: 'name',
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'No project selected',
+            },
+          },
+        },
+        description: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Projects / ',
+                },
+                {
+                  capability: 'state.workspace.selectedProject',
+                  path: 'name',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'Choose Details on a project to inspect it.',
+            },
+          },
+        },
+      },
+    },
+    'project-detail-revision': {
+      componentId: 'project-detail-revision',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Revision: ',
+                },
+                {
+                  capability: 'state.workspace.selectedProject',
+                  path: 'revisionId',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'Revision: —',
+            },
+          },
+        },
+      },
+    },
+    'project-detail-updated': {
+      componentId: 'project-detail-updated',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Last updated: ',
+                },
+                {
+                  capability: 'state.workspace.selectedProject',
+                  path: 'updatedLabel',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'Last updated: —',
+            },
+          },
+        },
+      },
+    },
+    'project-detail-open': {
+      componentId: 'project-detail-open',
+      props: {
+        disabled: {
+          value: {
+            kind: 'lookup',
+            source: {
+              kind: 'fallback',
+              value: {
+                capability: 'state.workspace.selectedProject',
+                path: 'id',
+              },
+              fallback: {
+                kind: 'literal',
+                value: '',
+              },
+            },
+            cases: [
+              {
+                key: '',
+                value: {
+                  kind: 'literal',
+                  value: true,
+                },
+              },
+            ],
+            fallback: {
+              kind: 'literal',
+              value: false,
+            },
+          },
+        },
+      },
+      events: {
+        press: [
+          {
+            target: {
+              capability: 'api.studio-workspace.projects.read',
+              input: {
+                projectId: {
+                  capability: 'state.workspace.selectedProject',
+                  path: 'id',
+                },
+              },
+              result: 'selectedProject',
+            },
+            when: {
+              source: {
+                capability: 'state.workspace.selectedProject',
+                path: 'id',
+              },
+              operator: 'exists',
+            },
+          },
+          {
+            target: {
+              capability: 'state.set',
+              input: {
+                path: {
+                  kind: 'literal',
+                  value: 'workspace.currentProject',
+                },
+                value: {
+                  capability: 'api.studio-workspace.projects.read',
+                  path: 'id',
+                  result: 'selectedProject',
+                },
+              },
+            },
+            when: {
+              source: {
+                capability: 'state.workspace.selectedProject',
+                path: 'id',
+              },
+              operator: 'exists',
+            },
+          },
+          {
+            target: {
+              capability: 'navigator.navigate',
+              input: {
+                route: {
+                  kind: 'literal',
+                  value: 'project-studio',
+                },
+                params: {
+                  kind: 'object',
+                  fields: {
+                    projectId: {
+                      capability: 'api.studio-workspace.projects.read',
+                      path: 'id',
+                      result: 'selectedProject',
+                    },
+                  },
+                },
+              },
+            },
+            when: {
+              source: {
+                capability: 'state.workspace.selectedProject',
+                path: 'id',
+              },
+              operator: 'exists',
+            },
+          },
+        ],
+      },
+    },
+    'template-page': {
+      componentId: 'template-page',
+      props: {
+        text: {
+          value: {
+            capability: 'context.page',
+            path: 'title',
+          },
+        },
+      },
+    },
+    'project-revision-row': {
+      componentId: 'project-revision-row',
+      props: {
+        title: {
+          value: {
+            capability: 'context.revision',
+            path: 'id',
+          },
+        },
+        description: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Saved ',
+                },
+                {
+                  capability: 'context.revision',
+                  path: 'savedAtLabel',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'Saved time is unavailable.',
+            },
+          },
+        },
+      },
+    },
+    'project-current-draft': {
+      componentId: 'project-current-draft',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Current draft: ',
+                },
+                {
+                  capability: 'api.studio-workspace.projects.read',
+                  path: 'manifest.draft.revisionId',
+                  result: 'openProject',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'Current draft: unavailable',
+            },
+          },
+        },
+      },
+    },
+    'project-materialization-revision': {
+      componentId: 'project-materialization-revision',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Materialized revision ',
+                },
+                {
+                  capability: 'api.studio-workspace.projects.materialize',
+                  path: 'id',
+                  result: 'materializedRevision',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'No materialization result has been returned.',
+            },
+          },
+        },
+      },
+    },
+    'project-materialization-saved': {
+      componentId: 'project-materialization-saved',
+      props: {
+        text: {
+          value: {
+            kind: 'fallback',
+            value: {
+              kind: 'string',
+              parts: [
+                {
+                  kind: 'literal',
+                  value: 'Revision saved ',
+                },
+                {
+                  capability: 'api.studio-workspace.projects.materialize',
+                  path: 'savedAtLabel',
+                  result: 'materializedRevision',
+                },
+              ],
+            },
+            fallback: {
+              kind: 'literal',
+              value: 'Choose Materialize on a saved revision.',
             },
           },
         },

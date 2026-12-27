@@ -6,7 +6,7 @@ import { Grid, Screen, ScrollView } from '@ankhorage/zora/layout';
 import { Modal } from '@ankhorage/zora/modal';
 import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
 import { SearchInput } from '@ankhorage/zora/search-input';
-import { Tab, TabList, TabPanel, Tabs } from '@ankhorage/zora/tabs';
+import { TabPanel, Tabs } from '@ankhorage/zora/tabs';
 import { Heading, Text } from '@ankhorage/zora/text';
 import { TextInput } from '@ankhorage/zora/text-input';
 import { View } from '@ankhorage/zora/view';
@@ -29,8 +29,6 @@ export const runtimeComponentRegistry = createZoraComponentRegistry({
   ScrollView,
   Modal,
   SearchInput,
-  Tab,
-  TabList,
   TabPanel,
   Tabs,
   Heading,

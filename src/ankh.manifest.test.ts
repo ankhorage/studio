@@ -426,11 +426,7 @@ test('switches between the Projects and Templates tabs through workspace state',
   const bindings = manifest.dataBindings;
   if (bindings === undefined) throw new Error('Expected workspace data bindings.');
 
-  for (const nodeId of [
-    'workspace-create-project',
-    'workspace-open-templates',
-    'choose-template',
-  ]) {
+  for (const nodeId of ['workspace-open-templates', 'choose-template']) {
     expect(new Map(Object.entries(bindings)).get(nodeId)?.events?.press).toEqual([
       {
         target: {

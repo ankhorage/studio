@@ -4,10 +4,12 @@ import { View as NativeView, StyleSheet, useWindowDimensions } from 'react-nativ
 import { View } from '@ankhorage/zora/view';
 
 const SIDE_PANEL_MIN_WINDOW_WIDTH = 768;
+const WIDE_WINDOW_WIDTH = 1024;
 const styles = StyleSheet.create({
-  bottom: { bottom: 0, height: '70%', left: 0, position: 'absolute', right: 0, zIndex: 1 },
+  bottom: { bottom: 0, height: '80%', left: 0, position: 'absolute', right: 0, zIndex: 1 },
   hidden: { display: 'none' },
   side: { bottom: 0, position: 'absolute', right: 0, top: 0, width: 360, zIndex: 1 },
+  wide: { width: 480 },
 });
 
 /***
@@ -25,7 +27,10 @@ export function StudioProjectTools({
   readonly open?: boolean;
 }) {
   const { width } = useWindowDimensions();
-  const placement = width >= SIDE_PANEL_MIN_WINDOW_WIDTH ? styles.side : styles.bottom;
+  const placement =
+    width >= SIDE_PANEL_MIN_WINDOW_WIDTH
+      ? [styles.side, width >= WIDE_WINDOW_WIDTH ? styles.wide : undefined]
+      : styles.bottom;
   return (
     <NativeView
       accessibilityLabel={accessibilityLabel}

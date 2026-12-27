@@ -3,60 +3,37 @@ import type { WorkspaceNavigatorProps } from '@ankhorage/navigator/workspace';
 /*** Project contextual routes must not be reachable from a project-free workspace page. */
 export function createStudioWorkspaceRoutes(
   projectId: string | undefined,
+  projectName?: string,
 ): WorkspaceNavigatorProps['routes'] {
   const projectHref = projectId === undefined ? null : `/projects/${projectId}`;
+  /*** Describe one chapter of the open project, unreachable while no project is loaded. */
+  const chapter = (id: string, label: string, icon: string, segment: string) => ({
+    description: projectName,
+    href: projectHref === null ? null : `${projectHref}${segment}`,
+    icon: { name: icon, provider: 'Ionicons' } as const,
+    id,
+    label,
+    parentId: 'project-context',
+    visible: projectId !== undefined,
+  });
   return [
     {
       href: '/',
-      icon: { name: 'layers-outline', provider: 'Ionicons' },
+      icon: { name: 'folder-outline', provider: 'Ionicons' },
       id: 'projects',
       label: 'Projects',
     },
+    {
+      href: '/',
+      icon: { name: 'layers-outline', provider: 'Ionicons' },
+      id: 'templates',
+      label: 'Templates',
+    },
     { href: null, id: 'project-context', label: 'Project', visible: false },
-    {
-      description: 'Open Studio project workspace.',
-      href: projectHref,
-      icon: { name: 'create-outline', provider: 'Ionicons' },
-      id: 'project-studio',
-      label: 'Studio',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
-    {
-      description: 'Build is not configured for this project.',
-      href: projectHref === null ? null : `${projectHref}/build`,
-      icon: { name: 'play-outline', provider: 'Ionicons' },
-      id: 'project-build',
-      label: 'Build',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
-    {
-      description: 'Release is not configured for this project.',
-      href: projectHref === null ? null : `${projectHref}/release`,
-      icon: { name: 'rocket-outline', provider: 'Ionicons' },
-      id: 'project-release',
-      label: 'Release',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
-    {
-      description: 'Operate is not configured for this project.',
-      href: projectHref === null ? null : `${projectHref}/operate`,
-      icon: { name: 'pulse-outline', provider: 'Ionicons' },
-      id: 'project-operate',
-      label: 'Operate',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
-    {
-      description: 'Process Engine is not configured for this project.',
-      href: projectHref === null ? null : `${projectHref}/process-engine`,
-      icon: { name: 'git-network-outline', provider: 'Ionicons' },
-      id: 'project-process-engine',
-      label: 'Process Engine',
-      parentId: 'project-context',
-      visible: projectId !== undefined,
-    },
+    chapter('project-studio', 'Workspace', 'desktop-outline', ''),
+    chapter('project-build', 'Build', 'hammer-outline', '/build'),
+    chapter('project-operate', 'Operate', 'pulse-outline', '/operate'),
+    chapter('project-process-engine', 'Process Engine', 'git-network-outline', '/process-engine'),
+    chapter('project-release', 'Release', 'rocket-outline', '/release'),
   ];
 }

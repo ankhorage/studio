@@ -16,9 +16,12 @@ type StudioWorkspaceTheme = Readonly<{
 
 /*** Project the resolved Studio theme onto Navigator's light or dark workspace chrome. */
 export function resolveStudioWorkspacePresentation({
+  compact = false,
   mode,
   theme,
-}: StudioWorkspaceTheme): NonNullable<WorkspaceNavigatorProps['presentation']> {
+}: StudioWorkspaceTheme & { readonly compact?: boolean }): NonNullable<
+  WorkspaceNavigatorProps['presentation']
+> {
   const { brand, neutral } = theme.semantics;
   const plum = theme.swatches.primary;
   const onPlum = theme.swatches.neutral['50'];
@@ -44,11 +47,19 @@ export function resolveStudioWorkspacePresentation({
       foreground: onPlum,
       mutedForeground: plum['200'],
     },
-    topBar: {
-      background: neutral.bg,
-      divider: neutral.divider,
-      foreground: neutral.text,
-      mutedForeground: neutral.textMuted,
-    },
+    // The compact header carries the brand, so it shares the sidebar's plum surface.
+    topBar: compact
+      ? {
+          background: panel,
+          divider: panelSelection,
+          foreground: onPlum,
+          mutedForeground: plum['200'],
+        }
+      : {
+          background: neutral.bg,
+          divider: neutral.divider,
+          foreground: neutral.text,
+          mutedForeground: neutral.textMuted,
+        },
   };
 }

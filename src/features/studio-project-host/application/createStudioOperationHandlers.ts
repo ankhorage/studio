@@ -3,14 +3,17 @@ import { deriveProjectIdentity, type ProjectRepository, projects } from '@ankhor
 import { createTemplateArtifact, type listTemplates, resolveTemplate } from '@ankhorage/templates';
 
 import type { StudioResponse } from '@/types/studioOperation';
+import { formatTimestamp } from '@/utils/formatTimestamp';
 import { withRepositoryAsync } from '@/utils/withRepositoryAsync';
 import { withSessionAsync } from '@/utils/withSessionAsync';
 
 import { createProjectHistoryOperationHandlers } from '../../project-history-host/application/createProjectHistoryOperationHandlers';
+import { withSavedAtLabel } from '../../project-history-host/domain/withSavedAtLabel';
 import { isCanonicalProjectId } from '../domain/projectResources';
 import { readPublishedTemplate } from '../domain/readPublishedTemplate';
 import { selectProjectsByName } from '../domain/selectProjectsByName';
 import { selectPublishedTemplates } from '../domain/selectPublishedTemplates';
+import { summarizeTemplatePages } from '../domain/summarizeTemplatePages';
 import type {
   StudioApiRequest,
   StudioProjectAccess,
@@ -95,7 +98,11 @@ export function createStudioOperationHandlers(access: StudioProjectAccess) {
     'projects.reload': async (request: StudioApiRequest) =>
       withProjectAsync(access, request, 'projects.reload', async (repository, id) => {
         const manifest = await projects.reload(repository, { id });
-        return manifest === null ? missingProject() : { body: manifest };
+        return manifest === null
+          ? missingProject()
+          : {
+              body: { ...manifest, revisions: manifest.revisions.map(withSavedAtLabel) },
+            };
       }),
     ...createProjectHistoryOperationHandlers(access),
   };
@@ -137,7 +144,9 @@ function inspectTemplate(request: StudioApiRequest): StudioResponse {
     category: selectedTemplate.category,
     slug: selectedTemplate.slug,
   });
-  return { body: { ...selectedTemplate, ...artifact } };
+  return {
+    body: { ...selectedTemplate, ...artifact, pages: summarizeTemplatePages(artifact.manifest) },
+  };
 }
 
 /*** Run one persistence operation bound to the exact project of the request path. */
@@ -257,6 +266,7 @@ function summarizeProject(project: Awaited<ReturnType<typeof projects.create>>) 
     name: project.name,
     revisionId: project.manifest.draft?.revisionId ?? null,
     updatedAt: project.updatedAt,
+    updatedLabel: formatTimestamp(project.updatedAt),
   };
 }
 

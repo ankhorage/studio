@@ -1,7 +1,13 @@
 import { use, useEffect } from 'react';
 
 import { useRuntimeRendererConfig } from '@ankhorage/runtime';
+import { Badge } from '@ankhorage/zora/badge';
 import { Text } from '@ankhorage/zora/text';
+import { View } from '@ankhorage/zora/view';
+
+import { readOpenProject } from '@/features/embedded-target-application/domain/readOpenProject';
+
+import { readProjectName } from '../../domain/readProjectName';
 
 import { StudioProjectResultsContext } from './StudioProjectResultsContext';
 
@@ -15,12 +21,11 @@ export function StudioProjectContext({ chapter }: { readonly chapter: string }) 
   useEffect(() => {
     retainProjectResults({ openProject, projectHistory });
   }, [openProject, projectHistory, retainProjectResults]);
-  return projectName === undefined ? null : <Text>{`Projects / ${projectName} / ${chapter}`}</Text>;
-}
-
-/*** Read the persisted project name, leaving the owner's not-found or error state intact when absent. */
-function readProjectName(value: unknown): string | undefined {
-  if (typeof value !== 'object' || value === null) return undefined;
-  const name: unknown = Reflect.get(value, 'name');
-  return typeof name === 'string' && name !== '' ? name : undefined;
+  const revisionId = readOpenProject(openProject)?.revisionId;
+  return projectName === undefined ? null : (
+    <View align="center" direction="row" gap="s" wrap="wrap">
+      <Text weight="semiBold">{`Projects / ${projectName} / ${chapter}`}</Text>
+      {revisionId === undefined ? null : <Badge>{`Revision ${revisionId}`}</Badge>}
+    </View>
+  );
 }
