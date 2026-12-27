@@ -3,13 +3,13 @@ import { View as NativeView, StyleSheet, useWindowDimensions } from 'react-nativ
 
 import { View } from '@ankhorage/zora/view';
 
-const SIDE_PANEL_MIN_WINDOW_WIDTH = 768;
-const WIDE_WINDOW_WIDTH = 1024;
+import { resolveStudioProjectToolsLayout } from '../../domain/resolveStudioProjectToolsLayout';
+
 const styles = StyleSheet.create({
   bottom: { bottom: 0, height: '80%', left: 0, position: 'absolute', right: 0, zIndex: 1 },
+  contextual: { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0, zIndex: 1 },
   hidden: { display: 'none' },
   side: { bottom: 0, position: 'absolute', right: 0, top: 0, width: 360, zIndex: 1 },
-  wide: { width: 480 },
 });
 
 /***
@@ -27,10 +27,9 @@ export function StudioProjectTools({
   readonly open?: boolean;
 }) {
   const { width } = useWindowDimensions();
+  const layout = resolveStudioProjectToolsLayout(width);
   const placement =
-    width >= SIDE_PANEL_MIN_WINDOW_WIDTH
-      ? [styles.side, width >= WIDE_WINDOW_WIDTH ? styles.wide : undefined]
-      : styles.bottom;
+    layout === 'sheet' ? styles.bottom : layout === 'side' ? styles.side : styles.contextual;
   return (
     <NativeView
       accessibilityLabel={accessibilityLabel}

@@ -18,6 +18,7 @@ import type {
 import { createAuthoringSurfaces } from '../../domain/createAuthoringSurfaces';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { resolveAuthoringPanelLayout } from '../../domain/resolveAuthoringPanelLayout';
+import { resolveAuthoringWorkspacePresentation } from '../../domain/resolveAuthoringWorkspacePresentation';
 import { resolveTargetScreenRouteChain } from '../../domain/resolveTargetScreenRouteChain';
 import { selectAuthoringTab } from '../../domain/selectAuthoringTab';
 import { createNestedRouteParams } from '../../utils/createNestedRouteParams';
@@ -37,6 +38,7 @@ const PANEL_FRAME = {
   radius: 'l',
 } as const;
 const styles = StyleSheet.create({
+  canvasHidden: { display: 'none' },
   inspector: { width: 300 },
   root: { flex: 1, minHeight: 0 },
   screenTools: { width: 240 },
@@ -83,6 +85,7 @@ export function EmbeddedTargetAuthoringWorkspace({
   );
   const layout = surfaces === undefined ? undefined : resolveAuthoringPanelLayout(width);
   const focusedTab = tools.focus === 'screens' ? tools.screensTab : tools.inspectorTab;
+  const presentation = resolveAuthoringWorkspacePresentation(layout, focusedTab);
   const selectTab = (tab: EmbeddedTargetAuthoringTab) =>
     onToolsChange((current) => selectAuthoringTab(current, tab));
   const selectScreen = (selectedScreenId: string) => {
@@ -132,27 +135,38 @@ export function EmbeddedTargetAuthoringWorkspace({
           onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
         >
           <View
-            direction={layout === 'sheet' ? 'column' : 'row'}
+            direction={presentation === 'sheet' ? 'column' : 'row'}
             flex={1}
-            gap={layout === 'sheet' ? undefined : 's'}
+            gap={presentation === 'sheet' ? undefined : 's'}
             minHeight={0}
           >
-            {layout === 'split' ? (
+            {presentation === 'split' ? (
               <View {...PANEL_FRAME} accessibilityLabel="Screen tools" style={styles.screenTools}>
                 {renderPanel(tools.screensTab, SCREEN_TABS)}
               </View>
             ) : null}
-            <View {...PANEL_FRAME} flex={1} key="canvas" minWidth={0}>
+            <View
+              {...PANEL_FRAME}
+              flex={1}
+              key="canvas"
+              minWidth={0}
+              style={presentation === 'contextual' ? styles.canvasHidden : undefined}
+            >
               {children}
             </View>
-            {layout === 'split' || layout === 'side' ? (
+            {presentation === 'split' || presentation === 'side' ? (
               <View {...PANEL_FRAME} accessibilityLabel="Inspector" style={styles.inspector}>
-                {layout === 'split'
+                {presentation === 'split'
                   ? renderPanel(tools.inspectorTab, INSPECTOR_TABS)
                   : renderPanel(focusedTab, ALL_TABS)}
               </View>
             ) : null}
-            {layout === 'sheet' ? (
+            {presentation === 'contextual' ? (
+              <View {...PANEL_FRAME} accessibilityLabel="API and admin workspace" flex={1}>
+                {renderPanel('api-admin', ALL_TABS)}
+              </View>
+            ) : null}
+            {presentation === 'sheet' ? (
               <>
                 <EmbeddedTargetAuthoringTabs
                   tabs={ALL_TABS}
