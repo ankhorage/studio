@@ -55,7 +55,7 @@ Each pair uses the shared shell. “Unavailable” is explicit owner-capability 
 | Inspector — Bindings | property-to-declared-source rows; no synthetic binding chooser | same groups in one column | no bindings, selected binding, no node |
 | Inspector — Theme | actual theme surfaces and active-surface selector | existing horizontal section strip | available surfaces, unavailable authoring |
 | Inline editing | live type scale; subtle edit boundary; Escape/blur/submit stated | same text-first treatment | active, committed, cancelled, native limitation |
-| Component picker | search and insertion cards only for Templates-accepted placement | search then accepted cards in sheet | no target, no accepted component, pending Studio #2183 |
+| Component picker | search and insertion cards only for Templates-accepted placement | search, then accepted cards or the explicit empty state in sheet | no target, no accepted component, pending Studio #2183 |
 | Media | existing pool/stored revision media with source/provenance | sheet list with thumbnail, type, use context | unavailable, persistence feedback, assignment pending Templates #1678 |
 | Revision history | immutable timeline/list; Preview, Compare, Restore, Materialize separated by consequence | revision cards/detail sheet, visible Back to current | loading, selected, preview, compare, restore success/error |
 | Materialization | exact revision identity and directory evidence only when returned | same evidence in detail card | not materialized, owner-reported progress, success/failure, legacy needs materialization |
@@ -89,7 +89,25 @@ The shared Aurora Launch artwork is an original generated design asset, retained
 
 ## Consolidated visual review
 
-All 30 PNG references were individually regenerated in this revision and reviewed as 15 adjacent desktop/mobile pairs. The review checks the shared `/\\` mark and **Ankhorage Studio** wordmark, violet/ivory surface roles, compact type scale, context-specific controls, Aurora Launch/r3 content continuity, realistic project art, and explicit capability-state treatment. It also checks the editor sequence as one workflow: desktop preserves screen navigation, canvas and inspector; mobile preserves the same canvas context with contextual inspector content rather than changing application shells.
+All 30 PNG references were reviewed as 15 adjacent desktop/mobile pairs. The review checks the shared `/\\` mark and **Ankhorage Studio** wordmark, violet/ivory surface roles, compact type scale, context-specific controls, Aurora Launch/r3 content continuity, realistic project art, and explicit capability-state treatment. It also checks the editor sequence as one workflow: desktop preserves screen navigation, canvas and inspector; mobile preserves the same canvas context with contextual inspector content rather than changing application shells. The Workspace and Component Insertion mobile references were refined in this final pass to remove physical handset frames and OS chrome while retaining their native application headers and bottom sheets.
+
+| Pair | Final visual review |
+| --- | --- |
+| Projects | Editorial project imagery, selected-project detail and compact mobile cards retain the same Aurora Launch/r3 context. |
+| Templates | Catalogue density, preview artwork and template metadata remain equivalent without adding catalogue actions. |
+| Workspace | Desktop keeps the three-part editor; mobile is now an edge-to-edge application surface with the same selected heading and Properties sheet. |
+| Screens & Routes | Route selection, canvas preview and the explicit card-pile limitation remain aligned on both sizes. |
+| Component Insertion | The accepted-only target and empty accepted set stay visible; mobile is now edge-to-edge rather than a device mockup. |
+| Inline Text Editing | The active canvas text, typography controls and commit/cancel state describe one direct-editing state. |
+| Properties Inspector | Grouped values, owner-provided status and the selected heading correspond across the pair. |
+| Bindings Inspector | The selected element, declared source rows and no-bindings state remain explicit without a synthetic chooser. |
+| Theme | Shared violet/ivory surface previews and the unavailable-authoring distinction are preserved. |
+| Media Library | Asset imagery, inspection hierarchy and pending-assignment treatment remain clear and consistent. |
+| API & Admin Information | Method, path, intent and protocol stay informational; no lifecycle or authorization capability is implied. |
+| Revision History | Current draft, immutable revisions, comparison and restoration consequences remain visually separated. |
+| Materialization | Exact revision identity and owner-returned-evidence boundaries remain visible without fabricated progress. |
+| Package Updater | The ordered inspect, review, apply, verify and conditional recovery sequence retains its factual state language. |
+| Operations | Capability cards, executable-operation boundaries and returned-result states remain distinct at both densities. |
 
 The approved Social Media Manager reference was used as a quality comparison for density, card hierarchy, spacing rhythm, and responsive composition only. Its Calendar, Analytics, and Team navigation is intentionally absent. This is visible design-evidence review, not a claim of runtime behaviour, semantic accessibility, responsive implementation, or owner-returned execution outcomes.
 
