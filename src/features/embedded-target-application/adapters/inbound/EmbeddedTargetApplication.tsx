@@ -1,4 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  type ComponentProps,
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -19,17 +29,27 @@ import { Text } from '@ankhorage/zora';
 import type {
   AuthoringMediaStorageHost,
   EmbeddedTargetAuthoringState,
+  EmbeddedTargetAuthoringToolState,
 } from '@/types/embeddedTargetApplication';
 
 import { createAuthoringMediaAssetResolver } from '../../domain/createAuthoringMediaAssetResolver';
 import { createAuthoringMediaUris } from '../../domain/createAuthoringMediaUris';
 import { createProjectAuthoringStateStore } from '../../domain/createProjectAuthoringStateStore';
+import { isAuthoringNodeMissing } from '../../domain/isAuthoringNodeMissing';
 import { readOpenProject } from '../../domain/readOpenProject';
+import { reconcileAuthoringToolState } from '../../domain/reconcileAuthoringToolState';
 
 import { EmbeddedTargetRuntime } from './EmbeddedTargetRuntime';
 import { resolveEmbeddedTarget } from './resolveEmbeddedTarget';
 
 const styles = StyleSheet.create({ frame: { flex: 1, minHeight: 0, overflow: 'hidden' } });
+const INITIAL_TOOLS: EmbeddedTargetAuthoringToolState = {
+  focus: 'screens',
+  inspectorTab: 'properties',
+  screenBrowserPresentation: 'vertical-list',
+  screensTab: 'screens',
+  sheetOpen: false,
+};
 
 /***
  * Render the persisted application of the open project inside Studio's manifest-driven workspace.
@@ -98,22 +118,43 @@ export function EmbeddedTargetApplication({
   if (!parsed.ok) return <Text>{`The project manifest is invalid: ${parsed.message}`}</Text>;
 
   return (
-    <LiveEmbeddedTargetApplication
+    <ProjectEmbeddedTargetApplication
       authoringState={resultSlot === undefined ? authoringState : { mode: 'preview' }}
       executeCapability={
         resultSlot === undefined && writeResultSlot !== undefined ? executeCapability : undefined
       }
       initialManifest={parsed.manifest}
-      key={`${project.id}:${project.revisionId ?? ''}`}
+      // Another project starts over with fresh tools.
+      key={project.id}
       projectId={resultSlot === undefined ? project.id : undefined}
       resolveMediaAsset={resolveMediaAsset}
       revisionId={resultSlot === undefined ? project.revisionId : undefined}
+      sourceRevisionId={project.revisionId}
       stateAdapter={stateAdapter}
       onManifestChange={resultSlot === undefined ? saveDraft : () => undefined}
       onProjectStored={openStoredProject}
       onSelectionChange={
         resultSlot === undefined ? authoringStateStore.setSelectedComponentId : () => undefined
       }
+    />
+  );
+}
+
+/***
+ * Keep Studio's tool presentation for as long as one project stays open, while everything below it is
+ * replaced with each saved revision.
+ */
+function ProjectEmbeddedTargetApplication(
+  props: Omit<ComponentProps<typeof LiveEmbeddedTargetApplication>, 'onToolsChange' | 'tools'>,
+) {
+  const [tools, setTools] = useState(INITIAL_TOOLS);
+  return (
+    <LiveEmbeddedTargetApplication
+      {...props}
+      // Keying by revision replaces the Runtime state only when its persisted source changes.
+      key={props.sourceRevisionId ?? ''}
+      tools={tools}
+      onToolsChange={setTools}
     />
   );
 }
@@ -126,24 +167,37 @@ function LiveEmbeddedTargetApplication({
   onManifestChange,
   onProjectStored,
   onSelectionChange,
+  onToolsChange,
   projectId,
   resolveMediaAsset,
   revisionId,
   stateAdapter,
+  tools,
 }: {
   readonly authoringState: EmbeddedTargetAuthoringState;
   readonly executeCapability: RuntimeCapabilityExecutor | undefined;
   readonly initialManifest: AppManifest;
+  readonly onToolsChange: Dispatch<SetStateAction<EmbeddedTargetAuthoringToolState>>;
   readonly projectId: string | undefined;
   readonly resolveMediaAsset: RuntimeMediaAssetResolver | undefined;
   readonly revisionId: string | undefined;
+  /** The mounted revision, also known for read-only targets that expose no editable revision. */
+  readonly sourceRevisionId: string | undefined;
   readonly stateAdapter: StateAdapter | undefined;
+  readonly tools: EmbeddedTargetAuthoringToolState;
   readonly onManifestChange: (manifest: AppManifest) => void;
   readonly onProjectStored: (project: unknown) => void;
   readonly onSelectionChange: (componentId: string | undefined) => void;
 }) {
   const [manifest, setManifest] = useState(initialManifest);
   const [savedManifest] = useState(initialManifest);
+  // Only the selection carried into this revision is checked; later ones may address unsaved nodes.
+  const [carriedSelection] = useState(authoringState.selectedComponentId);
+  useEffect(() => {
+    onToolsChange((current) => reconcileAuthoringToolState(current, savedManifest));
+    if (carriedSelection !== undefined && isAuthoringNodeMissing(savedManifest, carriedSelection))
+      onSelectionChange(undefined);
+  }, [carriedSelection, onSelectionChange, onToolsChange, savedManifest]);
   const mediaUris = useMemo(
     () => createAuthoringMediaUris(savedManifest, resolveMediaAsset),
     [resolveMediaAsset, savedManifest],
@@ -176,7 +230,6 @@ function LiveEmbeddedTargetApplication({
   );
   return (
     <View style={styles.frame}>
-      {/* Keying by project and revision replaces the Runtime state only when its persisted source changes. */}
       <EmbeddedTargetRuntime
         authoringState={authoringState}
         manifest={manifest}
@@ -186,8 +239,10 @@ function LiveEmbeddedTargetApplication({
         resolveMediaAsset={resolveMediaAsset}
         revisionId={revisionId}
         stateAdapter={stateAdapter}
+        tools={tools}
         onManifestChange={updateManifest}
         onSelectionChange={onSelectionChange}
+        onToolsChange={onToolsChange}
       />
     </View>
   );
