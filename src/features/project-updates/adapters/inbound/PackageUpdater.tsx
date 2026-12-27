@@ -2,17 +2,14 @@ import { useCallback, useState } from 'react';
 
 import type { BindingValue } from '@ankhorage/contracts';
 import { useRuntimeRendererConfig } from '@ankhorage/runtime';
-import { Button } from '@ankhorage/zora/button';
-import { Card } from '@ankhorage/zora/card';
-import { Text } from '@ankhorage/zora/text';
-import { TextInput } from '@ankhorage/zora/text-input';
-import { View } from '@ankhorage/zora/view';
 
 import { readOpenProject } from '../../../embedded-target-application/domain/readOpenProject';
 import {
   type ProjectUpdateLifecycleState,
   projectUpdateLifecycleState,
 } from '../../domain/projectUpdateLifecycleState';
+
+import { ProjectUpdatePresentation } from './ProjectUpdatePresentation';
 
 type LifecycleResult = ProjectUpdateLifecycleState['status'];
 
@@ -21,12 +18,21 @@ export function PackageUpdater() {
   const { resultSlots } = useRuntimeRendererConfig();
   const project = readOpenProject(resultSlots?.openProject);
   return project === undefined ? null : (
-    <ProjectPackageUpdater key={project.id} projectId={project.id} />
+    <ProjectPackageUpdater
+      key={project.id}
+      projectId={project.id}
+      projectLabel={[readProjectName(resultSlots?.openProject), project.revisionId]
+        .filter((part) => part !== undefined)
+        .join(' · ')}
+    />
   );
 }
 
 /*** Render lifecycle state keyed to exactly one project so React discards old pending state on a project change. */
-function ProjectPackageUpdater({ projectId }: Readonly<{ projectId: string }>) {
+function ProjectPackageUpdater({
+  projectId,
+  projectLabel,
+}: Readonly<{ projectId: string; projectLabel: string }>) {
   const { executeCapability } = useRuntimeRendererConfig();
   const [state, setState] = useState(() => projectUpdateLifecycleState.create(projectId));
 
@@ -114,100 +120,24 @@ function ProjectPackageUpdater({ projectId }: Readonly<{ projectId: string }>) {
   }, [executeAsync, projectId, state.operationId]);
   const canApply = state.plan !== undefined && state.reviewed && isExecutablePlan(state.plan);
   return (
-    <Card
-      description="Inspect, review, apply, recover and verify the existing materialized project through APM."
-      title="Package Updater"
-    >
-      <View gap="sm">
-        <Button onPress={() => void inspectAsync()}>Inspect updates</Button>
-        <Button variant="outline" onPress={() => void planAsync()}>
-          Review plan
-        </Button>
-        <Result label="Status" value={state.status} />
-        <Result label="Reviewed plan" value={state.plan} />
-        <Button
-          disabled={state.plan === undefined}
-          variant="outline"
-          onPress={() => setState((current) => projectUpdateLifecycleState.toggleReviewed(current))}
-        >
-          {state.reviewed ? 'Plan reviewed' : 'Confirm plan review'}
-        </Button>
-        <PermissionControls
-          permissions={state.permissions}
-          onChange={(permissions) =>
-            setState((current) => projectUpdateLifecycleState.setPermissions(current, permissions))
-          }
-        />
-        <Button disabled={!canApply} onPress={() => void applyAsync()}>
-          Apply reviewed plan
-        </Button>
-        <TextInput
-          accessibilityLabel="APM operation ID"
-          placeholder="APM operation ID"
-          value={state.operationId}
-          onChangeText={(operationId) =>
-            setState((current) => projectUpdateLifecycleState.setOperationId(current, operationId))
-          }
-        />
-        <Button
-          disabled={state.operationId.trim() === ''}
-          variant="outline"
-          onPress={() => void recoverAsync()}
-        >
-          Resume recovery
-        </Button>
-        <Button
-          disabled={state.operationId.trim() === ''}
-          variant="outline"
-          onPress={() => void verifyAsync()}
-        >
-          Verify operation
-        </Button>
-        <Result label="Execution and recovery" value={state.execution} />
-        <Result label="Verification" value={state.verification} />
-      </View>
-    </Card>
+    <ProjectUpdatePresentation
+      canApply={canApply}
+      projectLabel={projectLabel}
+      state={state}
+      onApply={() => void applyAsync()}
+      onChange={setState}
+      onInspect={() => void inspectAsync()}
+      onPlan={() => void planAsync()}
+      onRecover={() => void recoverAsync()}
+      onVerify={() => void verifyAsync()}
+    />
   );
 }
 
-/*** Render owner results verbatim as structured evidence rather than synthesizing lifecycle claims. */
-function Result({ label, value }: Readonly<{ label: string; value: LifecycleResult }>) {
-  return value === undefined ? null : <Text>{`${label}: ${JSON.stringify(value)}`}</Text>;
-}
-
-/*** Render the three explicit APM execution permissions without inferring approval from the plan. */
-function PermissionControls({
-  onChange,
-  permissions,
-}: Readonly<{
-  permissions: ProjectUpdateLifecycleState['permissions'];
-  onChange: (permissions: ProjectUpdateLifecycleState['permissions']) => void;
-}>) {
-  return (
-    <View gap="xs">
-      <Text>Explicit execution permissions</Text>
-      <Button
-        variant="outline"
-        onPress={() => onChange({ ...permissions, ownerCode: !permissions.ownerCode })}
-      >
-        {`Owner code: ${permissions.ownerCode ? 'allowed' : 'not allowed'}`}
-      </Button>
-      <Button
-        variant="outline"
-        onPress={() =>
-          onChange({ ...permissions, lifecycleScripts: !permissions.lifecycleScripts })
-        }
-      >
-        {`Lifecycle scripts: ${permissions.lifecycleScripts ? 'allowed' : 'not allowed'}`}
-      </Button>
-      <Button
-        variant="outline"
-        onPress={() => onChange({ ...permissions, externalEffects: !permissions.externalEffects })}
-      >
-        {`External effects: ${permissions.externalEffects ? 'allowed' : 'not allowed'}`}
-      </Button>
-    </View>
-  );
+/*** Read the persisted project name without trusting the record's shape. */
+function readProjectName(value: unknown): string | undefined {
+  const name = isRecord(value) ? value.name : undefined;
+  return typeof name === 'string' && name !== '' ? name : undefined;
 }
 
 /*** Require APM's complete, blocker-free reviewed plan before enabling the apply control. */
