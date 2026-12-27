@@ -9,7 +9,7 @@
         "@ankhorage/apm": "^0.8.100",
         "@ankhorage/contracts": "^31.5.0",
         "@ankhorage/expo-runtime": "^11.7.0",
-        "@ankhorage/navigator": "^3.17.0",
+        "@ankhorage/navigator": "^3.17.1",
         "@ankhorage/permissions": "^0.4.27",
         "@ankhorage/projects": "^2.6.1",
         "@ankhorage/runtime": "^6.10.1",
