@@ -1,10 +1,102 @@
 import { expect, test } from 'bun:test';
 
 import type { UiNode } from '@ankhorage/contracts';
+import { createLocalRuntimeOperationTransport } from '@ankhorage/expo-runtime/local-operation-transport';
 import { createRuntimeMemoryStateAdapter, resolveBindingInputMapSync } from '@ankhorage/runtime';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import manifest from './ankh.manifest';
+
+test('composes each Studio API endpoint path once for the local Runtime transport', async () => {
+  const api = manifest.infra.apis?.['studio-workspace'];
+  if (api === undefined) throw new Error('Expected Studio workspace manifest.');
+
+  const requests: URL[] = [];
+  const captureFetch: typeof fetch = Object.assign(
+    (input: RequestInfo | URL) => {
+      requests.push(
+        input instanceof URL
+          ? input
+          : typeof input === 'string'
+            ? new URL(input)
+            : new URL(input.url),
+      );
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    },
+    { preconnect: fetch.preconnect },
+  );
+  const transport = createLocalRuntimeOperationTransport({
+    apis: { 'studio-workspace': api },
+    fetch: captureFetch,
+    host: 'http://127.0.0.1:3333',
+  });
+  const targets = [
+    ['templates', 'templates.list', {}, '/templates'],
+    [
+      'template',
+      'templates.inspect',
+      { category: 'games', slug: 'arcade' },
+      '/templates/games/arcade',
+    ],
+    ['projects', 'projects.list', {}, '/projects'],
+    ['projects', 'projects.create', {}, '/projects'],
+    ['project', 'projects.read', { projectId: 'project-1' }, '/projects/project-1'],
+    ['project', 'projects.save', { projectId: 'project-1' }, '/projects/project-1'],
+    ['project', 'projects.delete', { projectId: 'project-1' }, '/projects/project-1'],
+    ['project-reload', 'projects.reload', { projectId: 'project-1' }, '/projects/project-1/reload'],
+    [
+      'project-revision',
+      'projects.revision',
+      { projectId: 'project-1', revisionId: 'revision-1' },
+      '/projects/project-1/revisions/revision-1',
+    ],
+    [
+      'project-restore',
+      'projects.restore',
+      { projectId: 'project-1' },
+      '/projects/project-1/restore',
+    ],
+    [
+      'project-materialization',
+      'projects.materialize',
+      { projectId: 'project-1', revisionId: 'revision-1' },
+      '/projects/project-1/revisions/revision-1/materialize',
+    ],
+    [
+      'project-update-status',
+      'apm.status',
+      { projectId: 'project-1' },
+      '/projects/project-1/updates/status',
+    ],
+    [
+      'project-update-plan',
+      'apm.plan',
+      { projectId: 'project-1' },
+      '/projects/project-1/updates/plan',
+    ],
+    [
+      'project-update-apply',
+      'apm.apply',
+      { projectId: 'project-1' },
+      '/projects/project-1/updates/apply',
+    ],
+    [
+      'project-update-verify',
+      'apm.verify',
+      { projectId: 'project-1' },
+      '/projects/project-1/updates/verify',
+    ],
+  ] as const;
+
+  for (const [endpointId, operationId, input, expectedPath] of targets) {
+    const endpoint = api.endpoints[endpointId];
+    const operation = endpoint.operations[operationId];
+
+    expect(operation.path).toBeUndefined();
+    await transport({ apiId: api.id, endpointId, input, operation, operationId });
+    expect(requests.at(-1)?.pathname).toBe(expectedPath);
+  }
+});
 
 test('declares the approved M3 project chapter routes in canonical order', () => {
   expect(manifest.navigator.routes).toEqual([
@@ -100,21 +192,21 @@ test('declares the Package Updater through the authorized APM host operations', 
     id: 'package-updater',
     type: 'PackageUpdater',
   });
-  expect(api.endpoints['project-update-status'].operations['apm.status']).toMatchObject({
-    method: 'GET',
+  expect(api.endpoints['project-update-status']).toMatchObject({
     path: '/projects/:projectId/updates/status',
+    operations: { 'apm.status': { method: 'GET' } },
   });
-  expect(api.endpoints['project-update-plan'].operations['apm.plan']).toMatchObject({
-    method: 'POST',
+  expect(api.endpoints['project-update-plan']).toMatchObject({
     path: '/projects/:projectId/updates/plan',
+    operations: { 'apm.plan': { method: 'POST' } },
   });
-  expect(api.endpoints['project-update-apply'].operations['apm.apply']).toMatchObject({
-    method: 'POST',
+  expect(api.endpoints['project-update-apply']).toMatchObject({
     path: '/projects/:projectId/updates/apply',
+    operations: { 'apm.apply': { method: 'POST' } },
   });
-  expect(api.endpoints['project-update-verify'].operations['apm.verify']).toMatchObject({
-    method: 'POST',
+  expect(api.endpoints['project-update-verify']).toMatchObject({
     path: '/projects/:projectId/updates/verify',
+    operations: { 'apm.verify': { method: 'POST' } },
   });
 });
 
@@ -248,11 +340,11 @@ test('requires confirmation before deleting a project and refreshes only after o
   const workspaceApi = workspaceApis['studio-workspace'];
   const workspaceChildren = workspace.root.children ?? [];
 
-  expect(workspaceApi.endpoints.project.operations['projects.delete']).toMatchObject({
-    id: 'projects.delete',
-    intent: 'delete',
-    method: 'DELETE',
+  expect(workspaceApi.endpoints.project).toMatchObject({
     path: '/projects/:projectId',
+    operations: {
+      'projects.delete': { id: 'projects.delete', intent: 'delete', method: 'DELETE' },
+    },
   });
   expect(workspaceChildren.find(({ id }) => id === 'project-delete-confirmation')).toMatchObject({
     type: 'Modal',

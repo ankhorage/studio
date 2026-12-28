@@ -79,7 +79,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'action',
                 method: 'GET',
-                path: '/templates',
                 request: {
                   parameters: [
                     {
@@ -148,7 +147,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'action',
                 method: 'GET',
-                path: '/templates/:category/:slug',
                 request: {
                   parameters: [
                     {
@@ -235,7 +233,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'read',
                 method: 'GET',
-                path: '/projects',
                 request: {
                   parameters: [
                     {
@@ -265,7 +262,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'create',
                 method: 'POST',
-                path: '/projects',
                 request: {
                   contentType: 'application/json',
                   parameters: [
@@ -310,7 +306,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'read',
                 method: 'GET',
-                path: '/projects/:projectId',
                 request: {
                   parameters: [
                     {
@@ -337,7 +332,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'update',
                 method: 'PUT',
-                path: '/projects/:projectId',
                 request: {
                   contentType: 'application/json',
                   parameters: [
@@ -381,7 +375,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'delete',
                 method: 'DELETE',
-                path: '/projects/:projectId',
                 request: {
                   parameters: [
                     {
@@ -415,7 +408,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'read',
                 method: 'GET',
-                path: '/projects/:projectId/reload',
                 request: {
                   parameters: [
                     {
@@ -449,7 +441,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'read',
                 method: 'GET',
-                path: '/projects/:projectId/revisions/:revisionId',
                 request: {
                   parameters: [
                     {
@@ -491,7 +482,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'update',
                 method: 'PUT',
-                path: '/projects/:projectId/restore',
                 request: {
                   contentType: 'application/json',
                   parameters: [
@@ -542,7 +532,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'action',
                 method: 'POST',
-                path: '/projects/:projectId/revisions/:revisionId/materialize',
                 request: {
                   parameters: [
                     {
@@ -584,7 +573,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'action',
                 method: 'GET',
-                path: '/projects/:projectId/updates/status',
                 request: {
                   parameters: [
                     {
@@ -616,7 +604,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'action',
                 method: 'POST',
-                path: '/projects/:projectId/updates/plan',
                 request: {
                   contentType: 'application/json',
                   parameters: [
@@ -657,7 +644,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'action',
                 method: 'POST',
-                path: '/projects/:projectId/updates/apply',
                 request: {
                   contentType: 'application/json',
                   parameters: [
@@ -698,7 +684,6 @@ const manifest: AppManifest = {
                 protocol: 'http',
                 intent: 'action',
                 method: 'POST',
-                path: '/projects/:projectId/updates/verify',
                 request: {
                   contentType: 'application/json',
                   parameters: [
