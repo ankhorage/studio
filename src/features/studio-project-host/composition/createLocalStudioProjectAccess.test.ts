@@ -16,13 +16,15 @@ afterEach(async () => {
 });
 
 test('materializes further revisions without touching earlier ones', async () => {
-  const { projectDirectory, rootAsync, materializeAsync } = await createWorkspaceAsync();
+  const { projectDirectory, rootAsync, revisionRootAsync, materializeAsync } =
+    await createWorkspaceAsync();
 
   await materializeAsync('revision-1');
   const first = await rootAsync();
   await writeFile(join(first, 'applied-update'), 'kept');
   await materializeAsync('revision-2');
   expect(await rootAsync()).toBe(join(projectDirectory, 'revisions', 'revision-2'));
+  expect(await revisionRootAsync('revision-1')).toBe(first);
 
   await materializeAsync('revision-1');
   expect(await rootAsync()).toBe(first);
@@ -64,6 +66,11 @@ async function createWorkspaceAsync() {
     rootAsync: async () => {
       const root = await session.value.resolveMaterializedProjectRootAsync('demo');
       if (!root.ok) throw new Error('No materialized root.');
+      return root.value;
+    },
+    revisionRootAsync: async (revisionId: string) => {
+      const root = await session.value.resolveMaterializedRevisionRootAsync('demo', revisionId);
+      if (!root.ok) throw new Error('No exact materialized revision.');
       return root.value;
     },
     materializeAsync: async (revisionId: string, failure?: Error) => {

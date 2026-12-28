@@ -1,6 +1,8 @@
 import type { ComposeAuthorizedApiRuntimeOptions } from '@ankhorage/api-fastify';
 import { CAPABILITIES as apmCapabilities } from '@ankhorage/apm/capabilities';
 import type { InternalRestApiDefinition } from '@ankhorage/contracts/data';
+import { CAPABILITIES as deployCapabilities } from '@ankhorage/deploy/capabilities';
+import { CAPABILITIES as infraCapabilities } from '@ankhorage/infra/capabilities';
 import { CAPABILITIES as projectCapabilities } from '@ankhorage/projects/capabilities';
 import { CAPABILITIES as storageCapabilities } from '@ankhorage/storage/capabilities';
 import { CAPABILITIES as templateCapabilities } from '@ankhorage/templates';
@@ -8,6 +10,7 @@ import { CAPABILITIES as templateCapabilities } from '@ankhorage/templates';
 import type { AuthoringMediaStorage } from '@/types/authoringMedia';
 import type { StudioResponse } from '@/types/studioOperation';
 
+import { createDeliveryOperationHandlers } from '../../application-delivery/application/createDeliveryOperationHandlers';
 import { createAuthoringMediaOperationHandlers } from '../../authoring-media/application/createAuthoringMediaOperationHandlers';
 import { createProjectUpdateOperationHandlers } from '../../project-updates/adapters/inbound/createProjectUpdateOperationHandlers';
 import { createStudioOperationHandlers } from '../application/createStudioOperationHandlers';
@@ -19,6 +22,119 @@ const studioApiDefinition = {
   protocol: 'rest',
   basePath: '/',
   endpoints: {
+    deliveryConfiguration: {
+      id: 'delivery-configuration',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/configuration',
+      operations: {
+        'delivery.configuration': {
+          id: 'delivery.configuration',
+          protocol: 'http',
+          intent: 'read',
+          method: 'GET',
+        },
+      },
+    },
+    deliveryEnvironmentValidate: {
+      id: 'delivery-environment-validate',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/environments/:environment/validate',
+      operations: {
+        'infra.validate': {
+          id: 'infra.validate',
+          protocol: 'http',
+          intent: 'action',
+          method: 'GET',
+        },
+      },
+    },
+    deliveryEnvironmentPlan: {
+      id: 'delivery-environment-plan',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/environments/:environment/plan',
+      operations: {
+        'infra.plan': { id: 'infra.plan', protocol: 'http', intent: 'action', method: 'GET' },
+      },
+    },
+    deliveryEnvironmentStatus: {
+      id: 'delivery-environment-status',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/environments/:environment/status',
+      operations: {
+        'infra.status': { id: 'infra.status', protocol: 'http', intent: 'action', method: 'GET' },
+      },
+    },
+    deliveryEnvironmentOutputs: {
+      id: 'delivery-environment-outputs',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/environments/:environment/outputs',
+      operations: {
+        'infra.outputs': { id: 'infra.outputs', protocol: 'http', intent: 'action', method: 'GET' },
+      },
+    },
+    deliveryEnvironmentGenerate: {
+      id: 'delivery-environment-generate',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/environments/:environment/generate',
+      operations: {
+        'infra.generate': {
+          id: 'infra.generate',
+          protocol: 'http',
+          intent: 'action',
+          method: 'POST',
+        },
+      },
+    },
+    deliveryEnvironmentUp: {
+      id: 'delivery-environment-up',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/environments/:environment/up',
+      operations: {
+        'infra.up': { id: 'infra.up', protocol: 'http', intent: 'action', method: 'POST' },
+      },
+    },
+    deliveryEnvironmentDown: {
+      id: 'delivery-environment-down',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/environments/:environment/down',
+      operations: {
+        'infra.down': { id: 'infra.down', protocol: 'http', intent: 'action', method: 'POST' },
+      },
+    },
+    deliveryDeployment: {
+      id: 'delivery-deployment',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/deployment',
+      operations: {
+        'deploy.inspect': { id: 'deploy.inspect', protocol: 'http', intent: 'read', method: 'GET' },
+      },
+    },
+    deliveryReleasePlan: {
+      id: 'delivery-release-plan',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/release/plan',
+      operations: {
+        'deploy.release.plan': {
+          id: 'deploy.release.plan',
+          protocol: 'http',
+          intent: 'action',
+          method: 'GET',
+        },
+      },
+    },
+    deliveryTargetPlan: {
+      id: 'delivery-target-plan',
+      kind: 'http',
+      path: '/projects/:projectId/revisions/:revisionId/delivery/targets/:target/plan',
+      operations: {
+        'deploy.target.plan': {
+          id: 'deploy.target.plan',
+          protocol: 'http',
+          intent: 'action',
+          method: 'POST',
+        },
+      },
+    },
     templates: {
       id: 'templates',
       kind: 'http',
@@ -234,6 +350,20 @@ const studioApiDefinition = {
     },
   },
   handlers: {
+    'delivery.configuration': {
+      operationId: 'delivery.configuration',
+      capability: 'infra.validate',
+    },
+    'infra.validate': { operationId: 'infra.validate', capability: 'infra.validate' },
+    'infra.plan': { operationId: 'infra.plan', capability: 'infra.plan' },
+    'infra.status': { operationId: 'infra.status', capability: 'infra.status' },
+    'infra.outputs': { operationId: 'infra.outputs', capability: 'infra.outputs' },
+    'infra.generate': { operationId: 'infra.generate', capability: 'infra.generate' },
+    'infra.up': { operationId: 'infra.up', capability: 'infra.up' },
+    'infra.down': { operationId: 'infra.down', capability: 'infra.down' },
+    'deploy.inspect': { operationId: 'deploy.inspect', capability: 'deploy.execute' },
+    'deploy.release.plan': { operationId: 'deploy.release.plan', capability: 'deploy.execute' },
+    'deploy.target.plan': { operationId: 'deploy.target.plan', capability: 'deploy.execute' },
     'templates.list': { operationId: 'templates.list', capability: 'templates.list' },
     'templates.inspect': { operationId: 'templates.inspect', capability: 'templates.inspect' },
     'projects.list': { operationId: 'projects.list', capability: 'projects.list' },
@@ -313,6 +443,7 @@ export function createStudioApiComposition(
     ...createStudioOperationHandlers(access),
     ...createProjectUpdateOperationHandlers(access),
     ...createAuthoringMediaOperationHandlers(access, composition.mediaStorage),
+    ...createDeliveryOperationHandlers(access),
   };
   return {
     definition: studioApiDefinition,
@@ -324,6 +455,8 @@ export function createStudioApiComposition(
         ...templateCapabilities,
         ...apmCapabilities,
         ...storageCapabilities,
+        ...infraCapabilities,
+        ...deployCapabilities,
       ].find((candidate) => candidate.id === request.declaration.capability);
       const handler = Object.entries(handlers).find(
         ([operationId]) => operationId === request.binding.operationId,

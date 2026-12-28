@@ -1,10 +1,11 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { ProjectRepository } from '@ankhorage/projects';
 
 import { createRevisionMaterializer } from '../adapters/createRevisionMaterializer';
 import { resolveCurrentRevisionDirectoryAsync } from '../adapters/resolveCurrentRevisionDirectoryAsync';
+import { resolveRevisionDirectory } from '../adapters/resolveRevisionDirectory';
 import type {
   StudioAccessResult,
   StudioProjectAccess,
@@ -39,6 +40,19 @@ export function createLocalStudioProjectAccess(
       return directory === undefined
         ? { ok: false, denial: unavailableMaterialization }
         : { ok: true, value: directory };
+    },
+    resolveMaterializedRevisionRootAsync: async (projectId, revisionId) => {
+      try {
+        const directory = resolveRevisionDirectory(
+          join(input.materializedDirectory, projectId),
+          revisionId,
+        );
+        return (await stat(join(directory, 'package.json'))).isFile()
+          ? { ok: true, value: directory }
+          : { ok: false, denial: unavailableMaterialization };
+      } catch {
+        return { ok: false, denial: unavailableMaterialization };
+      }
     },
     createMaterializer: (projectDirectory) =>
       createRevisionMaterializer(projectDirectory, createStudioProjectMaterializer),

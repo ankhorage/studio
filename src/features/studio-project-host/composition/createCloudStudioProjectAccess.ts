@@ -297,6 +297,7 @@ function createSession(
         : refuse(unavailable);
     },
     resolveMaterializedProjectRootAsync: () => Promise.resolve(refuse(unavailable)),
+    resolveMaterializedRevisionRootAsync: () => Promise.resolve(refuse(unavailable)),
     createMaterializer: createStudioProjectMaterializer,
   };
 }
