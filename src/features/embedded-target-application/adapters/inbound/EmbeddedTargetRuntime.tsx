@@ -1,7 +1,9 @@
 import { type ParamListBase, useNavigationContainerRef } from '@react-navigation/native';
 import { type Dispatch, type SetStateAction, useCallback, useMemo, useState } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import type { AppManifest, StateAdapter } from '@ankhorage/contracts';
+import type { MediaAssetReference } from '@ankhorage/contracts/media';
 import { createExpoRuntimeEventCapabilityResolver } from '@ankhorage/expo-runtime/capability-bridge';
 import { resolveExpoRuntimePlan } from '@ankhorage/expo-runtime/planning';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
@@ -79,6 +81,14 @@ export function EmbeddedTargetRuntime({
   }, []);
   const plan = useMemo(() => resolveExpoRuntimePlan(manifest), [manifest]);
   const registry = ZORA_COMPONENT_REGISTRY;
+  const iconSourceResolver = useMemo(
+    () =>
+      (source: MediaAssetReference): ImageSourcePropType => {
+        const uri = Object.entries(mediaUris).find(([id]) => id === source.mediaId)?.[1];
+        return uri === undefined ? {} : { uri };
+      },
+    [mediaUris],
+  );
   const authoringOverlayAdapter = useMemo(
     () => createRuntimeAuthoringOverlayAdapter({ mode: authoringState.mode }),
     [authoringState.mode],
@@ -203,6 +213,7 @@ export function EmbeddedTargetRuntime({
               onSelectionChange={onSelectionChange}
             >
               <EmbeddedNavigator
+                iconSourceResolver={iconSourceResolver}
                 manifest={manifest.navigator}
                 navigationRef={navigationRef}
                 renderScreen={({ screenId }) => (
