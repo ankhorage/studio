@@ -45,7 +45,7 @@ function collectMapNodes(nodes: readonly unknown[]): readonly Record<string, unk
       ...collectMapNodes(Array.isArray(node.children) ? node.children : []),
       ...collectMapNodes(
         isRecord(node.slots)
-          ? Object.values(node.slots).flatMap((slot) => (Array.isArray(slot) ? slot : []))
+          ? Object.values(node.slots).flatMap((slot) => (isUnknownArray(slot) ? slot : []))
           : [],
       ),
       ...collectMapNodes(Array.isArray(repeat?.empty) ? repeat.empty : []),
@@ -57,7 +57,7 @@ function collectMapNodes(nodes: readonly unknown[]): readonly Record<string, unk
 function resolveMarkerImageSource(value: unknown): readonly NativeMarkerImageSource[] {
   if (!isRecord(value) || typeof value.mediaId !== 'string') return [];
   const asset = runtimeManifest.media?.assets[value.mediaId];
-  if (asset === undefined || asset.kind !== 'image') return [];
+  if (asset?.kind !== 'image') return [];
   if (asset.source.kind === 'url') return [asset.source.url];
   const source = resolveBundledMedia({ asset });
   return source === null || !isNativeMarkerImageSource(source) ? [] : [source];
@@ -78,6 +78,11 @@ function getNativeMarkerImageKey(source: NativeMarkerImageSource): string | unde
 /** Narrow one unknown value to the serializable record shapes used by an AppManifest. */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Narrow one unknown value to a serializable node collection without leaking Array.isArray's any[]. */
+function isUnknownArray(value: unknown): value is readonly unknown[] {
+  return Array.isArray(value);
 }
 
 /** Load normal and selected marker artwork at the native dimensions required by the Maps contract. */
