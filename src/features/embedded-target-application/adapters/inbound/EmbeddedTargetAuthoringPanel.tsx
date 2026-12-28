@@ -58,7 +58,7 @@ export function EmbeddedTargetAuthoringPanel({
     <View flex={1} minHeight={0}>
       <EmbeddedTargetAuthoringTabs active={tab} tabs={tabs} onSelect={onSelectTab} />
       {tab === 'screens' ? (
-        <View p="xs" when={{ base: false, md: true }}>
+        <View p="xs">
           <SegmentedControl
             items={[
               { label: 'List', value: 'vertical-list' },

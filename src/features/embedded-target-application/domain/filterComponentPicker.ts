@@ -32,7 +32,8 @@ function filterGrid(
   const children = (grid.children ?? []).filter(({ id }) => {
     const request = Object.entries(picker.bindings).find(([key]) => key === id)?.[1];
     const press = Object.entries(request?.events ?? {}).find(([name]) => name === 'press')?.[1];
-    const node = press?.at(0)?.target.input?.node;
+    const target = press?.at(0)?.target;
+    const node = target !== undefined && 'capability' in target ? target.input?.node : undefined;
     const value = node !== undefined && 'kind' in node && node.kind === 'literal' && node.value;
     return isRecord(value) && typeof value.type === 'string' && acceptedTypes.has(value.type);
   });

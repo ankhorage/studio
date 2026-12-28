@@ -14,9 +14,9 @@ test('offers screen selection without Edit authority and no removal', () => {
   const targets = readTargets(false);
 
   expect(targets).toContainEqual(selection);
-  expect(targets.map(({ capability }) => capability)).not.toContain(
-    'templates.manifest.screen.remove',
-  );
+  expect(
+    targets.map((target) => ('capability' in target ? target.capability : undefined)),
+  ).not.toContain('templates.manifest.screen.remove');
 });
 
 test('offers screen removal scoped to the project revision under Edit authority', () => {

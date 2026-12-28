@@ -91,7 +91,10 @@ test('accepts the request identity and path prefix that the Edit configuration e
   );
   const emitted = Object.values(dataBindings)
     .flatMap((binding) => Object.values(binding.events ?? {}).flat())
-    .find(({ target }) => target.capability === screenMetadata)?.target.input;
+    .flatMap(({ target }) =>
+      'capability' in target && target.capability === screenMetadata ? [target.input] : [],
+    )
+    .find((input) => input !== undefined);
   const literals = Object.fromEntries(
     Object.entries(emitted ?? {}).flatMap(([key, expression]) =>
       'kind' in expression && expression.kind === 'literal' ? [[key, expression.value]] : [],

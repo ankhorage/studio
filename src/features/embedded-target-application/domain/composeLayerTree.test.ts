@@ -50,7 +50,8 @@ test('submits the published removal through the Templates executor and survives 
   const updated: AppManifest[] = [];
   const binding = createLayerTree(manifest).bindings['ankh-layer-tree-remove'];
   const target = binding.events?.press[0]?.target;
-  if (target === undefined) throw new Error('Expected an offered removal.');
+  if (target === undefined || !('capability' in target))
+    throw new Error('Expected an offered removal.');
   const execute = createTemplateManifestMutationExecutor({
     manifest,
     onManifestChange: (next) => updated.push(next),

@@ -43,7 +43,7 @@ function screenMutationInputs(hasEditAuthority: boolean) {
   return Object.values(dataBindings)
     .flatMap((binding) => Object.values(binding.events ?? {}).flat())
     .flatMap(({ target }) =>
-      capabilities.includes(target.capability)
+      'capability' in target && capabilities.includes(target.capability)
         ? [{ capability: target.capability, input: target.input }]
         : [],
     );

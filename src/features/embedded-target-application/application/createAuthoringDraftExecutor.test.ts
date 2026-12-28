@@ -110,9 +110,11 @@ test('offers property and binding controls only under Edit authority', () => {
   const previewEvents = Object.values(preview.dataBindings).flatMap((binding) =>
     Object.values(binding.events ?? {}).flat(),
   );
-  expect(new Set(previewEvents.map(({ target }) => target.capability))).toEqual(
-    new Set([SCREEN_SELECTION_CAPABILITY]),
-  );
+  expect(
+    new Set(
+      previewEvents.map(({ target }) => ('capability' in target ? target.capability : undefined)),
+    ),
+  ).toEqual(new Set([SCREEN_SELECTION_CAPABILITY]));
 
   const edit = configure(true);
   expect(Object.values(edit.dataBindings).some(({ events }) => events !== undefined)).toBe(true);
