@@ -1,6 +1,9 @@
 import type { DataSourceDiagnostic } from '@ankhorage/contracts';
 import type { AppNavigatorManifest } from '@ankhorage/contracts/navigator';
-import { resolveExpoRuntimeRoutePath } from '@ankhorage/expo-runtime/capability-bridge';
+import {
+  createExpoRuntimeAuthCapabilityExecutor,
+  resolveExpoRuntimeRoutePath,
+} from '@ankhorage/expo-runtime/capability-bridge';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 
 import { resolveTargetRouteChain } from '../domain/resolveTargetRouteChain';
@@ -16,7 +19,7 @@ export function createTargetCapabilityExecutor(input: {
   readonly navigator: AppNavigatorManifest;
   readonly authoringExecutor?: RuntimeCapabilityExecutor;
 }): RuntimeCapabilityExecutor {
-  return (args) => {
+  const fallback: RuntimeCapabilityExecutor = (args) => {
     if (args.capability === 'navigator.navigate') {
       return Promise.resolve(navigateTarget(args.input, input));
     }
@@ -42,6 +45,7 @@ export function createTargetCapabilityExecutor(input: {
           }),
         );
   };
+  return createExpoRuntimeAuthCapabilityExecutor({ fallback });
 }
 
 /*** Resolve one `navigator.navigate` request against the target's own route tree. */

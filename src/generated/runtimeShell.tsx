@@ -12,10 +12,7 @@ import {
   resolveExpoRuntimeRouteContext,
   resolveExpoRuntimeStatusBar,
 } from '@ankhorage/expo-runtime/capability-bridge';
-import {
-  createAuthenticatedInternalRuntimeOperationTransport,
-  createLocalRuntimeOperationTransport,
-} from '@ankhorage/expo-runtime/local-operation-transport';
+import { createLocalRuntimeOperationTransport } from '@ankhorage/expo-runtime/local-operation-transport';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
 import {
   composeRuntimeCapabilityExecutor,
@@ -88,12 +85,12 @@ function createGeneratedRuntimeStateAdapter() {
 /** Read only the provider explicitly selected for the current platform. */
 function resolveGeneratedRuntimeStateStoreProvider(
   providers:
+    | undefined
     | {
         readonly android?: { readonly provider: string };
         readonly ios?: { readonly provider: string };
         readonly web?: { readonly provider: string };
-      }
-    | undefined,
+      },
 ): string | undefined {
   return Platform.OS === 'android'
     ? providers?.android?.provider

@@ -37,7 +37,7 @@ export function resolveStudioWorkspacePresentation({
       divider: neutral.divider,
       foreground: neutral.textMuted,
     },
-    compactNavigation: 'bottom',
+    compactNavigation: 'root-bottom',
     showSidebarIcons: true,
     sidebar: {
       activeBackground: panelSelection,
