@@ -1,7 +1,7 @@
 # Supabase project authorization decision
 
-The application-owned `public.projects` migration persists the exact published
-`@ankhorage/projects` 1.0.0 record envelope:
+The application-owned `public.projects` migrations persist the published
+`@ankhorage/projects` record envelope:
 
 - `id`: tenant-qualified text primary key, `tenantId:projectId`
 - `tenantId`: text
@@ -22,7 +22,7 @@ The published provider boundaries establish these responsibilities:
   and revocations.
 - `@ankhorage/projects` receives a server-verified tenant ID and remains independent of both
   providers.
-- `@ankhorage/db-supabase` 2.2.0 can issue a short-lived, operation-scoped credential from an
+- `@ankhorage/db-supabase` can issue a short-lived, operation-scoped credential from an
   explicit provider `allow` decision. It carries a dedicated technical database role and a signed
   `ankh_authz` claim with the exact action and resource. The trusted host forwards that credential
   as the adapter's caller-scoped `accessToken`, so RLS evaluates it rather than the anonymous role.
@@ -31,10 +31,9 @@ The published provider boundaries establish these responsibilities:
 
 The schema provisions `ankh_projects_enforcer`, a no-login, non-inheriting role with no
 administrative attributes and no `BYPASSRLS`. PostgREST may switch into it through the existing
-`authenticator` role. It receives only schema usage plus `SELECT`, `INSERT`, and column-limited
-`UPDATE (version, project)` on `public.projects`. In particular, it cannot change `id`, `tenantId`,
-or `incarnation`, and it has no `DELETE` grant because the current Studio Projects API has no delete
-operation. Direct `anon` and `authenticated` access remains revoked.
+`authenticator` role. It receives only schema usage plus `SELECT`, `INSERT`, `DELETE`, and
+column-limited `UPDATE (version, project)` on `public.projects`. In particular, it cannot change
+`id`, `tenantId`, or `incarnation`. Direct `anon` and `authenticated` access remains revoked.
 
 Every policy requires `ankh_authz.effect = allow`, the expected action, and the matching resource
 kind and ID. The resource values below are exact strings supplied by the trusted host; they are not
@@ -46,20 +45,27 @@ derived from browser input or Supabase membership data.
 | `projects.create` | `projects.create` | `{ kind: 'project', id: 'tenantId:projectId' }` | Insert that exact row with `version = 1`, and select that exact row (`return=representation` and duplicate detection). No other row is readable. |
 | `projects.read` | `projects.read` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select that exact row. |
 | `projects.save` | `projects.save` | `{ kind: 'project', id: 'tenantId:projectId' }` | Update that exact row; `id`, `tenantId`, and `incarnation` are not updatable. |
+| `projects.delete` | `projects.delete` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select and delete that exact row. |
 | `projects.reload` | `projects.reload` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select that exact row. |
+| `projects.revision` | `projects.revision` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select that exact row to read one immutable revision from its document. |
+| `projects.restore` | `projects.restore` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select and update that exact row to save a selected immutable revision as a new revision. |
+| `projects.materialize` | `projects.materialize` | `{ kind: 'project', id: 'tenantId:projectId' }` | Select that exact row to materialize one immutable revision. |
 
-`@ankhorage/db-supabase` requests `return=representation` for mutations, and PostgreSQL requires
-a matching `SELECT` policy for an update. The select policy therefore admits the exact same row for
-`projects.save`. Likewise a `projects.create` credential, scoped to the exact new tenant-qualified
-project resource, may select only that record: this covers the returned representation and the
-existing-record read that `@ankhorage/projects` performs to report a duplicate. A create credential
-never grants tenant-wide reads; only `projects.list` does, and it stays tenant-scoped. Projects still
-supplies its atomic `id`, `tenantId`, `version`, and `incarnation` update filters, preserving the
-published CAS and incarnation behavior.
+The owner adapter reads before updates and deletes, and the database adapter requests
+`return=representation` for mutations. The select policy therefore admits the exact row for
+`projects.save`, `projects.restore`, and `projects.delete`. A `projects.create` credential may also
+select only its exact tenant-qualified row, including when Projects lists tenant records to detect
+a duplicate and when the adapter returns the inserted representation. Only `projects.list` grants
+tenant-scoped reads. Revision reading and materialization read the project document and select the
+requested immutable revision within it; RLS scopes the document to the exact project resource.
+
+Projects supplies atomic `id`, `tenantId`, `version`, and `incarnation` filters for updates and
+deletes. The added delete policy does not relax those filters. A restore uses the same update
+boundary and CAS behavior as save; neither operation may change identity or incarnation.
 
 ## Record identity
 
-The migration enforces the canonical Projects 1.0.0 identity with `CHECK` constraints that apply to
+The initial migration enforces the canonical Projects identity with `CHECK` constraints that apply to
 every writer on `INSERT` and `UPDATE`:
 
 - `tenantId` is nonempty (not blank) and contains no `:`.
