@@ -240,7 +240,7 @@ test('composes the Projects and Templates owner data into the workspace catalog'
       keyPath: 'slug',
       source: { capability: 'api.studio-workspace.templates.list', result: 'templates' },
     },
-    type: 'ContentRail',
+    type: 'Grid',
     children: [{ id: 'template-card' }],
   });
   expect(findNode(workspace.root, 'projects-list')).toMatchObject({

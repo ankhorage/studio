@@ -11,7 +11,6 @@ import { View } from '@ankhorage/zora/view';
 import type {
   EmbeddedTargetAuthoringTab,
   EmbeddedTargetAuthoringToolState,
-  EmbeddedTargetNavigation,
   EmbeddedTargetScope,
 } from '@/types/embeddedTargetApplication';
 
@@ -19,9 +18,7 @@ import { createAuthoringSurfaces } from '../../domain/createAuthoringSurfaces';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { resolveAuthoringPanelLayout } from '../../domain/resolveAuthoringPanelLayout';
 import { resolveAuthoringWorkspacePresentation } from '../../domain/resolveAuthoringWorkspacePresentation';
-import { resolveTargetScreenRouteChain } from '../../domain/resolveTargetScreenRouteChain';
 import { selectAuthoringTab } from '../../domain/selectAuthoringTab';
-import { createNestedRouteParams } from '../../utils/createNestedRouteParams';
 
 import { EmbeddedTargetAuthoringPanel } from './EmbeddedTargetAuthoringPanel';
 import { EmbeddedTargetAuthoringTabs } from './EmbeddedTargetAuthoringTabs';
@@ -53,14 +50,12 @@ const styles = StyleSheet.create({
 export function EmbeddedTargetAuthoringWorkspace({
   authoringStateAdapter,
   children,
-  navigation,
   onToolsChange,
   scope,
   tools,
 }: {
   readonly authoringStateAdapter: StateAdapter | undefined;
   readonly children: ReactNode;
-  readonly navigation: EmbeddedTargetNavigation & { isReady(): boolean };
   readonly onToolsChange: Dispatch<SetStateAction<EmbeddedTargetAuthoringToolState>>;
   readonly scope: EmbeddedTargetScope;
   /** Owned by the caller, so it outlives this workspace when a new revision replaces it. */
@@ -93,10 +88,6 @@ export function EmbeddedTargetAuthoringWorkspace({
       ...selectAuthoringTab(current, 'screen-detail'),
       screenId: selectedScreenId,
     }));
-    const chain = resolveTargetScreenRouteChain(manifest.navigator, selectedScreenId);
-    if (chain === undefined || !navigation.isReady()) return;
-    const [first, ...rest] = chain;
-    navigation.navigate(first, createNestedRouteParams(rest, {}));
   };
   const renderPanel = (
     tab: EmbeddedTargetAuthoringTab,

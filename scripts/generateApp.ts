@@ -47,6 +47,12 @@ const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
     type: 'StudioProjectContext',
   },
   {
+    exportName: 'StudioProjectDetailPane',
+    moduleSpecifier:
+      '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectDetailPane',
+    type: 'StudioProjectDetailPane',
+  },
+  {
     exportName: 'StudioProjectTools',
     moduleSpecifier: '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectTools',
     type: 'StudioProjectTools',
@@ -98,7 +104,7 @@ async function generateAppAsync(): Promise<void> {
 
   await Promise.all([
     writeGeneratedFilesAsync([
-      { relativePath: 'src/ankh.manifest.ts', source: createManifestSource(manifest) },
+      { relativePath: 'src/ankh.manifest.ts', source: createManifestSource() },
     ]),
     writeGeneratedFilesAsync(
       runtimeSources.files
@@ -143,7 +149,13 @@ function replaceRuntimeScreenWithStudioRuntimeScreen(file: {
   }
   return {
     relativePath: file.relativePath,
-    source: file.source.replace(runtimeImport, studioImport).replace(runtimeRender, studioRender),
+    source: file.source
+      .replace(runtimeImport, '')
+      .replace(
+        "import type { AppManifest } from '@ankhorage/contracts';",
+        `import type { AppManifest } from '@ankhorage/contracts';\n\n${studioImport}`,
+      )
+      .replace(runtimeRender, studioRender),
   };
 }
 
@@ -210,12 +222,15 @@ async function readCanonicalManifestAsync() {
   return parsed.manifest;
 }
 
-/** Serialize the already-validated manifest into the Runtime module consumed by generated files. */
-function createManifestSource(manifest: object): string {
-  return `import type { AppManifest } from '@ankhorage/contracts';
+/** Reference the validated canonical JSON without reinterpreting registry key order as source style. */
+function createManifestSource(): string {
+  return `import { parseAppManifest } from '@ankhorage/contracts';
+import manifestJson from '../ankh.config.json';
 
 /** Generated from ankh.config.json. Do not edit manually. */
-const manifest: AppManifest = ${JSON.stringify(manifest, undefined, 2)};
+const parsed = parseAppManifest(manifestJson);
+if (!parsed.ok) throw new Error(\`Invalid ankh.config.json: \${parsed.message}\`);
+const manifest = parsed.manifest;
 
 export default manifest;
 `;

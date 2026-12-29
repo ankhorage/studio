@@ -1,4 +1,5 @@
 import type { AppManifest } from '@ankhorage/contracts';
+
 import { StudioRuntimeScreen } from '@/features/studio-workspace-navigation/adapters/inbound/StudioRuntimeScreen';
 
 import runtimeManifest from '../ankh.manifest';

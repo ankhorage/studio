@@ -194,7 +194,6 @@ export function EmbeddedTargetRuntime({
   return (
     <EmbeddedTargetAuthoringWorkspace
       authoringStateAdapter={authoringStateAdapter}
-      navigation={navigationRef}
       scope={scope}
       tools={tools}
       onToolsChange={onToolsChange}
@@ -217,7 +216,11 @@ export function EmbeddedTargetRuntime({
                 manifest={manifest.navigator}
                 navigationRef={navigationRef}
                 renderScreen={({ screenId }) => (
-                  <EmbeddedTargetScreen scope={scope} screenId={screenId} />
+                  <EmbeddedTargetScreen
+                    authoringScreenId={authoringState.mode === 'edit' ? tools.screenId : undefined}
+                    scope={scope}
+                    screenId={screenId}
+                  />
                 )}
               />
             </RuntimeAuthoringOverlay>

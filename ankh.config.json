@@ -1273,13 +1273,8 @@
                               },
                               {
                                 "id": "project-detail-pane",
-                                "type": "View",
-                                "props": {
-                                  "flex": {
-                                    "lg": 3
-                                  },
-                                  "minWidth": 0
-                                },
+                                "type": "StudioProjectDetailPane",
+                                "props": {},
                                 "children": [
                                   {
                                     "id": "project-detail",
@@ -3955,6 +3950,17 @@
             }
           }
         ]
+      }
+    },
+    "project-detail-pane": {
+      "componentId": "project-detail-pane",
+      "props": {
+        "selectedProjectId": {
+          "value": {
+            "capability": "state.workspace.selectedProject",
+            "path": "id"
+          }
+        }
       }
     },
     "project-detail": {
