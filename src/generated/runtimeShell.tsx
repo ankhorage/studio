@@ -146,7 +146,7 @@ function GeneratedRuntimeStatePersistenceBoundary({
   );
 }
 
-/** Route declared internal operations to the explicit local host only for the local target; all other declared APIs require the authenticated broker. */
+/** Route declared internal operations to the explicit local host only for a local target without Auth; all other declared APIs require the authenticated broker. */
 function createGeneratedRuntimeOperationTransport(
   authenticatedTransport: RuntimeApiOperationTransport | undefined,
   localInternalTransportEnabled: boolean,
@@ -225,6 +225,7 @@ function resolveGeneratedRuntimeNodeProps(
 }
 /** Render the generated Runtime providers around the application content. */
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
+  const guardRevision = 0;
   const { executeCapability, routeContext, stateAdapter, statePersistenceStatus } =
     useGeneratedRuntimeConfig();
   const nativeMarkerImages = useGeneratedRuntimeMapMarkerImages();
@@ -254,7 +255,7 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       <ExpoRuntimeProviders providers={[]}>
         <GeneratedRuntimeStatePersistenceBoundary status={statePersistenceStatus}>
           <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
-            <RuntimeRendererConfigProvider value={runtimeConfig}>
+            <RuntimeRendererConfigProvider key={guardRevision} value={runtimeConfig}>
               {children}
             </RuntimeRendererConfigProvider>
           </ManifestProvider>

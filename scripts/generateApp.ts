@@ -15,10 +15,11 @@ import {
 
 const root = process.cwd();
 
-// Studio's manifest declares no Navigator branding/theme roles, so this optional owner-generated
-// module is unreferenced and is not materialized.
+// Studio's generated app does not use Navigator appearance or Auth guards; embedded targets
+// resolve appearance at runtime, and target Auth is isolated from the Studio shell.
 const UNUSED_GENERATED_RUNTIME_MODULES: ReadonlySet<string> = new Set([
   'src/generated/runtimeNavigatorAppearance.ts',
+  'src/generated/runtimeNavigatorGuards.ts',
 ]);
 
 // Studio targets its manifest's local environment, the only target that enables the explicit local API transport.
@@ -118,7 +119,11 @@ async function generateAppAsync(): Promise<void> {
     ),
     writeGeneratedFilesAsync(
       runtimeScaffold.files
-        .filter((file) => file.relativePath.startsWith('src/generated/'))
+        .filter(
+          (file) =>
+            file.relativePath.startsWith('src/generated/') &&
+            !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath),
+        )
         .map((file) =>
           file.relativePath === shell.relativePath
             ? {
