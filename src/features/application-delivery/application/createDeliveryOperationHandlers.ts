@@ -25,6 +25,7 @@ import { isCanonicalProjectId } from '../../studio-project-host/domain/projectRe
 import type {
   StudioApiRequest,
   StudioProjectAccess,
+  StudioProjectAction,
 } from '../../studio-project-host/ports/StudioProjectAccess';
 
 const infra = createProjectInfraLifecycle();
@@ -54,18 +55,16 @@ export function createDeliveryOperationHandlers(access: StudioProjectAccess) {
     'infra.plan': (request: StudioApiRequest) => withInfraAsync(access, request, 'plan'),
     'infra.status': (request: StudioApiRequest) => withInfraAsync(access, request, 'status'),
     'infra.outputs': (request: StudioApiRequest) => withInfraAsync(access, request, 'outputs'),
-    'infra.generate': (request: StudioApiRequest) =>
-      withLocalInfraMutationAsync(access, request, 'generate'),
-    'infra.up': (request: StudioApiRequest) => withLocalInfraMutationAsync(access, request, 'up'),
-    'infra.down': (request: StudioApiRequest) =>
-      withLocalInfraMutationAsync(access, request, 'down'),
+    'infra.generate': (request: StudioApiRequest) => withLocalInfraMutationAsync(request),
+    'infra.up': (request: StudioApiRequest) => withLocalInfraMutationAsync(request),
+    'infra.down': (request: StudioApiRequest) => withLocalInfraMutationAsync(request),
     'deploy.inspect': (request: StudioApiRequest) =>
-      withMaterializedRevisionAsync(access, request, async ({ root }) => ({
+      withMaterializedRevisionAsync(access, request, 'delivery.inspect', async ({ root }) => ({
         body: { configuration: await readProjectDeploymentConfig({ projectRoot: root }) },
       })),
     'deploy.target.plan': (request: StudioApiRequest) => withTargetPlanAsync(access, request),
     'deploy.release.plan': (request: StudioApiRequest) =>
-      withMaterializedRevisionAsync(access, request, async ({ root }) => {
+      withMaterializedRevisionAsync(access, request, 'delivery.plan', async ({ root }) => {
         const inspection = await inspectProjectRelease({ projectRoot: root });
         return inspection.ok
           ? {
@@ -92,7 +91,7 @@ async function withTargetPlanAsync(
     return { status: 400, body: { error: 'android_intent_invalid' } };
   if (target === 'ios' && !isIosIntent(body))
     return { status: 400, body: { error: 'ios_intent_invalid' } };
-  return withMaterializedRevisionAsync(access, request, async ({ root }) => {
+  return withMaterializedRevisionAsync(access, request, 'delivery.plan', async ({ root }) => {
     if (target === 'web') {
       const result = await inspectProjectWebDeployment({ projectRoot: root });
       return result.ok
@@ -162,35 +161,13 @@ function isIosIntent(value: object): value is Readonly<{ buildProfile: string; v
   );
 }
 
-/*** Execute an explicitly approved local lifecycle action; production needs a separate approval authority. */
-async function withLocalInfraMutationAsync(
-  access: StudioProjectAccess,
-  request: StudioApiRequest,
-  operation: 'down' | 'generate' | 'up',
-): Promise<StudioResponse> {
+/*** Refuse Infra mutations until the owner publishes a scoped server-side mutation grant. */
+function withLocalInfraMutationAsync(request: StudioApiRequest): Promise<StudioResponse> {
   if (request.params.environment !== 'local')
-    return { status: 503, body: { error: 'production_approval_unavailable' } };
-  if (
-    typeof request.body !== 'object' ||
-    request.body === null ||
-    !('approved' in request.body) ||
-    request.body.approved !== true
-  )
-    return { status: 403, body: { error: 'explicit_approval_required' } };
-  return withMaterializedRevisionAsync(access, request, async ({ manifest, root }) => {
-    const resolved = resolveInfraEnvironment({
-      manifest: manifest.infra,
-      environment: 'local',
-      operation,
-    });
-    if (!resolved.ok) return { status: 503, body: resolved };
-    const input = {
-      projectId: request.params.projectId,
-      projectPath: root,
-      manifest: manifest.infra,
-      environment: 'local',
-    } satisfies ProjectInfraOperationRequest;
-    return { body: await infra[`${operation}Async`](input) };
+    return Promise.resolve({ status: 503, body: { error: 'production_approval_unavailable' } });
+  return Promise.resolve({
+    status: 503,
+    body: { error: 'infra_mutation_authorization_unavailable' },
   });
 }
 
@@ -233,6 +210,7 @@ async function withRevisionAsync(
 async function withMaterializedRevisionAsync(
   access: StudioProjectAccess,
   request: StudioApiRequest,
+  action: Extract<StudioProjectAction, 'delivery.inspect' | 'delivery.plan'>,
   run: (revision: Revision & Readonly<{ root: string }>) => Promise<StudioResponse>,
 ): Promise<StudioResponse> {
   const { projectId, revisionId } = request.params;
@@ -244,35 +222,29 @@ async function withMaterializedRevisionAsync(
   )
     return { status: 404, body: { error: 'project_revision_not_found' } };
   return withSessionAsync(access, request, async (session) =>
-    withRepositoryAsync(
-      session,
-      'delivery.plan',
-      { kind: 'project', projectId },
-      async (repository) => {
-        const project = await projects.read(repository, projectId);
-        if (project === null) return { status: 404, body: { error: 'project_not_found' } };
-        if (project.template === undefined)
-          return { status: 503, body: { error: 'project_materialization_unavailable' } };
-        const revision = await projects.revision(repository, { id: projectId, revisionId });
-        if (revision === null)
-          return { status: 404, body: { error: 'project_revision_not_found' } };
-        return thenAsync(await session.authorizeMaterializationAsync(projectId), async () =>
-          thenAsync(await session.allocateWorkspaceAsync(projectId), async (workspace) => {
-            const materialized = await projects.materialize(
-              repository,
-              session.createMaterializer(workspace),
-              { id: projectId, revisionId },
-            );
-            if (materialized === null)
-              return { status: 404, body: { error: 'project_revision_not_found' } };
-            return thenAsync(
-              await session.resolveMaterializedRevisionRootAsync(projectId, revisionId),
-              async (root) => run({ ...revision, root }),
-            );
-          }),
-        );
-      },
-    ),
+    withRepositoryAsync(session, action, { kind: 'project', projectId }, async (repository) => {
+      const project = await projects.read(repository, projectId);
+      if (project === null) return { status: 404, body: { error: 'project_not_found' } };
+      if (project.template === undefined)
+        return { status: 503, body: { error: 'project_materialization_unavailable' } };
+      const revision = await projects.revision(repository, { id: projectId, revisionId });
+      if (revision === null) return { status: 404, body: { error: 'project_revision_not_found' } };
+      return thenAsync(await session.authorizeMaterializationAsync(projectId), async () =>
+        thenAsync(await session.allocateWorkspaceAsync(projectId), async (workspace) => {
+          const materialized = await projects.materialize(
+            repository,
+            session.createMaterializer(workspace),
+            { id: projectId, revisionId },
+          );
+          if (materialized === null)
+            return { status: 404, body: { error: 'project_revision_not_found' } };
+          return thenAsync(
+            await session.resolveMaterializedRevisionRootAsync(projectId, revisionId),
+            async (root) => run({ ...revision, root }),
+          );
+        }),
+      );
+    }),
   );
 }
 
@@ -286,20 +258,25 @@ async function withInfraAsync(
   if (environment !== 'local' && environment !== 'production')
     return { status: 400, body: { error: 'environment_invalid' } };
   const selectedEnvironment = environment === 'local' ? 'local' : 'production';
-  return withMaterializedRevisionAsync(access, request, async ({ manifest, root }) => {
-    const resolved = resolveInfraEnvironment({
-      manifest: manifest.infra,
-      environment: selectedEnvironment,
-      operation,
-    });
-    if (!resolved.ok) return { status: 503, body: resolved };
-    const input = {
-      projectId: request.params.projectId,
-      projectPath: root,
-      manifest: manifest.infra,
-      environment: selectedEnvironment,
-    } satisfies ProjectInfraOperationRequest;
-    const result = await infra[`${operation}Async`](input);
-    return { body: result };
-  });
+  return withMaterializedRevisionAsync(
+    access,
+    request,
+    operation === 'plan' ? 'delivery.plan' : 'delivery.inspect',
+    async ({ manifest, root }) => {
+      const resolved = resolveInfraEnvironment({
+        manifest: manifest.infra,
+        environment: selectedEnvironment,
+        operation,
+      });
+      if (!resolved.ok) return { status: 503, body: resolved };
+      const input = {
+        projectId: request.params.projectId,
+        projectPath: root,
+        manifest: manifest.infra,
+        environment: selectedEnvironment,
+      } satisfies ProjectInfraOperationRequest;
+      const result = await infra[`${operation}Async`](input);
+      return { body: result };
+    },
+  );
 }
