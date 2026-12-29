@@ -45,7 +45,10 @@ export function createTargetCapabilityExecutor(input: {
           }),
         );
   };
-  return createExpoRuntimeAuthCapabilityExecutor({ fallback });
+  const executeAuth: RuntimeCapabilityExecutor = createExpoRuntimeAuthCapabilityExecutor({
+    fallback,
+  });
+  return executeAuth;
 }
 
 /*** Resolve one `navigator.navigate` request against the target's own route tree. */

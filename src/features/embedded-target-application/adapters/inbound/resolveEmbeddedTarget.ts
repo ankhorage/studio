@@ -47,13 +47,13 @@ function resolveTemplatePreviewTarget(
               /^data:image\/(?:png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/u.test(entry[1]),
           ),
         )
-      : {};
+      : undefined;
   return typeof category === 'string' && typeof slug === 'string' && manifest !== undefined
     ? {
         id: `template-preview:${category}/${slug}`,
         manifest,
         revisionId: undefined,
-        bundledMediaUris,
+        ...(bundledMediaUris === undefined ? {} : { bundledMediaUris }),
       }
     : undefined;
 }
