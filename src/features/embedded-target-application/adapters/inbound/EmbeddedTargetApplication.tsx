@@ -97,8 +97,9 @@ export function EmbeddedTargetApplication({
         hostUrl: localRuntimeHostUrl,
         projectId: project?.id,
         revisionId: project?.revisionId,
+        bundledMediaUris: project?.bundledMediaUris,
       }),
-    [localRuntimeHostUrl, project?.id, project?.revisionId],
+    [localRuntimeHostUrl, project?.id, project?.revisionId, project?.bundledMediaUris],
   );
   // Writes the same loader slot as Save, so the saved media revision remounts the target.
   const openStoredProject = useCallback(

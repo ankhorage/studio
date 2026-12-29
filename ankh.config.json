@@ -184,6 +184,12 @@
                           "type": "object"
                         }
                       },
+                      "mediaUris": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
                       "category": {
                         "type": "string"
                       },
@@ -1225,18 +1231,6 @@
                                                   "variant": "soft",
                                                   "size": "s"
                                                 }
-                                              },
-                                              {
-                                                "id": "project-delete-request",
-                                                "type": "Button",
-                                                "props": {
-                                                  "children": "Delete project",
-                                                  "leadingIcon": {
-                                                    "name": "trash-outline"
-                                                  },
-                                                  "variant": "ghost",
-                                                  "size": "s"
-                                                }
                                               }
                                             ]
                                           }
@@ -1244,7 +1238,11 @@
                                       }
                                     ],
                                     "props": {
-                                      "minItemWidth": 250,
+                                      "cols": {
+                                        "base": 1,
+                                        "md": 2,
+                                        "lg": 3
+                                      },
                                       "gap": "m"
                                     }
                                   },
@@ -1322,6 +1320,18 @@
                                                 "name": "open-outline"
                                               },
                                               "disabled": true
+                                            }
+                                          },
+                                          {
+                                            "id": "project-delete-request",
+                                            "type": "Button",
+                                            "props": {
+                                              "children": "Delete project",
+                                              "leadingIcon": {
+                                                "name": "trash-outline"
+                                              },
+                                              "variant": "ghost",
+                                              "size": "s"
                                             }
                                           }
                                         ]
@@ -1475,12 +1485,14 @@
                                   },
                                   {
                                     "id": "templates-rail",
-                                    "type": "ContentRail",
+                                    "type": "Grid",
                                     "props": {
                                       "accessibilityLabel": "Published template catalog",
-                                      "itemSize": "responsive",
-                                      "showControls": true,
-                                      "peek": 32
+                                      "cols": {
+                                        "base": 1,
+                                        "md": 2
+                                      },
+                                      "gap": "m"
                                     },
                                     "children": [
                                       {
@@ -1577,8 +1589,8 @@
                                             "type": "View",
                                             "props": {
                                               "height": {
-                                                "base": 420,
-                                                "lg": 480
+                                                "base": 300,
+                                                "lg": 360
                                               }
                                             },
                                             "children": [
@@ -2716,6 +2728,23 @@
     },
     "project-delete-request": {
       "componentId": "project-delete-request",
+      "props": {
+        "disabled": {
+          "value": {
+            "kind": "lookup",
+            "source": {
+              "kind": "fallback",
+              "value": {
+                "capability": "state.workspace.selectedProject",
+                "path": "id"
+              },
+              "fallback": { "kind": "literal", "value": "" }
+            },
+            "cases": [{ "key": "", "value": { "kind": "literal", "value": true } }],
+            "fallback": { "kind": "literal", "value": false }
+          }
+        }
+      },
       "events": {
         "press": [
           {
@@ -2727,7 +2756,7 @@
                   "value": "workspace.projectPendingDeletion"
                 },
                 "value": {
-                  "capability": "context.project",
+                  "capability": "state.workspace.selectedProject",
                   "path": "id"
                 }
               }

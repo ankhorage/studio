@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { ImageURISource } from 'react-native';
-
 import {
   createExpoBundledMediaResolver,
   type ExpoBundledMediaValue,
 } from '@ankhorage/expo-runtime/bundled-media';
 import { loadExpoRuntimeNativeMapMarkerImageAsync } from '@ankhorage/expo-runtime/native-map-markers';
+import { useEffect, useMemo, useState } from 'react';
+import type { ImageURISource } from 'react-native';
 
 import runtimeManifest from '../ankh.manifest';
 
@@ -116,12 +115,12 @@ export function useGeneratedRuntimeMapMarkerImages() {
   return markerImages;
 }
 
-type NativeMarkerImageSource = Exclude<ExpoBundledMediaValue, readonly ImageURISource[]> | string;
+type NativeMarkerImageSource = string | Exclude<ExpoBundledMediaValue, readonly ImageURISource[]>;
 
 /** Narrow successfully loaded marker entries before constructing the Maps image registry. */
 function isLoadedMarkerImage(
   entry:
-    null | readonly [string, Awaited<ReturnType<typeof loadExpoRuntimeNativeMapMarkerImageAsync>>],
+    readonly [string, Awaited<ReturnType<typeof loadExpoRuntimeNativeMapMarkerImageAsync>>] | null,
 ): entry is readonly [
   string,
   Awaited<ReturnType<typeof loadExpoRuntimeNativeMapMarkerImageAsync>>,

@@ -15,6 +15,7 @@ import { thenAsync } from '@/utils/thenAsync';
 import { withSessionAsync } from '@/utils/withSessionAsync';
 
 import { isCanonicalProjectId } from '../../studio-project-host/domain/projectResources';
+import { readPublishedTemplate } from '../../studio-project-host/domain/readPublishedTemplate';
 import type {
   StudioApiRequest,
   StudioProjectAccess,
@@ -22,6 +23,7 @@ import type {
 } from '../../studio-project-host/ports/StudioProjectAccess';
 import { isAuthoringMediaContentType } from '../domain/isAuthoringMediaContentType';
 import { readAuthoringMediaUpload } from '../domain/readAuthoringMediaUpload';
+import { readBundledTemplateAssetAsync } from '../domain/readBundledTemplateAssetAsync';
 import { readStoredMediaAsset } from '../domain/readStoredMediaAsset';
 
 interface ProjectRevisionTarget {
@@ -187,7 +189,7 @@ async function saveManifestAsync(
 
 /*** Serve only the bytes a revision of this project declares, as inert content. */
 async function readMediaContentAsync(
-  storage: AuthoringMediaStorage,
+  storage: AuthoringMediaStorage | undefined,
   session: StudioProjectSession,
   { projectId, revisionId }: ProjectRevisionTarget,
   mediaId: string,
@@ -198,27 +200,52 @@ async function readMediaContentAsync(
   });
   if (!allowed.ok) return allowed.denial;
   return thenAsync(await allowed.value.openRepositoryAsync(), async (repository) => {
-    const revision = await projects.revision(repository, { id: projectId, revisionId });
+    const [revision, project] = await Promise.all([
+      projects.revision(repository, { id: projectId, revisionId }),
+      projects.read(repository, projectId),
+    ]);
     if (revision === null) return projectNotFound();
     const asset = readStoredMediaAsset(revision.manifest, projectId, mediaId);
-    if (asset === undefined) return mediaNotFound();
+    if (asset === undefined) {
+      const template = readPublishedTemplate(project?.template);
+      const bundled =
+        template === undefined
+          ? undefined
+          : await readBundledTemplateAssetAsync(template, revision.manifest, mediaId);
+      return bundled === undefined ? mediaNotFound() : mediaContent(bundled);
+    }
+    if (storage === undefined) return storageUnavailable();
     const { bucket, path } = asset.source;
     const read = await storage.read({ bucket, path, maxBytes: AUTHORING_MEDIA_MAX_BYTES });
     if (!read.ok) return read.error.code === 'not_found' ? mediaNotFound() : storageFailed();
     const { contentType } = asset;
-    return {
+    return mediaContent({
       body: Buffer.from(read.data.body),
-      headers: {
-        'cache-control': 'private, no-store',
-        'content-security-policy': "default-src 'none'; sandbox",
-        'content-type':
-          contentType !== undefined && isAuthoringMediaContentType(asset.kind, contentType)
-            ? contentType
-            : 'application/octet-stream',
-        'x-content-type-options': 'nosniff',
-      },
-    };
+      contentType:
+        contentType !== undefined && isAuthoringMediaContentType(asset.kind, contentType)
+          ? contentType
+          : 'application/octet-stream',
+    });
   });
+}
+
+/*** Deliver verified media bytes with the same private response policy for either source. */
+function mediaContent({
+  body,
+  contentType,
+}: {
+  readonly body: Buffer;
+  readonly contentType: string;
+}): StudioResponse {
+  return {
+    body,
+    headers: {
+      'cache-control': 'private, no-store',
+      'content-security-policy': "default-src 'none'; sandbox",
+      'content-type': contentType,
+      'x-content-type-options': 'nosniff',
+    },
+  };
 }
 
 /*** Return the stable not-found response for a missing project or revision identity. */

@@ -3,23 +3,23 @@ import type { AppManifest } from '@ankhorage/contracts';
 /** Generated from ankh.config.json. Do not edit manually. */
 const manifest: AppManifest = {
   metadata: {
-    category: 'developer_tools',
     name: 'Ankhorage Studio',
     slug: 'ankhorage-studio',
-    themeId: 'studio-default',
     version: '1.0.0',
+    category: 'developer_tools',
+    themeId: 'studio-default',
   },
   themes: {
     'studio-default': {
       id: 'studio-default',
       name: 'Studio Default',
       light: {
-        harmony: 'analogous',
         primaryColor: '#5B21E6',
+        harmony: 'analogous',
       },
       dark: {
-        harmony: 'analogous',
         primaryColor: '#C4A7E7',
+        harmony: 'analogous',
       },
     },
   },
@@ -185,6 +185,12 @@ const manifest: AppManifest = {
                         type: 'array',
                         items: {
                           type: 'object',
+                        },
+                      },
+                      mediaUris: {
+                        type: 'object',
+                        additionalProperties: {
+                          type: 'string',
                         },
                       },
                       category: {
@@ -933,33 +939,33 @@ const manifest: AppManifest = {
         screenId: 'studio-workspace',
       },
       {
-        expoRouterPath: 'projects/[projectId]',
         name: 'project-studio',
         path: '/projects/[projectId]',
+        expoRouterPath: 'projects/[projectId]',
         screenId: 'studio-project',
       },
       {
-        expoRouterPath: 'projects/[projectId]/build',
         name: 'project-build',
         path: '/projects/[projectId]/build',
+        expoRouterPath: 'projects/[projectId]/build',
         screenId: 'studio-build',
       },
       {
-        expoRouterPath: 'projects/[projectId]/release',
         name: 'project-release',
         path: '/projects/[projectId]/release',
+        expoRouterPath: 'projects/[projectId]/release',
         screenId: 'studio-release',
       },
       {
-        expoRouterPath: 'projects/[projectId]/operate',
         name: 'project-operate',
         path: '/projects/[projectId]/operate',
+        expoRouterPath: 'projects/[projectId]/operate',
         screenId: 'studio-operate',
       },
       {
-        expoRouterPath: 'projects/[projectId]/process-engine',
         name: 'project-process-engine',
         path: '/projects/[projectId]/process-engine',
+        expoRouterPath: 'projects/[projectId]/process-engine',
         screenId: 'studio-process-engine',
       },
     ],
@@ -1044,8 +1050,8 @@ const manifest: AppManifest = {
                     id: 'projects-panel',
                     type: 'TabPanel',
                     props: {
-                      pt: 'm',
                       value: 'projects',
+                      pt: 'm',
                     },
                     children: [
                       {
@@ -1083,17 +1089,17 @@ const manifest: AppManifest = {
                                     id: 'studio-heading',
                                     type: 'Heading',
                                     props: {
+                                      text: 'Projects',
                                       level: 1,
                                       size: 'h1',
-                                      text: 'Projects',
                                     },
                                   },
                                   {
                                     id: 'studio-description',
                                     type: 'Text',
                                     props: {
-                                      emphasis: 'muted',
                                       text: 'Create, organize, and manage your app projects.',
+                                      emphasis: 'muted',
                                     },
                                   },
                                 ],
@@ -1178,8 +1184,8 @@ const manifest: AppManifest = {
                                         id: 'project-summary-card',
                                         type: 'Card',
                                         props: {
-                                          compact: true,
                                           tone: 'outline',
+                                          compact: true,
                                         },
                                         children: [
                                           {
@@ -1194,9 +1200,9 @@ const manifest: AppManifest = {
                                             id: 'project-updated',
                                             type: 'Text',
                                             props: {
-                                              emphasis: 'muted',
                                               text: 'Last updated is unavailable.',
                                               variant: 'caption',
+                                              emphasis: 'muted',
                                             },
                                           },
                                           {
@@ -1205,8 +1211,8 @@ const manifest: AppManifest = {
                                             props: {
                                               direction: 'row',
                                               gap: 's',
-                                              pt: 's',
                                               wrap: 'wrap',
+                                              pt: 's',
                                             },
                                             children: [
                                               {
@@ -1225,19 +1231,7 @@ const manifest: AppManifest = {
                                                 type: 'Button',
                                                 props: {
                                                   children: 'Details',
-                                                  size: 's',
                                                   variant: 'soft',
-                                                },
-                                              },
-                                              {
-                                                id: 'project-delete-request',
-                                                type: 'Button',
-                                                props: {
-                                                  children: 'Delete project',
-                                                  leadingIcon: {
-                                                    name: 'trash-outline',
-                                                  },
-                                                  variant: 'ghost',
                                                   size: 's',
                                                 },
                                               },
@@ -1247,18 +1241,22 @@ const manifest: AppManifest = {
                                       },
                                     ],
                                     props: {
+                                      cols: {
+                                        base: 1,
+                                        md: 2,
+                                        lg: 3,
+                                      },
                                       gap: 'm',
-                                      minItemWidth: 250,
                                     },
                                   },
                                   {
                                     id: 'choose-template-card',
                                     type: 'Card',
                                     props: {
-                                      compact: true,
-                                      description: 'Create a project from a published template.',
                                       title: 'New project',
+                                      description: 'Create a project from a published template.',
                                       tone: 'subtle',
+                                      compact: true,
                                     },
                                     children: [
                                       {
@@ -1290,8 +1288,8 @@ const manifest: AppManifest = {
                                     id: 'project-detail',
                                     type: 'Card',
                                     props: {
-                                      description: 'Choose Details on a project to inspect it.',
                                       title: 'No project selected',
+                                      description: 'Choose Details on a project to inspect it.',
                                       tone: 'outline',
                                     },
                                     children: [
@@ -1327,6 +1325,18 @@ const manifest: AppManifest = {
                                               disabled: true,
                                             },
                                           },
+                                          {
+                                            id: 'project-delete-request',
+                                            type: 'Button',
+                                            props: {
+                                              children: 'Delete project',
+                                              leadingIcon: {
+                                                name: 'trash-outline',
+                                              },
+                                              variant: 'ghost',
+                                              size: 's',
+                                            },
+                                          },
                                         ],
                                       },
                                     ],
@@ -1343,8 +1353,8 @@ const manifest: AppManifest = {
                     id: 'templates-panel',
                     type: 'TabPanel',
                     props: {
-                      pt: 'm',
                       value: 'templates',
+                      pt: 'm',
                     },
                     children: [
                       {
@@ -1382,17 +1392,17 @@ const manifest: AppManifest = {
                                     id: 'studio-empty-heading',
                                     type: 'Heading',
                                     props: {
+                                      text: 'Templates',
                                       level: 1,
                                       size: 'h1',
-                                      text: 'Templates',
                                     },
                                   },
                                   {
                                     id: 'studio-empty-description',
                                     type: 'Text',
                                     props: {
-                                      emphasis: 'muted',
                                       text: 'Choose a starting point and preview it live.',
+                                      emphasis: 'muted',
                                     },
                                   },
                                 ],
@@ -1422,10 +1432,10 @@ const manifest: AppManifest = {
                             id: 'template-category-filter',
                             type: 'View',
                             props: {
-                              align: 'center',
                               direction: 'row',
                               gap: 's',
                               wrap: 'wrap',
+                              align: 'center',
                             },
                             children: [
                               {
@@ -1471,27 +1481,29 @@ const manifest: AppManifest = {
                                     id: 'template-browse-heading',
                                     type: 'Heading',
                                     props: {
+                                      text: 'Template library',
                                       level: 2,
                                       size: 'h3',
-                                      text: 'Template library',
                                     },
                                   },
                                   {
                                     id: 'templates-rail',
-                                    type: 'ContentRail',
+                                    type: 'Grid',
                                     props: {
                                       accessibilityLabel: 'Published template catalog',
-                                      itemSize: 'responsive',
-                                      peek: 32,
-                                      showControls: true,
+                                      cols: {
+                                        base: 1,
+                                        md: 2,
+                                      },
+                                      gap: 'm',
                                     },
                                     children: [
                                       {
                                         id: 'template-card',
                                         type: 'Card',
                                         props: {
-                                          compact: true,
                                           tone: 'outline',
+                                          compact: true,
                                         },
                                         children: [
                                           {
@@ -1539,9 +1551,9 @@ const manifest: AppManifest = {
                                         id: 'template-swipe-hint-text',
                                         type: 'Text',
                                         props: {
-                                          emphasis: 'muted',
                                           text: 'Swipe to browse templates',
                                           variant: 'caption',
+                                          emphasis: 'muted',
                                         },
                                       },
                                     ],
@@ -1563,9 +1575,9 @@ const manifest: AppManifest = {
                                     id: 'selected-template-preview',
                                     type: 'Card',
                                     props: {
+                                      title: 'Choose a published template',
                                       description:
                                         'Select a template to load its published manifest and referenced assets.',
-                                      title: 'Choose a published template',
                                       tone: 'outline',
                                     },
                                     children: [
@@ -1581,8 +1593,8 @@ const manifest: AppManifest = {
                                             type: 'View',
                                             props: {
                                               height: {
-                                                base: 420,
-                                                lg: 480,
+                                                base: 300,
+                                                lg: 360,
                                               },
                                             },
                                             children: [
@@ -1602,8 +1614,8 @@ const manifest: AppManifest = {
                                             id: 'create-project-card',
                                             type: 'Card',
                                             props: {
-                                              compact: true,
                                               title: 'Create from template',
+                                              compact: true,
                                               tone: 'subtle',
                                             },
                                             children: [
@@ -1673,9 +1685,9 @@ const manifest: AppManifest = {
                                                 id: 'template-pages-heading',
                                                 type: 'Heading',
                                                 props: {
+                                                  text: 'Included pages',
                                                   level: 3,
                                                   size: 'h5',
-                                                  text: 'Included pages',
                                                 },
                                               },
                                               {
@@ -1697,8 +1709,8 @@ const manifest: AppManifest = {
                                                   source: {
                                                     capability:
                                                       'api.studio-workspace.templates.inspect',
-                                                    path: 'pages',
                                                     result: 'templatePreview',
+                                                    path: 'pages',
                                                   },
                                                   itemAlias: 'page',
                                                   keyPath: 'id',
@@ -1707,9 +1719,9 @@ const manifest: AppManifest = {
                                                       id: 'template-pages-empty',
                                                       type: 'Text',
                                                       props: {
-                                                        emphasis: 'muted',
                                                         text: 'Select a template to list its pages.',
                                                         variant: 'caption',
+                                                        emphasis: 'muted',
                                                       },
                                                     },
                                                   ],
@@ -1737,17 +1749,17 @@ const manifest: AppManifest = {
             id: 'project-delete-confirmation',
             type: 'Modal',
             props: {
-              animationType: 'fade',
-              transparent: true,
               visible: false,
+              transparent: true,
+              animationType: 'fade',
             },
             children: [
               {
                 id: 'project-delete-confirmation-card',
                 type: 'Card',
                 props: {
-                  description: 'This permanently removes the selected project and its revisions.',
                   title: 'Delete project?',
+                  description: 'This permanently removes the selected project and its revisions.',
                 },
                 children: [
                   {
@@ -1816,8 +1828,8 @@ const manifest: AppManifest = {
         id: 'studio-project-root',
         type: 'Screen',
         props: {
-          scroll: false,
           width: 'wide',
+          scroll: false,
         },
         children: [
           {
@@ -1860,10 +1872,10 @@ const manifest: AppManifest = {
                 id: 'studio-editor-actions',
                 type: 'View',
                 props: {
-                  align: 'center',
                   direction: 'row',
-                  gap: 's',
                   wrap: 'wrap',
+                  align: 'center',
+                  gap: 's',
                 },
                 children: [
                   {
@@ -1992,11 +2004,11 @@ const manifest: AppManifest = {
                             id: 'project-revision-history',
                             type: 'Card',
                             props: {
-                              compact: true,
+                              title: 'Revision history',
                               description:
                                 'Saved revisions are immutable. Restoring one creates a new revision.',
-                              title: 'Revision history',
                               tone: 'outline',
+                              compact: true,
                             },
                             children: [
                               {
@@ -2013,8 +2025,8 @@ const manifest: AppManifest = {
                                 repeat: {
                                   source: {
                                     capability: 'api.studio-workspace.projects.reload',
-                                    path: 'revisions',
                                     result: 'projectHistory',
+                                    path: 'revisions',
                                   },
                                   itemAlias: 'revision',
                                   keyPath: 'id',
@@ -2024,9 +2036,9 @@ const manifest: AppManifest = {
                                     id: 'project-revision-row',
                                     type: 'Card',
                                     props: {
-                                      compact: true,
                                       title: 'Saved revision',
                                       tone: 'subtle',
+                                      compact: true,
                                     },
                                     children: [
                                       {
@@ -2041,8 +2053,8 @@ const manifest: AppManifest = {
                                             type: 'View',
                                             props: {
                                               direction: 'row',
-                                              gap: 'xs',
                                               wrap: 'wrap',
+                                              gap: 'xs',
                                             },
                                             children: [
                                               {
@@ -2076,8 +2088,8 @@ const manifest: AppManifest = {
                                             type: 'View',
                                             props: {
                                               direction: 'row',
-                                              gap: 'xs',
                                               wrap: 'wrap',
+                                              gap: 'xs',
                                             },
                                             children: [
                                               {
@@ -2128,11 +2140,11 @@ const manifest: AppManifest = {
                             id: 'project-materialization',
                             type: 'Card',
                             props: {
-                              compact: true,
+                              title: 'Materialization',
                               description:
                                 'Materialize writes one saved revision into its own project directory.',
-                              title: 'Materialization',
                               tone: 'outline',
+                              compact: true,
                             },
                             children: [
                               {
@@ -2154,9 +2166,9 @@ const manifest: AppManifest = {
                                     id: 'project-materialization-saved',
                                     type: 'Text',
                                     props: {
-                                      emphasis: 'muted',
                                       text: 'Choose Materialize on a saved revision.',
                                       variant: 'caption',
+                                      emphasis: 'muted',
                                     },
                                   },
                                 ],
@@ -2167,8 +2179,8 @@ const manifest: AppManifest = {
                             id: 'workspace-projects-pane',
                             type: 'Card',
                             props: {
-                              compact: true,
                               title: 'Projects',
+                              compact: true,
                               tone: 'outline',
                             },
                             children: [
@@ -2189,8 +2201,8 @@ const manifest: AppManifest = {
                                     type: 'Button',
                                     props: {
                                       children: 'Open project',
-                                      size: 's',
                                       variant: 'outline',
+                                      size: 's',
                                     },
                                   },
                                 ],
@@ -2224,8 +2236,8 @@ const manifest: AppManifest = {
         id: 'studio-build-root',
         type: 'Screen',
         props: {
-          scroll: true,
           width: 'wide',
+          scroll: true,
         },
         children: [
           {
@@ -2250,17 +2262,17 @@ const manifest: AppManifest = {
                 id: 'studio-build-heading',
                 type: 'Heading',
                 props: {
+                  text: 'Build',
                   level: 1,
                   size: 'h1',
-                  text: 'Build',
                 },
               },
               {
                 id: 'studio-build-status',
                 type: 'Card',
                 props: {
-                  eyebrow: 'Capability not connected',
                   title: 'Unavailable',
+                  eyebrow: 'Capability not connected',
                   tone: 'outline',
                 },
                 children: [
@@ -2268,8 +2280,8 @@ const manifest: AppManifest = {
                     id: 'studio-build-unavailable',
                     type: 'Text',
                     props: {
-                      emphasis: 'muted',
                       text: 'Build is not available because no Build owner capability is connected to this project.',
+                      emphasis: 'muted',
                     },
                   },
                 ],
@@ -2288,8 +2300,8 @@ const manifest: AppManifest = {
         id: 'studio-release-root',
         type: 'Screen',
         props: {
-          scroll: true,
           width: 'wide',
+          scroll: true,
         },
         children: [
           {
@@ -2314,17 +2326,17 @@ const manifest: AppManifest = {
                 id: 'studio-release-heading',
                 type: 'Heading',
                 props: {
+                  text: 'Release',
                   level: 1,
                   size: 'h1',
-                  text: 'Release',
                 },
               },
               {
                 id: 'studio-release-status',
                 type: 'Card',
                 props: {
-                  eyebrow: 'Capability not connected',
                   title: 'Unavailable',
+                  eyebrow: 'Capability not connected',
                   tone: 'outline',
                 },
                 children: [
@@ -2332,8 +2344,8 @@ const manifest: AppManifest = {
                     id: 'studio-release-unavailable',
                     type: 'Text',
                     props: {
-                      emphasis: 'muted',
                       text: 'Release is not available because no Release owner capability is connected to this project.',
+                      emphasis: 'muted',
                     },
                   },
                 ],
@@ -2352,8 +2364,8 @@ const manifest: AppManifest = {
         id: 'studio-operate-root',
         type: 'Screen',
         props: {
-          scroll: true,
           width: 'wide',
+          scroll: true,
         },
         children: [
           {
@@ -2378,17 +2390,17 @@ const manifest: AppManifest = {
                 id: 'studio-operate-heading',
                 type: 'Heading',
                 props: {
+                  text: 'Operate',
                   level: 1,
                   size: 'h1',
-                  text: 'Operate',
                 },
               },
               {
                 id: 'studio-operate-status',
                 type: 'Card',
                 props: {
-                  eyebrow: 'Capability not connected',
                   title: 'Unavailable',
+                  eyebrow: 'Capability not connected',
                   tone: 'outline',
                 },
                 children: [
@@ -2396,8 +2408,8 @@ const manifest: AppManifest = {
                     id: 'studio-operate-unavailable',
                     type: 'Text',
                     props: {
-                      emphasis: 'muted',
                       text: 'Operate is not available because no Operate owner capability is connected to this project.',
+                      emphasis: 'muted',
                     },
                   },
                 ],
@@ -2416,8 +2428,8 @@ const manifest: AppManifest = {
         id: 'studio-process-engine-root',
         type: 'Screen',
         props: {
-          scroll: true,
           width: 'wide',
+          scroll: true,
         },
         children: [
           {
@@ -2442,17 +2454,17 @@ const manifest: AppManifest = {
                 id: 'studio-process-engine-heading',
                 type: 'Heading',
                 props: {
+                  text: 'Process Engine',
                   level: 1,
                   size: 'h1',
-                  text: 'Process Engine',
                 },
               },
               {
                 id: 'studio-process-engine-status',
                 type: 'Card',
                 props: {
-                  eyebrow: 'Capability not connected',
                   title: 'Unavailable',
+                  eyebrow: 'Capability not connected',
                   tone: 'outline',
                 },
                 children: [
@@ -2460,8 +2472,8 @@ const manifest: AppManifest = {
                     id: 'studio-process-engine-unavailable',
                     type: 'Text',
                     props: {
-                      emphasis: 'muted',
                       text: 'Process Engine is not available because no Process Engine owner capability is connected to this project.',
+                      emphasis: 'muted',
                     },
                   },
                 ],
@@ -2723,6 +2735,37 @@ const manifest: AppManifest = {
     },
     'project-delete-request': {
       componentId: 'project-delete-request',
+      props: {
+        disabled: {
+          value: {
+            kind: 'lookup',
+            source: {
+              kind: 'fallback',
+              value: {
+                capability: 'state.workspace.selectedProject',
+                path: 'id',
+              },
+              fallback: {
+                kind: 'literal',
+                value: '',
+              },
+            },
+            cases: [
+              {
+                key: '',
+                value: {
+                  kind: 'literal',
+                  value: true,
+                },
+              },
+            ],
+            fallback: {
+              kind: 'literal',
+              value: false,
+            },
+          },
+        },
+      },
       events: {
         press: [
           {
@@ -2734,7 +2777,7 @@ const manifest: AppManifest = {
                   value: 'workspace.projectPendingDeletion',
                 },
                 value: {
-                  capability: 'context.project',
+                  capability: 'state.workspace.selectedProject',
                   path: 'id',
                 },
               },
@@ -2915,8 +2958,8 @@ const manifest: AppManifest = {
               operator: 'eq',
               value: {
                 capability: 'api.studio-workspace.projects.delete',
-                path: 'id',
                 result: 'deletedProject',
+                path: 'id',
               },
             },
             target: {
@@ -2938,8 +2981,8 @@ const manifest: AppManifest = {
               operator: 'eq',
               value: {
                 capability: 'api.studio-workspace.projects.delete',
-                path: 'id',
                 result: 'deletedProject',
+                path: 'id',
               },
             },
             target: {
@@ -3039,8 +3082,8 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.create',
-                  path: 'id',
                   result: 'createdProject',
+                  path: 'id',
                 },
               },
               result: 'selectedProject',
@@ -3056,8 +3099,8 @@ const manifest: AppManifest = {
                 },
                 value: {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'id',
                   result: 'selectedProject',
+                  path: 'id',
                 },
               },
             },
@@ -3075,8 +3118,8 @@ const manifest: AppManifest = {
                   fields: {
                     projectId: {
                       capability: 'api.studio-workspace.projects.read',
-                      path: 'id',
                       result: 'selectedProject',
+                      path: 'id',
                     },
                   },
                 },
@@ -3112,8 +3155,8 @@ const manifest: AppManifest = {
                 },
                 value: {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'id',
                   result: 'selectedProject',
+                  path: 'id',
                 },
               },
             },
@@ -3131,8 +3174,8 @@ const manifest: AppManifest = {
                   fields: {
                     projectId: {
                       capability: 'api.studio-workspace.projects.read',
-                      path: 'id',
                       result: 'selectedProject',
+                      path: 'id',
                     },
                   },
                 },
@@ -3159,16 +3202,16 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'id',
                   result: 'openProject',
+                  path: 'id',
                 },
                 body: {
                   kind: 'object',
                   fields: {
                     expectedRevisionId: {
                       capability: 'api.studio-workspace.projects.read',
-                      path: 'manifest.draft.revisionId',
                       result: 'openProject',
+                      path: 'manifest.draft.revisionId',
                     },
                     manifest: {
                       kind: 'fallback',
@@ -3187,13 +3230,13 @@ const manifest: AppManifest = {
                             },
                             {
                               capability: 'api.studio-workspace.projects.read',
-                              path: 'id',
                               result: 'openProject',
+                              path: 'id',
                             },
                             {
                               capability: 'api.studio-workspace.projects.read',
-                              path: 'manifest.draft.revisionId',
                               result: 'openProject',
+                              path: 'manifest.draft.revisionId',
                             },
                             {
                               kind: 'literal',
@@ -3204,8 +3247,8 @@ const manifest: AppManifest = {
                       },
                       fallback: {
                         capability: 'api.studio-workspace.projects.read',
-                        path: 'manifest.draft.manifest',
                         result: 'openProject',
+                        path: 'manifest.draft.manifest',
                       },
                     },
                   },
@@ -3227,8 +3270,8 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.save',
-                  path: 'id',
                   result: 'savedProject',
+                  path: 'id',
                 },
               },
               result: 'reloadedProject',
@@ -3247,8 +3290,8 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.save',
-                  path: 'id',
                   result: 'savedProject',
+                  path: 'id',
                 },
               },
               result: 'openProject',
@@ -3273,8 +3316,8 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'id',
                   result: 'openProject',
+                  path: 'id',
                 },
                 revisionId: {
                   capability: 'context.revision',
@@ -3297,8 +3340,8 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'id',
                   result: 'openProject',
+                  path: 'id',
                 },
                 revisionId: {
                   capability: 'context.revision',
@@ -3328,16 +3371,16 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'id',
                   result: 'openProject',
+                  path: 'id',
                 },
                 body: {
                   kind: 'object',
                   fields: {
                     expectedRevisionId: {
                       capability: 'api.studio-workspace.projects.read',
-                      path: 'manifest.draft.revisionId',
                       result: 'openProject',
+                      path: 'manifest.draft.revisionId',
                     },
                     revisionId: {
                       capability: 'context.revision',
@@ -3362,8 +3405,8 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.restore',
-                  path: 'id',
                   result: 'restoredProject',
+                  path: 'id',
                 },
               },
               result: 'projectHistory',
@@ -3382,8 +3425,8 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.restore',
-                  path: 'id',
                   result: 'restoredProject',
+                  path: 'id',
                 },
               },
               result: 'openProject',
@@ -3448,8 +3491,8 @@ const manifest: AppManifest = {
                 },
                 value: {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'id',
                   result: 'selectedProject',
+                  path: 'id',
                 },
               },
             },
@@ -3482,8 +3525,8 @@ const manifest: AppManifest = {
                   fields: {
                     projectId: {
                       capability: 'api.studio-workspace.projects.read',
-                      path: 'id',
                       result: 'selectedProject',
+                      path: 'id',
                     },
                   },
                 },
@@ -3503,8 +3546,8 @@ const manifest: AppManifest = {
               input: {
                 projectId: {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'id',
                   result: 'openProject',
+                  path: 'id',
                 },
                 revisionId: {
                   capability: 'context.revision',
@@ -3600,8 +3643,8 @@ const manifest: AppManifest = {
               result: 'templateCategories',
             },
             fields: {
-              label: 'categoryLabel',
               value: 'category',
+              label: 'categoryLabel',
             },
           },
         },
@@ -4093,8 +4136,8 @@ const manifest: AppManifest = {
                 },
                 value: {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'id',
                   result: 'selectedProject',
+                  path: 'id',
                 },
               },
             },
@@ -4119,8 +4162,8 @@ const manifest: AppManifest = {
                   fields: {
                     projectId: {
                       capability: 'api.studio-workspace.projects.read',
-                      path: 'id',
                       result: 'selectedProject',
+                      path: 'id',
                     },
                   },
                 },
@@ -4196,8 +4239,8 @@ const manifest: AppManifest = {
                 },
                 {
                   capability: 'api.studio-workspace.projects.read',
-                  path: 'manifest.draft.revisionId',
                   result: 'openProject',
+                  path: 'manifest.draft.revisionId',
                 },
               ],
             },
@@ -4224,8 +4267,8 @@ const manifest: AppManifest = {
                 },
                 {
                   capability: 'api.studio-workspace.projects.materialize',
-                  path: 'id',
                   result: 'materializedRevision',
+                  path: 'id',
                 },
               ],
             },
@@ -4252,8 +4295,8 @@ const manifest: AppManifest = {
                 },
                 {
                   capability: 'api.studio-workspace.projects.materialize',
-                  path: 'savedAtLabel',
                   result: 'materializedRevision',
+                  path: 'savedAtLabel',
                 },
               ],
             },
