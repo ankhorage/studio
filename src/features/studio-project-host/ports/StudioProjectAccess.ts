@@ -10,6 +10,8 @@ export type StudioApiRequest = Readonly<{
 
 /*** Name every project action a Studio operation may be authorized for. */
 export type StudioProjectAction =
+  | 'delivery.inspect'
+  | 'delivery.plan'
   | 'project-updates.apply'
   | 'project-updates.inspect'
   | 'project-updates.recover'
@@ -65,6 +67,11 @@ export interface StudioProjectSession {
   createMaterializer(targetDirectory: string): ProjectMaterializer;
   /** Resolve an existing trusted materialization without allocating or regenerating a workspace. */
   resolveMaterializedProjectRootAsync(projectId: string): Promise<StudioAccessResult<string>>;
+  /** Resolve only the requested completed revision, without consulting the mutable current pointer. */
+  resolveMaterializedRevisionRootAsync(
+    projectId: string,
+    revisionId: string,
+  ): Promise<StudioAccessResult<string>>;
 }
 
 /*** Describe the composition that opens a session for one request, or refuses it. */

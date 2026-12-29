@@ -103,6 +103,8 @@ function createAccess(denied?: StudioProjectAction): StudioProjectAccess {
           createMaterializer: (() => ({})) as never,
           resolveMaterializedProjectRootAsync: (projectId) =>
             Promise.resolve({ ok: true, value: `/trusted/${projectId}` }),
+          resolveMaterializedRevisionRootAsync: (projectId, revisionId) =>
+            Promise.resolve({ ok: true, value: `/trusted/${projectId}/revisions/${revisionId}` }),
         },
       }),
   };

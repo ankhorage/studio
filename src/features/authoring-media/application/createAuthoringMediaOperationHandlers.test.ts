@@ -247,6 +247,7 @@ function createAccess(
             throw new Error('Materialization is not part of media operations.');
           },
           resolveMaterializedProjectRootAsync: () => Promise.resolve(refusal),
+          resolveMaterializedRevisionRootAsync: () => Promise.resolve(refusal),
         },
       }),
   };
