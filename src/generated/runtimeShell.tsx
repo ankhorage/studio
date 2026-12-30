@@ -2,7 +2,7 @@ import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { Platform, Text, useColorScheme, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import {
   createExpoRuntimeEventCapabilityResolver,
@@ -24,7 +24,7 @@ import {
 } from '@ankhorage/runtime';
 import { createLegendStateAdapter } from '@ankhorage/state-legend';
 import { createIndexedDbStore } from '@ankhorage/store';
-import { ZoraProvider } from '@ankhorage/zora';
+import { useZoraTheme, ZoraProvider } from '@ankhorage/zora';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import runtimeManifest from '../ankh.manifest';
@@ -201,6 +201,15 @@ function useGeneratedRuntimeRouteContext() {
   );
   return routeContext;
 }
+/** Keep the native status bar readable on the theme mode ZORA currently renders. */
+function GeneratedRuntimeStatusBar({ route }: { readonly route: null | string }) {
+  const { mode } = useZoraTheme();
+  const { hidden, style } = resolveExpoRuntimeStatusBar(
+    { ...manifest, activeThemeMode: mode },
+    { route },
+  );
+  return <StatusBar hidden={hidden} style={style} />;
+}
 /** Inject host-owned native artwork and web provider configuration required by published Map nodes. */
 function resolveGeneratedRuntimeNodeProps(
   nativeMarkerImages: Record<string, unknown> | undefined,
@@ -229,11 +238,6 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
   const { executeCapability, routeContext, stateAdapter, statePersistenceStatus } =
     useGeneratedRuntimeConfig();
   const nativeMarkerImages = useGeneratedRuntimeMapMarkerImages();
-  const systemColorScheme = useColorScheme();
-  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, {
-    route: routeContext.route,
-    systemColorScheme,
-  });
   const runtimeConfig = useMemo(
     () => ({
       capabilityValues: { 'navigator.route': routeContext },
@@ -248,10 +252,10 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
   );
   return (
     <ZoraProvider
-      mode={manifest.activeThemeMode}
+      initialMode={manifest.activeThemeMode}
       themeConfig={manifest.themes[manifest.activeThemeId]}
     >
-      <StatusBar hidden={hidden} style={style} />
+      <GeneratedRuntimeStatusBar route={routeContext.route} />
       <ExpoRuntimeProviders providers={[]}>
         <GeneratedRuntimeStatePersistenceBoundary status={statePersistenceStatus}>
           <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
