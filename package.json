@@ -29,7 +29,7 @@
     "@ankhorage/permissions": "^0.4.36",
     "@ankhorage/projects": "^2.7.0",
     "@ankhorage/runtime": "^6.10.3",
-    "@ankhorage/state-legend": "^0.2.22",
+    "@ankhorage/state-legend": "^0.2.25",
     "@ankhorage/storage": "^0.2.5",
     "@ankhorage/storage-fs": "^0.3.0",
     "@ankhorage/store": "^0.2.0",
