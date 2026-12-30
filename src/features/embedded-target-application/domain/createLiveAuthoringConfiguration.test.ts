@@ -82,7 +82,7 @@ test('delivers canonical screen and node routes from their actual route paramete
     ({ componentId }) => componentId === 'ankh-ui-node/id:control',
   );
   if (uiNodeBinding === undefined) throw new Error('Expected the selected UiNode binding.');
-  const value = uiNodeBinding.props?.value;
+  const value = uiNodeBinding.props?.text;
   if (value === undefined) throw new Error('Expected the selected UiNode state value.');
   expect(value.value).toEqual({
     kind: 'state',
@@ -100,6 +100,26 @@ test('delivers canonical screen and node routes from their actual route paramete
         'id',
       ],
     },
+  });
+});
+
+test('uses published Structure arrangements for the selected authoring surfaces', () => {
+  const configuration = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1', {
+    nodeId: 'home-root',
+    screenId: 'home',
+  });
+
+  expect(configuration.screens.properties?.children?.[1]).toMatchObject({
+    id: 'ankh-ui-node',
+    type: 'View',
+  });
+  expect(configuration.screens.bindings?.children?.[1]).toMatchObject({
+    id: 'ankh-component-data-binding-registry',
+    type: 'Grid',
+  });
+  expect(configuration.screens.theme.children?.[1]).toMatchObject({
+    id: 'ankh-theme-config',
+    type: 'View',
   });
 });
 
@@ -274,8 +294,11 @@ test('projects recipes of an uncompilable theme with token fields read-only and 
 function themeMutationInputs(configuration: ReturnType<typeof createLiveAuthoringConfiguration>) {
   return Object.values(configuration.dataBindings)
     .flatMap((binding) => Object.values(binding.events ?? {}).flat())
-    .filter(({ target }) => target.capability === THEME_MUTATION_CAPABILITY)
-    .map(({ target }) => target.input ?? {});
+    .flatMap(({ target }) =>
+      'capability' in target && target.capability === THEME_MUTATION_CAPABILITY
+        ? [target.input ?? {}]
+        : [],
+    );
 }
 
 function route(

@@ -11,16 +11,14 @@ import { View } from '@ankhorage/zora/view';
 import type {
   EmbeddedTargetAuthoringTab,
   EmbeddedTargetAuthoringToolState,
-  EmbeddedTargetNavigation,
   EmbeddedTargetScope,
 } from '@/types/embeddedTargetApplication';
 
 import { createAuthoringSurfaces } from '../../domain/createAuthoringSurfaces';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
 import { resolveAuthoringPanelLayout } from '../../domain/resolveAuthoringPanelLayout';
-import { resolveTargetScreenRouteChain } from '../../domain/resolveTargetScreenRouteChain';
+import { resolveAuthoringWorkspacePresentation } from '../../domain/resolveAuthoringWorkspacePresentation';
 import { selectAuthoringTab } from '../../domain/selectAuthoringTab';
-import { createNestedRouteParams } from '../../utils/createNestedRouteParams';
 
 import { EmbeddedTargetAuthoringPanel } from './EmbeddedTargetAuthoringPanel';
 import { EmbeddedTargetAuthoringTabs } from './EmbeddedTargetAuthoringTabs';
@@ -29,7 +27,15 @@ const SHEET_HEIGHT_RATIO = 0.8;
 const SCREEN_TABS = ['screens', 'screen-detail'] as const;
 const INSPECTOR_TABS = ['properties', 'bindings', 'theme', 'media', 'api-admin'] as const;
 const ALL_TABS = [...SCREEN_TABS, ...INSPECTOR_TABS];
+const PANEL_FRAME = {
+  bg: 'surface',
+  borderColor: 'border',
+  borderWidth: 1,
+  minHeight: 0,
+  radius: 'l',
+} as const;
 const styles = StyleSheet.create({
+  canvasHidden: { display: 'none' },
   inspector: { width: 300 },
   root: { flex: 1, minHeight: 0 },
   screenTools: { width: 240 },
@@ -44,14 +50,12 @@ const styles = StyleSheet.create({
 export function EmbeddedTargetAuthoringWorkspace({
   authoringStateAdapter,
   children,
-  navigation,
   onToolsChange,
   scope,
   tools,
 }: {
   readonly authoringStateAdapter: StateAdapter | undefined;
   readonly children: ReactNode;
-  readonly navigation: EmbeddedTargetNavigation & { isReady(): boolean };
   readonly onToolsChange: Dispatch<SetStateAction<EmbeddedTargetAuthoringToolState>>;
   readonly scope: EmbeddedTargetScope;
   /** Owned by the caller, so it outlives this workspace when a new revision replaces it. */
@@ -76,6 +80,7 @@ export function EmbeddedTargetAuthoringWorkspace({
   );
   const layout = surfaces === undefined ? undefined : resolveAuthoringPanelLayout(width);
   const focusedTab = tools.focus === 'screens' ? tools.screensTab : tools.inspectorTab;
+  const presentation = resolveAuthoringWorkspacePresentation(layout, focusedTab);
   const selectTab = (tab: EmbeddedTargetAuthoringTab) =>
     onToolsChange((current) => selectAuthoringTab(current, tab));
   const selectScreen = (selectedScreenId: string) => {
@@ -83,10 +88,6 @@ export function EmbeddedTargetAuthoringWorkspace({
       ...selectAuthoringTab(current, 'screen-detail'),
       screenId: selectedScreenId,
     }));
-    const chain = resolveTargetScreenRouteChain(manifest.navigator, selectedScreenId);
-    if (chain === undefined || !navigation.isReady()) return;
-    const [first, ...rest] = chain;
-    navigation.navigate(first, createNestedRouteParams(rest, {}));
   };
   const renderPanel = (
     tab: EmbeddedTargetAuthoringTab,
@@ -124,23 +125,39 @@ export function EmbeddedTargetAuthoringWorkspace({
           style={styles.root}
           onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
         >
-          <View direction={layout === 'sheet' ? 'column' : 'row'} flex={1} minHeight={0}>
-            {layout === 'split' ? (
-              <View accessibilityLabel="Screen tools" minHeight={0} style={styles.screenTools}>
+          <View
+            direction={presentation === 'sheet' ? 'column' : 'row'}
+            flex={1}
+            gap={presentation === 'sheet' ? undefined : 's'}
+            minHeight={0}
+          >
+            {presentation === 'split' ? (
+              <View {...PANEL_FRAME} accessibilityLabel="Screen tools" style={styles.screenTools}>
                 {renderPanel(tools.screensTab, SCREEN_TABS)}
               </View>
             ) : null}
-            <View flex={1} key="canvas" minHeight={0} minWidth={0}>
+            <View
+              {...PANEL_FRAME}
+              flex={1}
+              key="canvas"
+              minWidth={0}
+              style={presentation === 'contextual' ? styles.canvasHidden : undefined}
+            >
               {children}
             </View>
-            {layout === 'split' || layout === 'side' ? (
-              <View accessibilityLabel="Inspector" minHeight={0} style={styles.inspector}>
-                {layout === 'split'
+            {presentation === 'split' || presentation === 'side' ? (
+              <View {...PANEL_FRAME} accessibilityLabel="Inspector" style={styles.inspector}>
+                {presentation === 'split'
                   ? renderPanel(tools.inspectorTab, INSPECTOR_TABS)
                   : renderPanel(focusedTab, ALL_TABS)}
               </View>
             ) : null}
-            {layout === 'sheet' ? (
+            {presentation === 'contextual' ? (
+              <View {...PANEL_FRAME} accessibilityLabel="API and admin workspace" flex={1}>
+                {renderPanel('api-admin', ALL_TABS)}
+              </View>
+            ) : null}
+            {presentation === 'sheet' ? (
               <>
                 <EmbeddedTargetAuthoringTabs
                   tabs={ALL_TABS}

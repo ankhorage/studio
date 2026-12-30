@@ -4,6 +4,7 @@ import {
   type AnkhAuthoringMediaDraftContext,
   type AnkhAuthoringScreenBrowserPresentation,
   type AnkhAuthoringScreenDraftContext,
+  type AnkhAuthoringStructurePresentationVariants,
   createAnkhAuthoringConfiguration,
   resolveManifestUiNode,
 } from '@ankhorage/templates/authoring';
@@ -26,6 +27,22 @@ import { createAuthoringBindingCapabilities } from './createAuthoringBindingCapa
 import { createAuthoringStateSources } from './createAuthoringStateSources';
 
 const AUTHORING_STATE_PREFIX = ['workspace', 'authoring'] as const;
+
+// These are value paths within each published Contracts descriptor, not manifest paths. Templates
+// retains its descriptor hints, mutation capabilities and read-only restrictions for every variant.
+const STUDIO_STRUCTURE_PRESENTATION_VARIANTS: AnkhAuthoringStructurePresentationVariants = {
+  componentDataBindingRegistry: { '': 'collection', '*': 'section' },
+  metadata: { '': 'compact', description: 'property-value', name: 'property-value' },
+  requirements: { '': 'section', capabilities: 'collection', permissions: 'collection' },
+  theme: { '': 'section', colors: 'property-source', dark: 'compact', light: 'compact' },
+  themeColorConfig: { '': 'section', definitions: 'collection', mapping: 'property-source' },
+  themeColors: { '': 'compact', primaryColor: 'property-value' },
+  themeRadii: { '': 'collection', '*': 'property-value' },
+  themeShadows: { '': 'collection', '*': 'property-value' },
+  themeSpacing: { '': 'collection', '*': 'property-value' },
+  themeTypography: { '': 'section', sizes: 'collection', 'sizes/*': 'property-value' },
+  uiNode: { '': 'property-source', children: 'collection', slots: 'collection' },
+};
 
 /*** Project the active draft through Templates, with independent owner contexts available on their own routes. */
 export function createLiveAuthoringConfiguration(
@@ -89,6 +106,7 @@ export function createLiveAuthoringConfiguration(
         }
       : {}),
     screenBrowserPresentation,
+    structurePresentationVariants: STUDIO_STRUCTURE_PRESENTATION_VARIANTS,
     screenRegistry: manifest.screens,
     screenSelection: { capability: SCREEN_SELECTION_CAPABILITY },
     statePaths: {

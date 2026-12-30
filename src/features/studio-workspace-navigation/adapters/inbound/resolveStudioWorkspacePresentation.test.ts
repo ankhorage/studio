@@ -20,10 +20,10 @@ const theme = {
 };
 
 describe('resolveStudioWorkspacePresentation', () => {
-  test('keeps icon sidebar and compact bottom navigation', () => {
+  test('keeps icon sidebar and root-level compact bottom navigation', () => {
     const presentation = resolveStudioWorkspacePresentation({ mode: 'light', theme });
 
-    expect(presentation.compactNavigation).toBe('bottom');
+    expect(presentation.compactNavigation).toBe('root-bottom');
     expect(presentation.showSidebarIcons).toBe(true);
     expect(presentation.background).toBe('canvas');
     expect(presentation.topBar?.foreground).toBe('text');

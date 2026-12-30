@@ -22,3 +22,22 @@ test('keeps Templates mutation authority unavailable to ordinary target applicat
     ok: false,
   });
 });
+
+test('keeps target Auth unavailable without a selected Auth port', async () => {
+  const execute = createTargetCapabilityExecutor({
+    apiExecutor: () => Promise.resolve({ data: null, ok: true }),
+    navigation: { navigate: () => undefined },
+    navigator: manifest.navigator,
+  });
+  expect(
+    await execute({
+      capability: 'auth.signIn',
+      input: { identifier: { kind: 'email', value: 'a@example.com' }, password: 'secret' },
+    }),
+  ).toEqual({
+    diagnostics: [
+      { code: 'missing-auth-config', message: 'Authentication is unavailable.', severity: 'error' },
+    ],
+    ok: false,
+  });
+});

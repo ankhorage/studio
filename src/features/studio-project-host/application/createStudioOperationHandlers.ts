@@ -3,14 +3,18 @@ import { deriveProjectIdentity, type ProjectRepository, projects } from '@ankhor
 import { createTemplateArtifact, type listTemplates, resolveTemplate } from '@ankhorage/templates';
 
 import type { StudioResponse } from '@/types/studioOperation';
+import { formatTimestamp } from '@/utils/formatTimestamp';
 import { withRepositoryAsync } from '@/utils/withRepositoryAsync';
 import { withSessionAsync } from '@/utils/withSessionAsync';
 
+import { readBundledTemplateAssetAsync } from '../../authoring-media/domain/readBundledTemplateAssetAsync';
 import { createProjectHistoryOperationHandlers } from '../../project-history-host/application/createProjectHistoryOperationHandlers';
+import { withSavedAtLabel } from '../../project-history-host/domain/withSavedAtLabel';
 import { isCanonicalProjectId } from '../domain/projectResources';
 import { readPublishedTemplate } from '../domain/readPublishedTemplate';
 import { selectProjectsByName } from '../domain/selectProjectsByName';
 import { selectPublishedTemplates } from '../domain/selectPublishedTemplates';
+import { summarizeTemplatePages } from '../domain/summarizeTemplatePages';
 import type {
   StudioApiRequest,
   StudioProjectAccess,
@@ -95,7 +99,11 @@ export function createStudioOperationHandlers(access: StudioProjectAccess) {
     'projects.reload': async (request: StudioApiRequest) =>
       withProjectAsync(access, request, 'projects.reload', async (repository, id) => {
         const manifest = await projects.reload(repository, { id });
-        return manifest === null ? missingProject() : { body: manifest };
+        return manifest === null
+          ? missingProject()
+          : {
+              body: { ...manifest, revisions: manifest.revisions.map(withSavedAtLabel) },
+            };
       }),
     ...createProjectHistoryOperationHandlers(access),
   };
@@ -126,7 +134,7 @@ function toTemplateSummary({
 }
 
 /*** Resolve one published template into its canonical manifest and referenced asset artifact. */
-function inspectTemplate(request: StudioApiRequest): StudioResponse {
+async function inspectTemplate(request: StudioApiRequest): Promise<StudioResponse> {
   const template = readPublishedTemplate({
     category: request.params.category,
     slug: request.params.slug,
@@ -137,7 +145,33 @@ function inspectTemplate(request: StudioApiRequest): StudioResponse {
     category: selectedTemplate.category,
     slug: selectedTemplate.slug,
   });
-  return { body: { ...selectedTemplate, ...artifact } };
+  const mediaUris = Object.fromEntries(
+    (
+      await Promise.all(
+        artifact.assets.map(async ({ mediaId }) => {
+          const media = await readBundledTemplateAssetAsync(
+            selectedTemplate,
+            artifact.manifest,
+            mediaId,
+          );
+          return media === undefined
+            ? undefined
+            : ([
+                mediaId,
+                `data:${media.contentType};base64,${media.body.toString('base64')}`,
+              ] as const);
+        }),
+      )
+    ).filter((entry) => entry !== undefined),
+  );
+  return {
+    body: {
+      ...selectedTemplate,
+      ...artifact,
+      mediaUris,
+      pages: summarizeTemplatePages(artifact.manifest),
+    },
+  };
 }
 
 /*** Run one persistence operation bound to the exact project of the request path. */
@@ -257,6 +291,7 @@ function summarizeProject(project: Awaited<ReturnType<typeof projects.create>>) 
     name: project.name,
     revisionId: project.manifest.draft?.revisionId ?? null,
     updatedAt: project.updatedAt,
+    updatedLabel: formatTimestamp(project.updatedAt),
   };
 }
 

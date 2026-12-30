@@ -54,6 +54,79 @@ test('stores the owner-applied draft and submits it through the published operat
   );
 });
 
+test('applies a Heading level choice and persists its numeric value', async () => {
+  const headingId = 'studio-heading';
+  const resolution = resolveManifestUiNode(manifest, headingId, 'studio-workspace');
+  if (resolution.status !== 'resolved') throw new Error('Expected the Heading fixture.');
+  const stateAdapter = createRuntimeMemoryStateAdapter();
+  const statePath = createAuthoringDraftPath(
+    projectId,
+    revisionId,
+    resolution.resolved.screenId,
+    headingId,
+  );
+  stateAdapter.set(
+    statePath,
+    reconcileAuthoringDraft(
+      undefined,
+      createAuthoringDraftSeeds(manifest, resolution.resolved.node),
+    ),
+  );
+  const execute = createAuthoringDraftExecutor({
+    manifest,
+    node: resolution.resolved.node,
+    projectId,
+    revisionId,
+    screenId: resolution.resolved.screenId,
+    stateAdapter,
+  });
+  expect(
+    await execute({
+      capability: DRAFT_MUTATION_CAPABILITY,
+      input: {
+        draftPath: [...statePath, 'properties', 'level'],
+        kind: 'set',
+        nodeId: headingId,
+        path: [],
+        projectId,
+        property: 'level',
+        revisionId,
+        screenId: resolution.resolved.screenId,
+        value: 3,
+      },
+    }),
+  ).toEqual({ data: null, ok: true });
+  const draft = stateAdapter.get<AuthoringDraft>(statePath);
+  if (!draft.ok || draft.data === undefined) throw new Error('Expected the updated Heading draft.');
+  const updated: AppManifest[] = [];
+  expect(
+    await createTemplateManifestMutationExecutor({
+      manifest,
+      onManifestChange: (next) => updated.push(next),
+      projectId,
+      revisionId,
+    })({
+      capability: 'templates.manifest.instance-property.update',
+      input: {
+        nodeId: headingId,
+        projectId,
+        property: 'level',
+        revisionId,
+        screenId: resolution.resolved.screenId,
+        value: draft.data.properties.level,
+      },
+    }),
+  ).toEqual({ data: null, ok: true });
+  const persisted = resolveManifestUiNode(
+    updated[0] ?? manifest,
+    headingId,
+    resolution.resolved.screenId,
+  );
+  expect(persisted.status === 'resolved' ? persisted.resolved.node.props?.level : undefined).toBe(
+    3,
+  );
+});
+
 test('rejects draft requests outside the active project, revision, screen and node', async () => {
   const { draftPath, execute, read, screenId } = createHarness();
   const before = read();
@@ -110,9 +183,11 @@ test('offers property and binding controls only under Edit authority', () => {
   const previewEvents = Object.values(preview.dataBindings).flatMap((binding) =>
     Object.values(binding.events ?? {}).flat(),
   );
-  expect(new Set(previewEvents.map(({ target }) => target.capability))).toEqual(
-    new Set([SCREEN_SELECTION_CAPABILITY]),
-  );
+  expect(
+    new Set(
+      previewEvents.map(({ target }) => ('capability' in target ? target.capability : undefined)),
+    ),
+  ).toEqual(new Set([SCREEN_SELECTION_CAPABILITY]));
 
   const edit = configure(true);
   expect(Object.values(edit.dataBindings).some(({ events }) => events !== undefined)).toBe(true);

@@ -1,8 +1,11 @@
 import { type ParamListBase, useNavigationContainerRef } from '@react-navigation/native';
 import { type Dispatch, type SetStateAction, useCallback, useMemo, useState } from 'react';
+import type { ImageSourcePropType } from 'react-native';
 
 import type { AppManifest, StateAdapter } from '@ankhorage/contracts';
+import type { MediaAssetReference } from '@ankhorage/contracts/media';
 import { createExpoRuntimeEventCapabilityResolver } from '@ankhorage/expo-runtime/capability-bridge';
+import { createNavigatorAppearanceResolvers } from '@ankhorage/expo-runtime/navigator-appearance';
 import { resolveExpoRuntimePlan } from '@ankhorage/expo-runtime/planning';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
 import { EmbeddedNavigator } from '@ankhorage/navigator/embedded';
@@ -79,6 +82,30 @@ export function EmbeddedTargetRuntime({
   }, []);
   const plan = useMemo(() => resolveExpoRuntimePlan(manifest), [manifest]);
   const registry = ZORA_COMPONENT_REGISTRY;
+  const { resolveNavigatorThemeRole } = useMemo(
+    () => createNavigatorAppearanceResolvers(manifest, {}),
+    [manifest],
+  );
+  const resolveNavigatorBrandingMedia = useMemo(
+    () =>
+      ({ mediaId }: MediaAssetReference): ImageSourcePropType => {
+        if (Object.entries(manifest.media?.assets ?? {}).every(([id]) => id !== mediaId))
+          throw new Error(`Navigator branding media is missing: '${mediaId}'.`);
+        const uri = Object.entries(mediaUris).find(([id]) => id === mediaId)?.[1];
+        if (uri === undefined)
+          throw new Error(`Navigator branding media is unavailable: '${mediaId}'.`);
+        return { uri };
+      },
+    [manifest.media?.assets, mediaUris],
+  );
+  const iconSourceResolver = useMemo(
+    () =>
+      (source: MediaAssetReference): ImageSourcePropType => {
+        const uri = Object.entries(mediaUris).find(([id]) => id === source.mediaId)?.[1];
+        return uri === undefined ? {} : { uri };
+      },
+    [mediaUris],
+  );
   const authoringOverlayAdapter = useMemo(
     () => createRuntimeAuthoringOverlayAdapter({ mode: authoringState.mode }),
     [authoringState.mode],
@@ -184,7 +211,6 @@ export function EmbeddedTargetRuntime({
   return (
     <EmbeddedTargetAuthoringWorkspace
       authoringStateAdapter={authoringStateAdapter}
-      navigation={navigationRef}
       scope={scope}
       tools={tools}
       onToolsChange={onToolsChange}
@@ -203,11 +229,18 @@ export function EmbeddedTargetRuntime({
               onSelectionChange={onSelectionChange}
             >
               <EmbeddedNavigator
+                brandingMediaResolver={resolveNavigatorBrandingMedia}
+                iconSourceResolver={iconSourceResolver}
                 manifest={manifest.navigator}
                 navigationRef={navigationRef}
                 renderScreen={({ screenId }) => (
-                  <EmbeddedTargetScreen scope={scope} screenId={screenId} />
+                  <EmbeddedTargetScreen
+                    authoringScreenId={authoringState.mode === 'edit' ? tools.screenId : undefined}
+                    scope={scope}
+                    screenId={screenId}
+                  />
                 )}
+                themeRoleResolver={resolveNavigatorThemeRole}
               />
             </RuntimeAuthoringOverlay>
           </ManifestProvider>

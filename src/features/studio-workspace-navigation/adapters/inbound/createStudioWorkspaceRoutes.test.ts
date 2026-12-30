@@ -8,11 +8,12 @@ describe('createStudioWorkspaceRoutes', () => {
 
     expect(visible.map((route) => route.id)).toEqual([
       'projects',
+      'templates',
       'project-studio',
       'project-build',
-      'project-release',
       'project-operate',
       'project-process-engine',
+      'project-release',
     ]);
     expect(visible.every((route) => route.icon !== undefined)).toBe(true);
   });

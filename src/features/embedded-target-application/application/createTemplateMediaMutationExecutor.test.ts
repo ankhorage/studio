@@ -39,6 +39,37 @@ test('removes an unreferenced media asset', async () => {
   expect(updated[0]?.media).toBeUndefined();
 });
 
+test('assigns a stored image asset to an Image node through Templates', async () => {
+  const imageId = 'media-image';
+  const target = {
+    ...withHero,
+    screens: {
+      ...withHero.screens,
+      'studio-workspace': {
+        ...withHero.screens['studio-workspace'],
+        root: {
+          ...withHero.screens['studio-workspace'].root,
+          children: [
+            ...(withHero.screens['studio-workspace'].root.children ?? []),
+            { id: imageId, type: 'Image', props: { alt: 'Hero' } },
+          ],
+        },
+      },
+    },
+  } satisfies AppManifest;
+  const { result, updated } = await execute(target, 'templates.manifest.instance-property.update', {
+    nodeId: imageId,
+    property: 'source',
+    screenId: 'studio-workspace',
+    value: { mediaId: 'hero' },
+  });
+  expect(result).toEqual({ data: null, ok: true });
+  const image = updated[0]?.screens['studio-workspace'].root.children?.find(
+    ({ id }) => id === imageId,
+  );
+  expect(image?.props?.source).toEqual({ mediaId: 'hero' });
+});
+
 test('keeps the manifest for a referenced removal or an invalid registration', async () => {
   const referenced = {
     ...withHero,

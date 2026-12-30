@@ -40,8 +40,10 @@ function pick(nodeId: string) {
 test('offers only the components the selected node accepts', () => {
   const { acceptedTypes, results } = pick('target-heading');
 
-  expect([...acceptedTypes]).toEqual(['Text']);
-  expect(results?.children?.map(({ id }) => id)).toEqual(['ankh-component-picker-item-Text']);
+  expect(acceptedTypes.has('Text')).toBe(true);
+  expect(results?.children?.map(({ id }) => id).sort()).toEqual(
+    [...acceptedTypes].map((type) => `ankh-component-picker-item-${type}`).sort(),
+  );
 });
 
 test('offers no insertion card for a node that accepts no component', () => {

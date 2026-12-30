@@ -12,6 +12,7 @@ import type {
   StudioProjectAction,
   StudioProjectScope,
 } from '../../studio-project-host/ports/StudioProjectAccess';
+import { withSavedAtLabel } from '../domain/withSavedAtLabel';
 
 type RestoreProjectRequest = Readonly<{ expectedRevisionId: null | string; revisionId: string }>;
 
@@ -58,7 +59,7 @@ export function createProjectHistoryOperationHandlers(access: StudioProjectAcces
               session.createMaterializer(workspace),
               { id: project.id, revisionId },
             );
-            return revision === null ? missingProject() : { body: revision };
+            return revision === null ? missingProject() : { body: withSavedAtLabel(revision) };
           });
         }),
       );

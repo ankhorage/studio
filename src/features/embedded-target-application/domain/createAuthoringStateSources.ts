@@ -15,7 +15,7 @@ export function createAuthoringStateSources(manifest: AppManifest) {
   const paths = Object.values(manifest.dataBindings ?? {})
     .filter(({ componentId }) => nodeIds.has(componentId))
     .flatMap(({ events }) => Object.values(events ?? {}).flat())
-    .flatMap(({ target }) => readWrittenPath(target) ?? []);
+    .flatMap(({ target }) => ('capability' in target ? (readWrittenPath(target) ?? []) : []));
   return [...new Set(paths)].sort().map((path) => ({ label: path, path }));
 }
 

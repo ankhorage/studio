@@ -1,6 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import type { AppManifest, BindingValue, EventBinding } from '@ankhorage/contracts';
+import type {
+  AppManifest,
+  BindingInvocation,
+  BindingValue,
+  EventBinding,
+} from '@ankhorage/contracts';
 
 import manifest from '@/ankh.manifest';
 
@@ -45,6 +50,6 @@ function withEvents(componentId: string, press: readonly EventBinding[]): AppMan
 }
 
 /*** Build one Runtime state write with a literal path. */
-function write(capability: EventBinding['target']['capability'], path: BindingValue): EventBinding {
+function write(capability: BindingInvocation['capability'], path: BindingValue): EventBinding {
   return { target: { capability, input: { path: { kind: 'literal', value: path } } } };
 }

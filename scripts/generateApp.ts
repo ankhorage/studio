@@ -15,11 +15,11 @@ import {
 
 const root = process.cwd();
 
-// Studio's manifest declares no bundled media or Navigator branding/theme roles, so these two
-// optional owner-generated modules are unreferenced and are not materialized.
+// Studio's generated app does not use Navigator appearance or Auth guards; embedded targets
+// resolve appearance at runtime, and target Auth is isolated from the Studio shell.
 const UNUSED_GENERATED_RUNTIME_MODULES: ReadonlySet<string> = new Set([
-  'src/generated/runtimeBundledMedia.ts',
   'src/generated/runtimeNavigatorAppearance.ts',
+  'src/generated/runtimeNavigatorGuards.ts',
 ]);
 
 // Studio targets its manifest's local environment, the only target that enables the explicit local API transport.
@@ -46,6 +46,12 @@ const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
     exportName: 'StudioProjectContext',
     moduleSpecifier: '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext',
     type: 'StudioProjectContext',
+  },
+  {
+    exportName: 'StudioProjectDetailPane',
+    moduleSpecifier:
+      '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectDetailPane',
+    type: 'StudioProjectDetailPane',
   },
   {
     exportName: 'StudioProjectTools',
@@ -86,17 +92,20 @@ async function generateAppAsync(): Promise<void> {
   });
   assertNoErrors(navigator.diagnostics);
 
-  const shell = resolveExpoRuntimeGeneratedAppScaffold(manifest, runtimePlan, {
+  const runtimeScaffold = resolveExpoRuntimeGeneratedAppScaffold(manifest, runtimePlan, {
     componentRegistryEntries: STUDIO_COMPONENT_REGISTRY_ENTRIES,
     environment: STUDIO_RUNTIME_ENVIRONMENT,
-  }).files.find((file) => file.relativePath === 'src/generated/runtimeShell.tsx');
+  });
+  const shell = runtimeScaffold.files.find(
+    (file) => file.relativePath === 'src/generated/runtimeShell.tsx',
+  );
   if (shell === undefined) {
     throw new Error('Expo Runtime did not generate the required Runtime shell.');
   }
 
   await Promise.all([
     writeGeneratedFilesAsync([
-      { relativePath: 'src/ankh.manifest.ts', source: createManifestSource(manifest) },
+      { relativePath: 'src/ankh.manifest.ts', source: createManifestSource() },
     ]),
     writeGeneratedFilesAsync(
       runtimeSources.files
@@ -108,9 +117,22 @@ async function generateAppAsync(): Promise<void> {
         navigator.files.map((file) => ({ relativePath: file.path, source: file.contents })),
       ),
     ),
-    writeGeneratedFilesAsync([
-      { relativePath: shell.relativePath, source: replaceRuntimeShellRegistryAlias(shell.source) },
-    ]),
+    writeGeneratedFilesAsync(
+      runtimeScaffold.files
+        .filter(
+          (file) =>
+            file.relativePath.startsWith('src/generated/') &&
+            !UNUSED_GENERATED_RUNTIME_MODULES.has(file.relativePath),
+        )
+        .map((file) =>
+          file.relativePath === shell.relativePath
+            ? {
+                relativePath: file.relativePath,
+                source: replaceRuntimeShellRegistryAlias(file.source),
+              }
+            : file,
+        ),
+    ),
   ]);
 }
 
@@ -132,7 +154,13 @@ function replaceRuntimeScreenWithStudioRuntimeScreen(file: {
   }
   return {
     relativePath: file.relativePath,
-    source: file.source.replace(runtimeImport, studioImport).replace(runtimeRender, studioRender),
+    source: file.source
+      .replace(runtimeImport, '')
+      .replace(
+        "import type { AppManifest } from '@ankhorage/contracts';",
+        `import type { AppManifest } from '@ankhorage/contracts';\n\n${studioImport}`,
+      )
+      .replace(runtimeRender, studioRender),
   };
 }
 
@@ -199,12 +227,15 @@ async function readCanonicalManifestAsync() {
   return parsed.manifest;
 }
 
-/** Serialize the already-validated manifest into the Runtime module consumed by generated files. */
-function createManifestSource(manifest: object): string {
-  return `import type { AppManifest } from '@ankhorage/contracts';
+/** Reference the validated canonical JSON without reinterpreting registry key order as source style. */
+function createManifestSource(): string {
+  return `import { parseAppManifest } from '@ankhorage/contracts';
+import manifestJson from '../ankh.config.json';
 
 /** Generated from ankh.config.json. Do not edit manually. */
-const manifest: AppManifest = ${JSON.stringify(manifest, undefined, 2)};
+const parsed = parseAppManifest(manifestJson);
+if (!parsed.ok) throw new Error(\`Invalid ankh.config.json: \${parsed.message}\`);
+const manifest = parsed.manifest;
 
 export default manifest;
 `;

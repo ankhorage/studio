@@ -14,6 +14,18 @@ test('derives one category choice per published category from the live catalog',
   expect(categories).toEqual([...new Set(listTemplates().map((template) => template.category))]);
 });
 
+test('includes verified published media in the authorized Reeda preview', async () => {
+  const handlers = createStudioOperationHandlers(createAccess([]));
+  const response = await handlers['templates.inspect']({
+    headers: {},
+    params: { category: 'books_reading', slug: 'reader' },
+  });
+  const mediaUris = Reflect.get(response.body as object, 'mediaUris') as Record<string, string>;
+
+  expect(mediaUris['the-jungle-book-cover']).toStartWith('data:image/png;base64,');
+  expect(mediaUris['nav-home']).toStartWith('data:image/svg+xml;base64,');
+});
+
 test('labels categories readably and keeps the canonical ids', async () => {
   const response = await listTemplatesAsync({ distinct: 'category' });
   const categories = readField(response.body, 'category');

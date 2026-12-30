@@ -14,9 +14,9 @@ test('offers screen selection without Edit authority and no removal', () => {
   const targets = readTargets(false);
 
   expect(targets).toContainEqual(selection);
-  expect(targets.map(({ capability }) => capability)).not.toContain(
-    'templates.manifest.screen.remove',
-  );
+  expect(
+    targets.map((target) => ('capability' in target ? target.capability : undefined)),
+  ).not.toContain('templates.manifest.screen.remove');
 });
 
 test('offers screen removal scoped to the project revision under Edit authority', () => {
@@ -33,7 +33,7 @@ test('offers screen removal scoped to the project revision under Edit authority'
   });
 });
 
-test('lists screens vertically by default from md and keeps the compact Carousel', () => {
+test('lists screens vertically by default from md and keeps the identity-first mobile list', () => {
   const { dataBindings, screens } = createLiveAuthoringConfiguration(
     manifest,
     'project-1',
@@ -52,7 +52,8 @@ test('lists screens vertically by default from md and keeps the compact Carousel
   );
   expect(screensRoute).not.toContain('ContentRail');
   expect(mobile.props?.when).toEqual({ base: true, md: false });
-  expect(screensRoute).toContain('"type":"Carousel"');
+  expect(mobile.children?.[1]?.id).toBe('ankh-screen-list-mobile');
+  expect(screensRoute).not.toContain('"presentation":"card-pile"');
   for (const surface of ['desktop', 'mobile']) {
     for (const operation of ['select', 'remove']) {
       expect(dataBindings).toHaveProperty([`ankh-screen-${operation}-${surface}-${screenId}`]);
@@ -60,7 +61,7 @@ test('lists screens vertically by default from md and keeps the compact Carousel
   }
 });
 
-test('offers the released Card Pile without changing the registry, actions, or mobile Carousel', () => {
+test('offers the released Card Pile without changing the registry or actions', () => {
   const vertical = createLiveAuthoringConfiguration(manifest, 'project-1', 'revision-1', {}, true);
   const cardPile = createLiveAuthoringConfiguration(
     manifest,
@@ -78,8 +79,8 @@ test('offers the released Card Pile without changing the registry, actions, or m
 
   expect(desktop.children?.[0]?.id).toBe('ankh-screen-card-pile-frame');
   expect(JSON.stringify(desktop)).toContain('"presentation":"card-pile"');
-  expect(mobile.children?.[1]?.children?.[0]?.id).toBe('ankh-screen-carousel');
-  expect(JSON.stringify(mobile)).not.toContain('"presentation":"card-pile"');
+  expect(mobile.children?.[1]?.children?.[0]?.id).toBe('ankh-screen-card-pile-mobile');
+  expect(JSON.stringify(mobile)).toContain('"presentation":"card-pile"');
   expect(cardPile.dataBindings).toEqual(vertical.dataBindings);
 });
 

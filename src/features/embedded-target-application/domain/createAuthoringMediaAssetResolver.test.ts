@@ -19,11 +19,29 @@ test('resolves stored media to the project revision route of the trusted host', 
     'http://127.0.0.1:3333/projects/project/revisions/r%201/media/hero',
   );
   expect(
-    resolve?.({ asset: { ...asset, source: { kind: 'bundled', path: 'assets/a.png' } } }),
+    resolve?.({ asset: { ...asset, source: { kind: 'url', url: 'https://example.com/a.png' } } }),
   ).toBeNull();
 });
 
 test('offers no resolver without a host or a saved project revision', () => {
   expect(createAuthoringMediaAssetResolver({ ...scope, hostUrl: undefined })).toBeUndefined();
   expect(createAuthoringMediaAssetResolver({ ...scope, revisionId: undefined })).toBeUndefined();
+});
+
+test('routes bundled media through a saved revision or a published template preview', () => {
+  const bundled = {
+    ...asset,
+    source: { kind: 'bundled' as const, path: 'assets/images/hero.png' },
+  };
+  expect(createAuthoringMediaAssetResolver(scope)?.({ asset: bundled })).toBe(
+    'http://127.0.0.1:3333/projects/project/revisions/r%201/media/hero',
+  );
+  expect(
+    createAuthoringMediaAssetResolver({
+      hostUrl: scope.hostUrl,
+      projectId: undefined,
+      revisionId: undefined,
+      bundledMediaUris: { hero: 'data:image/png;base64,aGVsbG8=' },
+    })?.({ asset: bundled }),
+  ).toBe('data:image/png;base64,aGVsbG8=');
 });

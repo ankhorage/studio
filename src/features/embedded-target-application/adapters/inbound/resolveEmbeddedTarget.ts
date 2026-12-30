@@ -4,6 +4,7 @@ type EmbeddedTarget = Readonly<{
   id: string;
   manifest: unknown;
   revisionId: string | undefined;
+  bundledMediaUris?: Readonly<Record<string, string>>;
 }>;
 
 type ResolveEmbeddedTargetInput = Readonly<{
@@ -36,8 +37,24 @@ function resolveTemplatePreviewTarget(
 ): EmbeddedTarget | undefined {
   const category = readField(value, 'category');
   const slug = readField(value, 'slug');
+  const rawUris = readField(value, 'mediaUris');
+  const bundledMediaUris =
+    typeof rawUris === 'object' && rawUris !== null
+      ? Object.fromEntries(
+          Object.entries(rawUris).filter(
+            (entry): entry is [string, string] =>
+              typeof entry[1] === 'string' &&
+              /^data:image\/(?:png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/u.test(entry[1]),
+          ),
+        )
+      : undefined;
   return typeof category === 'string' && typeof slug === 'string' && manifest !== undefined
-    ? { id: `template-preview:${category}/${slug}`, manifest, revisionId: undefined }
+    ? {
+        id: `template-preview:${category}/${slug}`,
+        manifest,
+        revisionId: undefined,
+        ...(bundledMediaUris === undefined ? {} : { bundledMediaUris }),
+      }
     : undefined;
 }
 

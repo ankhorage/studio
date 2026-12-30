@@ -87,14 +87,19 @@ export function EmbeddedTargetApplication({
     authoringStateStore.getSnapshot,
     authoringStateStore.getSnapshot,
   );
+  const localRuntimeHostUrl =
+    typeof process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL === 'string'
+      ? process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL
+      : undefined;
   const resolveMediaAsset = useMemo(
     () =>
       createAuthoringMediaAssetResolver({
-        hostUrl: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL,
+        hostUrl: localRuntimeHostUrl,
         projectId: project?.id,
         revisionId: project?.revisionId,
+        bundledMediaUris: project?.bundledMediaUris,
       }),
-    [project?.id, project?.revisionId],
+    [localRuntimeHostUrl, project?.id, project?.revisionId, project?.bundledMediaUris],
   );
   // Writes the same loader slot as Save, so the saved media revision remounts the target.
   const openStoredProject = useCallback(

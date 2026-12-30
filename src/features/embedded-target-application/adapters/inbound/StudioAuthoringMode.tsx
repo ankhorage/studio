@@ -20,8 +20,8 @@ export function StudioAuthoringMode() {
   return (
     <SegmentedControl
       items={[
-        { icon: { name: 'eye-outline' }, label: 'Preview', value: 'preview' },
         { icon: { name: 'create-outline' }, label: 'Edit', value: 'edit' },
+        { icon: { name: 'eye-outline' }, label: 'Preview', value: 'preview' },
       ]}
       presentation="icon-text"
       size="s"

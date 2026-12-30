@@ -1,4 +1,4 @@
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import { useMemo } from 'react';
 
 import {
@@ -21,16 +21,25 @@ import { createInlineEditingNodePropsResolver } from './createInlineEditingNodeP
 
 /*** Render one target screen with route parameters and navigation bound to the inner Navigator. */
 export function EmbeddedTargetScreen({
+  authoringScreenId,
   scope,
   screenId,
 }: {
   readonly scope: EmbeddedTargetScope;
   readonly screenId: string;
+  readonly authoringScreenId?: string;
 }) {
   const navigation = useNavigation<EmbeddedTargetNavigation>();
   const route = useRoute();
+  const isFocused = useIsFocused();
   const { manifest } = scope;
-  const screen = Object.values(manifest.screens).find(({ id }) => id === screenId);
+  const presentedScreenId =
+    isFocused &&
+    authoringScreenId !== undefined &&
+    Object.values(manifest.screens).some(({ id }) => id === authoringScreenId)
+      ? authoringScreenId
+      : screenId;
+  const screen = Object.values(manifest.screens).find(({ id }) => id === presentedScreenId);
   const executeCapability = useMemo(
     () =>
       createTargetCapabilityExecutor({
@@ -57,7 +66,7 @@ export function EmbeddedTargetScreen({
         // Pressing the already selected node enters inline editing when its content is authorable.
         hitTest: (args) => {
           const hit = authoringOverlayAdapter.hitTest?.(args) ?? false;
-          const target = { nodeId: args.componentId, screenId };
+          const target = { nodeId: args.componentId, screenId: presentedScreenId };
           if (
             hit &&
             args.componentId === inlineEditing.selectedComponentId &&
@@ -68,11 +77,11 @@ export function EmbeddedTargetScreen({
           return hit;
         },
       }),
-    [authoringOverlayAdapter, inlineEditing, manifest, screenId],
+    [authoringOverlayAdapter, inlineEditing, manifest, presentedScreenId],
   );
   const resolveNodeProps = useMemo(
-    () => createInlineEditingNodePropsResolver(manifest, screenId, inlineEditing),
-    [inlineEditing, manifest, screenId],
+    () => createInlineEditingNodePropsResolver(manifest, presentedScreenId, inlineEditing),
+    [inlineEditing, manifest, presentedScreenId],
   );
   const config = useMemo(
     () => ({

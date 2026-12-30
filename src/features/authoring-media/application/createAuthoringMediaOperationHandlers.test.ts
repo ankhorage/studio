@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import type { AppManifest, MediaAsset } from '@ankhorage/contracts';
 import { type Project, type ProjectRepository, projects } from '@ankhorage/projects';
+import { createTemplateArtifact } from '@ankhorage/templates';
 
 import manifest from '@/ankh.manifest';
 import type { AuthoringMediaStorage } from '@/types/authoringMedia';
@@ -127,6 +128,15 @@ test('never follows a manifest source that leaves the project media', async () =
   expect((await host.resolveAsync('foreign')).status).toBe(404);
 });
 
+test('serves only declared bundled media from a project’s verified template', async () => {
+  const host = await createHostAsync({ category: 'books_reading', slug: 'reader' });
+  const served = await host.resolveAsync('the-jungle-book-cover');
+
+  expect(served.headers?.['content-type']).toBe('image/png');
+  expect((served.body as Buffer).subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect((await host.resolveAsync('absent')).status).toBe(404);
+});
+
 test('reports media storage as unavailable where no provider is composed', async () => {
   const handlers = createAuthoringMediaOperationHandlers(createAccess(new Set()), undefined);
 
@@ -136,7 +146,10 @@ test('reports media storage as unavailable where no provider is composed', async
 });
 
 /*** Compose the media operations over an in-memory Projects repository and Storage port. */
-async function createHostAsync() {
+async function createHostAsync(template?: {
+  readonly category: 'books_reading';
+  readonly slug: 'reader';
+}) {
   const records = new Map<string, Project>();
   const state = { failing: false };
   const repository: ProjectRepository = {
@@ -156,8 +169,12 @@ async function createHostAsync() {
   const { objects, storage } = createMemoryStorage();
   const denied = new Set<StudioProjectAction>();
   const handlers = createAuthoringMediaOperationHandlers(createAccess(denied, repository), storage);
-  await projects.create(repository, { name: 'Media Project' });
-  await projects.save(repository, { expectedRevisionId: null, id: projectId, manifest });
+  await projects.create(repository, { name: 'Media Project', template });
+  await projects.save(repository, {
+    expectedRevisionId: null,
+    id: projectId,
+    manifest: template === undefined ? manifest : createTemplateArtifact(template).manifest,
+  });
 
   const manifestAsync = async () => {
     const draft = (await projects.read(repository, projectId))?.manifest.draft;

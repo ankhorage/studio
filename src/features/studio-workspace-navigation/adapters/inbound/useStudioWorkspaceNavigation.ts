@@ -1,5 +1,6 @@
 import { usePathname } from 'expo-router';
 import { createElement, useCallback, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 
 import { type AppManifest, type ScreenSpec } from '@ankhorage/contracts';
 import { WorkspaceNavigator, type WorkspaceNavigatorProps } from '@ankhorage/navigator/workspace';
@@ -15,6 +16,7 @@ import { useZoraTheme } from '@ankhorage/zora';
 import { readOpenProject } from '@/features/embedded-target-application/domain/readOpenProject';
 import type { StudioResultSlots } from '@/types/studioResultSlots';
 
+import { readProjectName } from '../../domain/readProjectName';
 import { resolveStudioWorkspaceLoaderScreenId } from '../../domain/resolveStudioWorkspaceLoaderScreenId';
 import {
   resolveStudioWorkspaceProjectId,
@@ -22,10 +24,15 @@ import {
 } from '../../domain/resolveStudioWorkspaceRoute';
 import { selectStudioProjectResults } from '../../domain/selectStudioProjectResults';
 
+import { createStudioBranding } from './createStudioBranding';
 import { createStudioWorkspaceRoutes } from './createStudioWorkspaceRoutes';
 import { resolveStudioWorkspacePresentation } from './resolveStudioWorkspacePresentation';
 import { StudioProjectResultsContext } from './StudioProjectResultsContext';
 import { StudioRuntimeScreenLoaderContext } from './StudioRuntimeScreenLoaderContext';
+import { useStudioWorkspaceView } from './useStudioWorkspaceView';
+
+/** Below this width Navigator leads its compact header with the brand. */
+const COMPACT_MAX_WIDTH = 768;
 
 /*** Bind Studio's canonical route manifest to Navigator's published workspace chrome. */
 export function StudioWorkspaceRuntimeProvider() {
@@ -110,12 +117,28 @@ function StudioWorkspaceNavigation({
   const project = readOpenProject(resultSlots?.openProject);
   const loadedProjectId = resolveStudioWorkspaceProjectId(route.projectId, project?.id);
 
+  const { width } = useWindowDimensions();
+  const { view, selectView } = useStudioWorkspaceView();
+  const presentation = resolveStudioWorkspacePresentation({
+    compact: width < COMPACT_MAX_WIDTH,
+    mode,
+    theme,
+  });
+  const catalogRouteId = view === 'templates' ? 'templates' : 'projects';
+  const activeRouteId =
+    loadedProjectId === undefined || route.activeRouteId === 'projects'
+      ? catalogRouteId
+      : route.activeRouteId;
+
   const workspace: WorkspaceNavigatorProps = {
-    activeRouteId: loadedProjectId === undefined ? 'projects' : route.activeRouteId,
-    exit: route.projectId === undefined ? undefined : { href: '/', label: 'Projects' },
-    presentation: resolveStudioWorkspacePresentation({ mode, theme }),
-    routes: createStudioWorkspaceRoutes(loadedProjectId),
-    title: 'Studio',
+    activeRouteId,
+    presentation: {
+      ...presentation,
+      branding: createStudioBranding(presentation.sidebar?.foreground),
+    },
+    routes: createStudioWorkspaceRoutes(loadedProjectId, readProjectName(resultSlots?.openProject)),
+    title: 'Ankhorage Studio',
+    onNavigate: selectView,
   };
   return createElement(WorkspaceNavigator, workspace);
 }
