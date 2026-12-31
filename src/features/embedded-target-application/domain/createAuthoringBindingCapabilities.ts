@@ -2,9 +2,15 @@ import type { AppManifest } from '@ankhorage/contracts';
 import { CAPABILITIES as NAVIGATOR_CAPABILITIES } from '@ankhorage/navigator/capabilities';
 import { CAPABILITIES as RUNTIME_CAPABILITIES } from '@ankhorage/runtime/capabilities';
 
-/** Published capabilities a target screen executes: Runtime state mutations and host navigation. */
-const EXECUTABLE_CAPABILITY_IDS: readonly string[] = [
+/***
+ * Published capabilities a target screen supplies: Runtime state mutations and host navigation as
+ * event targets, and the federated search results Runtime exposes as read sources. Templates reads
+ * each capability's `bindableAs` to decide where it is offered.
+ */
+const SUPPLIED_CAPABILITY_IDS: readonly string[] = [
   'navigator.navigate',
+  'runtime.search',
+  'runtime.search.query',
   'state.delete',
   'state.set',
   'state.update',
@@ -18,7 +24,7 @@ export function createAuthoringBindingCapabilities(manifest: AppManifest) {
   return {
     apis: manifest.infra.apis ?? {},
     capabilities: [...RUNTIME_CAPABILITIES, ...NAVIGATOR_CAPABILITIES].filter(({ id }) =>
-      EXECUTABLE_CAPABILITY_IDS.includes(id),
+      SUPPLIED_CAPABILITY_IDS.includes(id),
     ),
   };
 }

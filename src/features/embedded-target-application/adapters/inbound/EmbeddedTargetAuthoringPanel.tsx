@@ -18,6 +18,7 @@ import { EmbeddedTargetAuthoringTabs } from './EmbeddedTargetAuthoringTabs';
 const EMPTY_TAB_HINTS = new Map<EmbeddedTargetAuthoringTab, string>([
   ['bindings', 'Select an element on the canvas to edit its bindings.'],
   ['media', 'The media pool is unavailable for this project.'],
+  ['navigation', 'This project has no stack navigator to configure.'],
   ['properties', 'Select an element on the canvas to edit its properties.'],
   ['screen-detail', 'Select a screen to see its details and layers.'],
   ['screens', 'The screen browser is unavailable for this project.'],
@@ -74,7 +75,10 @@ export function EmbeddedTargetAuthoringPanel({
       ) : null}
       {tab === 'api-admin' || offered.length <= 1 ? null : (
         <View>
-          <ScrollView horizontal accessibilityLabel="Theme sections">
+          <ScrollView
+            horizontal
+            accessibilityLabel={tab === 'navigation' ? 'Navigation stacks' : 'Theme sections'}
+          >
             <View direction="row" gap="xs" p="xs">
               {offered.map(({ label }) => (
                 <Button
@@ -101,7 +105,8 @@ export function EmbeddedTargetAuthoringPanel({
           <EmbeddedTargetAuthoringRoute
             authoringStateAdapter={authoringStateAdapter}
             // A new route or route value starts a fresh surface; drafts stay in the state adapter.
-            key={`${active.routeId}:${JSON.stringify(active.params)}`}
+            key={`${active.routeId}:${JSON.stringify([active.params, active.navigatorPath])}`}
+            navigatorPath={active.navigatorPath}
             routeId={active.routeId}
             routeParameters={active.params}
             scope={scope}

@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
 
 import manifest from '@/ankh.manifest';
+import { readBindingInvocation } from '@/utils/readBindingInvocation';
 
 import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
 import { createLiveAuthoringConfiguration } from '../domain/createLiveAuthoringConfiguration';
@@ -91,7 +92,8 @@ test('accepts the request identity and path prefix that the Edit configuration e
   );
   const emitted = Object.values(dataBindings)
     .flatMap((binding) => Object.values(binding.events ?? {}).flat())
-    .find(({ target }) => target.capability === screenMetadata)?.target.input;
+    .map(({ target }) => readBindingInvocation(target))
+    .find((invocation) => invocation?.capability === screenMetadata)?.input;
   const literals = Object.fromEntries(
     Object.entries(emitted ?? {}).flatMap(([key, expression]) =>
       'kind' in expression && expression.kind === 'literal' ? [[key, expression.value]] : [],

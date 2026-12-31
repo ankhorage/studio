@@ -7,6 +7,7 @@ import { resolveManifestUiNode } from '@ankhorage/templates/authoring';
 import manifest from '@/ankh.manifest';
 import { SCREEN_SELECTION_CAPABILITY } from '@/features/screen-management/constants/screenSelection';
 import type { AuthoringDraft } from '@/types/authoringDraft';
+import { readBindingInvocation } from '@/utils/readBindingInvocation';
 
 import { DRAFT_MUTATION_CAPABILITY } from '../constants/authoringMutation';
 import { createAuthoringDraftContext } from '../domain/createAuthoringDraftContext';
@@ -110,9 +111,9 @@ test('offers property and binding controls only under Edit authority', () => {
   const previewEvents = Object.values(preview.dataBindings).flatMap((binding) =>
     Object.values(binding.events ?? {}).flat(),
   );
-  expect(new Set(previewEvents.map(({ target }) => target.capability))).toEqual(
-    new Set([SCREEN_SELECTION_CAPABILITY]),
-  );
+  expect(
+    new Set(previewEvents.map(({ target }) => readBindingInvocation(target)?.capability)),
+  ).toEqual(new Set([SCREEN_SELECTION_CAPABILITY]));
 
   const edit = configure(true);
   expect(Object.values(edit.dataBindings).some(({ events }) => events !== undefined)).toBe(true);

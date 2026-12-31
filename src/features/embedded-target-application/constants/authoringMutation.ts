@@ -32,6 +32,10 @@ export const NODE_MUTATION_CAPABILITIES = {
   instancePropertyUpdate: 'templates.manifest.instance-property.update',
 } as const;
 
+/** Published Templates operation the Studio host authorizes for a Stack's master-detail relationship. */
+export const MASTER_DETAIL_MUTATION_CAPABILITY =
+  'templates.manifest.navigator.master-detail.update';
+
 /** Published Templates UI tree operations the Studio host authorizes for the project manifest. */
 export const TREE_MUTATION_CAPABILITIES = {
   nodeInsert: 'templates.manifest.node.insert',

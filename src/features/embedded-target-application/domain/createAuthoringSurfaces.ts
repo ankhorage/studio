@@ -10,6 +10,7 @@ import type {
 
 const ROUTE_TABS: Readonly<Partial<Record<string, EmbeddedTargetAuthoringTab>>> = {
   bindings: 'bindings',
+  'master-detail': 'navigation',
   media: 'media',
   properties: 'properties',
   'screen-detail': 'screen-detail',
@@ -26,15 +27,21 @@ const ROUTE_TABS: Readonly<Partial<Record<string, EmbeddedTargetAuthoringTab>>> 
 /***
  * Project the published authoring routes that Studio can present with the values it already holds.
  *
- * Availability comes from Templates. The component recipe route is offered once per published recipe,
- * screen detail needs a selected screen, and node routes need the current canvas selection.
+ * Availability comes from Templates. The component recipe route is offered once per published recipe
+ * and the master-detail route once per manifest Stack, screen detail needs a selected screen, and
+ * node routes need the current canvas selection.
  */
 export function createAuthoringSurfaces(
   routes: readonly AnkhAuthoringRoute[],
   {
     screenId,
     selectedComponentId,
-  }: { readonly screenId?: string; readonly selectedComponentId?: string },
+    stackPaths = [],
+  }: {
+    readonly screenId?: string;
+    readonly selectedComponentId?: string;
+    readonly stackPaths?: readonly (readonly string[])[];
+  },
 ): readonly EmbeddedTargetAuthoringSurface[] {
   return routes.flatMap((route): readonly EmbeddedTargetAuthoringSurface[] => {
     const tab = ROUTE_TABS[route.id];
@@ -44,6 +51,15 @@ export function createAuthoringSurfaces(
       return listComponentRecipeDescriptors().map(({ recipeName }) => ({
         label: `${recipeName} recipe`,
         params: { recipeName },
+        routeId: route.id,
+        tab,
+      }));
+    // Whether a Stack can hold a relationship is only known once that Stack is selected.
+    if (route.id === 'master-detail')
+      return stackPaths.map((navigatorPath) => ({
+        label: `${navigatorPath.length === 0 ? 'Root' : navigatorPath.join(' / ')} stack`,
+        navigatorPath,
+        params: {},
         routeId: route.id,
         tab,
       }));

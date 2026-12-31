@@ -6,11 +6,14 @@ import {
 } from '@ankhorage/contracts';
 import type { RuntimeCapabilityExecutor } from '@ankhorage/runtime';
 import {
+  type AnkhAuthoringMasterDetailMutationRequest,
   type AnkhAuthoringScreenMutationRequest,
   type AnkhAuthoringThemeMutationRequest,
   appendBindingEvent,
+  applyManifestMasterDetailMutation,
   applyManifestScreenMutation,
   applyManifestThemeMutation,
+  createManifestMasterDetailMutationInput,
   createManifestScreenMutationInput,
   createManifestThemeMutationInput,
   moveBindingEvent,
@@ -25,7 +28,10 @@ import {
   upsertScreen,
 } from '@ankhorage/templates/authoring';
 
-import { MEDIA_MUTATION_CAPABILITIES } from '../constants/authoringMutation';
+import {
+  MASTER_DETAIL_MUTATION_CAPABILITY,
+  MEDIA_MUTATION_CAPABILITIES,
+} from '../constants/authoringMutation';
 import {
   SCREEN_MUTATION_CAPABILITIES,
   SCREEN_REMOVAL_CAPABILITY,
@@ -109,10 +115,36 @@ function applyMutation(
                         ? applyBindingEventMove(manifest, payload)
                         : capability === THEME_MUTATION_CAPABILITY
                           ? applyThemeUpdate(manifest, payload)
-                          : applyScreenDetailUpdate(manifest, capability, payload);
+                          : capability === MASTER_DETAIL_MUTATION_CAPABILITY
+                            ? applyMasterDetailUpdate(manifest, payload)
+                            : applyScreenDetailUpdate(manifest, capability, payload);
   return candidate === undefined || candidate === manifest || !parseAppManifest(candidate).ok
     ? undefined
     : candidate;
+}
+
+/*** Delegate a Stack's master-detail projection request to Templates, which validates the navigator. */
+function applyMasterDetailUpdate(
+  manifest: AppManifest,
+  payload: Readonly<Record<string, unknown>>,
+) {
+  if (!isMasterDetailMutationRequest(payload)) return undefined;
+  const result = applyManifestMasterDetailMutation(
+    manifest,
+    createManifestMasterDetailMutationInput(payload),
+  );
+  return result.status === 'updated' ? result.manifest : undefined;
+}
+
+/*** Check the Stack route path beside the shared mutation payload shape. */
+function isMasterDetailMutationRequest(
+  value: Readonly<Record<string, unknown>>,
+): value is Readonly<Record<string, unknown>> & AnkhAuthoringMasterDetailMutationRequest {
+  return (
+    Array.isArray(value.navigatorPath) &&
+    value.navigatorPath.every((entry) => typeof entry === 'string') &&
+    isStructureMutationPayload(value)
+  );
 }
 
 /*** Delegate a URL media registration to Templates, which validates the URL and assigns identity. */
@@ -224,7 +256,7 @@ function applyInstancePropertyUpdate(
   const result = updateManifestUiNodeProperty(manifest, {
     nodeId,
     property,
-    screenId: screenId ?? undefined,
+    screenId,
     value: payload.value,
   });
   return result.status === 'updated' ? result.manifest : undefined;
@@ -320,7 +352,7 @@ function resolveMutationNode(manifest: AppManifest, payload: Readonly<Record<str
   const nodeId = readString(payload, 'nodeId');
   const screenId = readOptionalString(payload, 'screenId');
   if (nodeId === undefined || screenId === null) return undefined;
-  const result = resolveManifestUiNode(manifest, nodeId, screenId ?? undefined);
+  const result = resolveManifestUiNode(manifest, nodeId, screenId);
   return result.status === 'resolved' ? result.resolved.node : undefined;
 }
 

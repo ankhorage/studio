@@ -19,16 +19,22 @@ const FEEDBACK_BINDING = {
 };
 
 /***
- * Append the failure message to Templates' properties screen. Runtime reports failures per rendered
- * screen, so each separately delivered screen needs its own.
+ * Append the failure message to one Templates screen. Runtime reports failures per rendered screen,
+ * so each separately delivered screen needs its own.
  */
 export function composeAuthoringFeedback<
   TConfiguration extends Pick<
     ReturnType<typeof createAnkhAuthoringConfiguration>,
     'dataBindings' | 'screens'
   >,
->(configuration: TConfiguration): TConfiguration {
-  const screen = configuration.screens.properties;
+>(
+  configuration: TConfiguration,
+  routeId: 'master-detail' | 'properties' = 'properties',
+): TConfiguration {
+  const screen =
+    routeId === 'properties'
+      ? configuration.screens.properties
+      : configuration.screens['master-detail'];
   if (screen === undefined) return configuration;
   const feedback: UiNode = { id: FEEDBACK_ID, type: 'Text' };
   return {
@@ -36,7 +42,7 @@ export function composeAuthoringFeedback<
     dataBindings: { ...configuration.dataBindings, [FEEDBACK_ID]: FEEDBACK_BINDING },
     screens: {
       ...configuration.screens,
-      properties: { ...screen, children: [...(screen.children ?? []), feedback] },
+      [routeId]: { ...screen, children: [...(screen.children ?? []), feedback] },
     },
   };
 }
