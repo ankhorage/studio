@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import manifest from '@/ankh.manifest';
+import { readBindingInvocation } from '@/utils/readBindingInvocation';
 
 import { SCREEN_MUTATION_CAPABILITIES } from '../constants/screenMutation';
 
@@ -42,9 +43,10 @@ function screenMutationInputs(hasEditAuthority: boolean) {
   );
   return Object.values(dataBindings)
     .flatMap((binding) => Object.values(binding.events ?? {}).flat())
-    .flatMap(({ target }) =>
-      capabilities.includes(target.capability)
-        ? [{ capability: target.capability, input: target.input }]
+    .map(({ target }) => readBindingInvocation(target))
+    .flatMap((invocation) =>
+      invocation && capabilities.includes(invocation.capability)
+        ? [{ capability: invocation.capability, input: invocation.input }]
         : [],
     );
 }

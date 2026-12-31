@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 
 import type { AppManifest } from '@ankhorage/contracts';
 
+import { readBindingInvocation } from '@/utils/readBindingInvocation';
+
 import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 
 import { createLiveAuthoringConfiguration } from './createLiveAuthoringConfiguration';
@@ -82,7 +84,7 @@ test('delivers canonical screen and node routes from their actual route paramete
     ({ componentId }) => componentId === 'ankh-ui-node/id:control',
   );
   if (uiNodeBinding === undefined) throw new Error('Expected the selected UiNode binding.');
-  const value = uiNodeBinding.props?.value;
+  const value = uiNodeBinding.props?.text;
   if (value === undefined) throw new Error('Expected the selected UiNode state value.');
   expect(value.value).toEqual({
     kind: 'state',
@@ -274,8 +276,9 @@ test('projects recipes of an uncompilable theme with token fields read-only and 
 function themeMutationInputs(configuration: ReturnType<typeof createLiveAuthoringConfiguration>) {
   return Object.values(configuration.dataBindings)
     .flatMap((binding) => Object.values(binding.events ?? {}).flat())
-    .filter(({ target }) => target.capability === THEME_MUTATION_CAPABILITY)
-    .map(({ target }) => target.input ?? {});
+    .map(({ target }) => readBindingInvocation(target))
+    .filter((invocation) => invocation?.capability === THEME_MUTATION_CAPABILITY)
+    .map((invocation) => invocation?.input ?? {});
 }
 
 function route(

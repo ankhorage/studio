@@ -1,5 +1,7 @@
 import type { AppManifest, BindingInvocation, UiNode } from '@ankhorage/contracts';
 
+import { readBindingInvocation } from '@/utils/readBindingInvocation';
+
 /** Runtime capabilities that write an application state entry; a delete alone proves no value. */
 const STATE_WRITE_CAPABILITY_IDS: readonly string[] = ['state.set', 'state.update'];
 
@@ -15,7 +17,7 @@ export function createAuthoringStateSources(manifest: AppManifest) {
   const paths = Object.values(manifest.dataBindings ?? {})
     .filter(({ componentId }) => nodeIds.has(componentId))
     .flatMap(({ events }) => Object.values(events ?? {}).flat())
-    .flatMap(({ target }) => readWrittenPath(target) ?? []);
+    .flatMap(({ target }) => readWrittenPath(readBindingInvocation(target)) ?? []);
   return [...new Set(paths)].sort().map((path) => ({ label: path, path }));
 }
 
@@ -30,9 +32,10 @@ function collectNodeIds(node: UiNode): readonly string[] {
 }
 
 /*** Read the literal path of one state write in the dotted form the Runtime state adapter reads. */
-function readWrittenPath({ capability, input }: BindingInvocation): string | undefined {
-  if (!STATE_WRITE_CAPABILITY_IDS.includes(capability)) return undefined;
-  const expression = input?.path;
+function readWrittenPath(invocation: BindingInvocation | undefined): string | undefined {
+  if (invocation === undefined || !STATE_WRITE_CAPABILITY_IDS.includes(invocation.capability))
+    return undefined;
+  const expression = invocation.input?.path;
   if (expression === undefined || !('kind' in expression) || expression.kind !== 'literal')
     return undefined;
   const { value } = expression;

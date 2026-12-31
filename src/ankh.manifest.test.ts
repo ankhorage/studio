@@ -4,6 +4,8 @@ import type { UiNode } from '@ankhorage/contracts';
 import { createRuntimeMemoryStateAdapter, resolveBindingInputMapSync } from '@ankhorage/runtime';
 import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
+import { readBindingInvocation } from '@/utils/readBindingInvocation';
+
 import manifest from './ankh.manifest';
 
 test('declares the approved M3 project chapter routes in canonical order', () => {
@@ -266,11 +268,13 @@ test('requires confirmation before deleting a project and refreshes only after o
   if (requestEvents === undefined || confirmEvents === undefined)
     throw new Error('Expected delete request and confirmation bindings.');
 
-  expect(requestEvents.map(({ target }) => target.capability)).toEqual(['state.set', 'state.set']);
-  expect(cancel.events?.press.map(({ target }) => target.capability)).toEqual([
-    'state.delete',
+  expect(requestEvents.map(({ target }) => readBindingInvocation(target)?.capability)).toEqual([
+    'state.set',
     'state.set',
   ]);
+  expect(
+    cancel.events?.press.map(({ target }) => readBindingInvocation(target)?.capability),
+  ).toEqual(['state.delete', 'state.set']);
   expect(confirmEvents[0]).toMatchObject({
     target: { capability: 'api.studio-workspace.projects.delete', result: 'deletedProject' },
     when: { operator: 'exists' },
@@ -296,10 +300,11 @@ test('requires confirmation before deleting a project and refreshes only after o
   });
 
   const [deleteEvent] = confirmEvents;
-  if (deleteEvent.target.input === undefined) throw new Error('Expected deletion operation input.');
+  const deleteInput = readBindingInvocation(deleteEvent.target)?.input;
+  if (deleteInput === undefined) throw new Error('Expected deletion operation input.');
   const stateAdapter = createRuntimeMemoryStateAdapter();
   stateAdapter.set(['workspace', 'projectPendingDeletion'], 'reeda');
-  expect(resolveBindingInputMapSync(deleteEvent.target.input, { stateAdapter })).toEqual({
+  expect(resolveBindingInputMapSync(deleteInput, { stateAdapter })).toEqual({
     projectId: 'reeda',
   });
 });
@@ -308,11 +313,11 @@ test('restores a selected immutable revision with the current draft as its compa
   const restoreBinding = manifest.dataBindings?.['project-revision-restore'];
   if (restoreBinding === undefined) throw new Error('Expected the revision restore binding.');
   const restoreEvent = restoreBinding.events?.press[0];
-  if (restoreEvent?.target.input === undefined)
-    throw new Error('Expected the revision restore binding input.');
+  const restoreInput = restoreEvent && readBindingInvocation(restoreEvent.target)?.input;
+  if (restoreInput === undefined) throw new Error('Expected the revision restore binding input.');
 
   expect(
-    resolveBindingInputMapSync(restoreEvent.target.input, {
+    resolveBindingInputMapSync(restoreInput, {
       context: { revision: { id: 'revision-1' } },
       resultSlots: {
         openProject: { id: 'reeda', manifest: { draft: { revisionId: 'revision-2' } } },
@@ -329,11 +334,13 @@ test('materializes the selected immutable revision through the manifest history 
   if (materializeBinding === undefined)
     throw new Error('Expected the revision materialization binding.');
   const materializeEvent = materializeBinding.events?.press[0];
-  if (materializeEvent?.target.input === undefined)
+  const materializeInput =
+    materializeEvent && readBindingInvocation(materializeEvent.target)?.input;
+  if (materializeInput === undefined)
     throw new Error('Expected the revision materialization binding input.');
 
   expect(
-    resolveBindingInputMapSync(materializeEvent.target.input, {
+    resolveBindingInputMapSync(materializeInput, {
       context: { revision: { id: 'revision-1' } },
       resultSlots: { openProject: { id: 'reeda' } },
     }),
@@ -346,9 +353,8 @@ test('saves the current embedded target manifest with the loaded revision', () =
   const saveBinding = manifest.dataBindings?.['save-project'];
   if (saveBinding === undefined) throw new Error('Expected the save-project binding.');
   const saveEvent = saveBinding.events?.press[0];
-  if (saveEvent?.target.input === undefined)
-    throw new Error('Expected the save-project binding input.');
-  const { input: saveInput } = saveEvent.target;
+  const saveInput = saveEvent && readBindingInvocation(saveEvent.target)?.input;
+  if (saveInput === undefined) throw new Error('Expected the save-project binding input.');
 
   stateAdapter.set(['workspace', 'authoring', 'reeda', 'revision-1', 'manifest'], editedManifest);
 
@@ -380,9 +386,8 @@ test('uses the loaded manifest after a revision change while retaining the stale
   const saveBinding = manifest.dataBindings?.['save-project'];
   if (saveBinding === undefined) throw new Error('Expected the save-project binding.');
   const saveEvent = saveBinding.events?.press[0];
-  if (saveEvent?.target.input === undefined)
-    throw new Error('Expected the save-project binding input.');
-  const { input: saveInput } = saveEvent.target;
+  const saveInput = saveEvent && readBindingInvocation(saveEvent.target)?.input;
+  if (saveInput === undefined) throw new Error('Expected the save-project binding input.');
 
   stateAdapter.set(['workspace', 'authoring', 'reeda', 'revision-1', 'manifest'], staleManifest);
 

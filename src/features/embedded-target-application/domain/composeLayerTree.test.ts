@@ -4,6 +4,7 @@ import { type AppManifest, parseAppManifest } from '@ankhorage/contracts';
 import { createAnkhLayerTree } from '@ankhorage/templates/authoring';
 
 import manifest from '@/ankh.manifest';
+import { readBindingInvocation } from '@/utils/readBindingInvocation';
 
 import { createTemplateManifestMutationExecutor } from '../application/createTemplateManifestMutationExecutor';
 import {
@@ -58,7 +59,7 @@ test('submits the published removal through the Templates executor and survives 
     revisionId,
   });
 
-  expect(target.capability).toBe(TREE_MUTATION_CAPABILITIES.nodeRemove);
+  expect(readBindingInvocation(target)?.capability).toBe(TREE_MUTATION_CAPABILITIES.nodeRemove);
   expect(
     await execute({
       capability: TREE_MUTATION_CAPABILITIES.nodeRemove,
