@@ -28,7 +28,14 @@ export interface EmbeddedTargetNavigation {
 
 /** Studio tool tabs, grouped by the side of the canvas that presents them on wide layouts. */
 export type EmbeddedTargetAuthoringTab =
-  'api-admin' | 'bindings' | 'media' | 'properties' | 'screen-detail' | 'screens' | 'theme';
+  | 'api-admin'
+  | 'bindings'
+  | 'media'
+  | 'navigation'
+  | 'properties'
+  | 'screen-detail'
+  | 'screens'
+  | 'theme';
 
 /** One published authoring route that a Studio tool tab can present with host-known values. */
 export interface EmbeddedTargetAuthoringSurface {
@@ -36,6 +43,8 @@ export interface EmbeddedTargetAuthoringSurface {
   readonly params: EmbeddedTargetAuthoringRouteParameters;
   readonly routeId: string;
   readonly tab: EmbeddedTargetAuthoringTab;
+  /** The Stack a navigation route edits; it is host state, not a published route parameter. */
+  readonly navigatorPath?: readonly string[];
 }
 
 /** The canonical path values of the published authoring routes. */
@@ -52,7 +61,7 @@ export type EmbeddedTargetScreenBrowserPresentation = Extract<
 /** Studio-owned tool presentation state. It never drives the target application's Navigator. */
 export interface EmbeddedTargetAuthoringToolState {
   readonly focus: 'inspector' | 'screens';
-  readonly inspectorTab: 'api-admin' | 'bindings' | 'media' | 'properties' | 'theme';
+  readonly inspectorTab: Exclude<EmbeddedTargetAuthoringTab, 'screen-detail' | 'screens'>;
   readonly screenBrowserPresentation: EmbeddedTargetScreenBrowserPresentation;
   readonly screensTab: 'screen-detail' | 'screens';
   readonly sheetOpen: boolean;

@@ -7,6 +7,7 @@ const TAB_LABELS = new Map<EmbeddedTargetAuthoringTab, string>([
   ['api-admin', 'API and admin'],
   ['bindings', 'Bindings'],
   ['media', 'Media'],
+  ['navigation', 'Navigation'],
   ['properties', 'Properties'],
   ['screen-detail', 'Details'],
   ['screens', 'Screens'],

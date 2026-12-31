@@ -23,8 +23,8 @@ export function createAuthoringDraftSeeds(
   const current = (name: string): unknown =>
     readEntry(node.props, name) ?? readEntry(component?.props, name)?.default;
   const bound = readEntry(manifest.dataBindings, node.id)?.props;
-  const target = collectBindingCapabilityOptions(createAuthoringBindingCapabilities(manifest)).at(
-    0,
+  const target = collectBindingCapabilityOptions(createAuthoringBindingCapabilities(manifest)).find(
+    ({ capability }) => capability.binding.bindableAs.includes('target'),
   );
   const events = Object.keys({ ...component?.events, ...component?.bindings?.events });
 

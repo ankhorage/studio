@@ -41,6 +41,7 @@ import { useLayerTree } from './useLayerTree';
  */
 export function EmbeddedTargetAuthoringRoute({
   authoringStateAdapter,
+  navigatorPath,
   onSelectScreen,
   routeId,
   routeParameters,
@@ -52,6 +53,7 @@ export function EmbeddedTargetAuthoringRoute({
   readonly routeParameters: EmbeddedTargetAuthoringRouteParameters;
   readonly scope: EmbeddedTargetScope;
   readonly screenBrowserPresentation: EmbeddedTargetScreenBrowserPresentation;
+  readonly navigatorPath?: readonly string[];
   readonly onSelectScreen: (screenId: string) => void;
 }) {
   const { manifest, projectId, revisionId } = scope;
@@ -71,7 +73,7 @@ export function EmbeddedTargetAuthoringRoute({
     manifest,
     projectId,
     revisionId,
-    routeParameters,
+    navigatorPath === undefined ? routeParameters : { ...routeParameters, navigatorPath },
     scope.authoringExecutor !== undefined,
     authoring.draft,
     media.mediaDraft,
@@ -87,8 +89,8 @@ export function EmbeddedTargetAuthoringRoute({
     pathname: route.pathname,
   });
   const presented =
-    routeId === 'properties'
-      ? composeAuthoringFeedback(configuration)
+    routeId === 'properties' || routeId === 'master-detail'
+      ? composeAuthoringFeedback(configuration, routeId)
       : routeId === 'screen-detail' && layers.layerTree !== undefined
         ? composeLayerTree(configuration, layers.layerTree())
         : configuration;

@@ -11,6 +11,7 @@ import {
 import { SCREEN_SELECTION_CAPABILITY } from '@/features/screen-management/constants/screenSelection';
 
 import {
+  MASTER_DETAIL_MUTATION_CAPABILITY,
   MEDIA_MUTATION_CAPABILITIES,
   MEDIA_STORAGE_CAPABILITIES,
   NODE_MUTATION_CAPABILITIES,
@@ -24,6 +25,7 @@ import { THEME_MUTATION_CAPABILITY } from '../constants/themeMutation';
 
 import { createAuthoringBindingCapabilities } from './createAuthoringBindingCapabilities';
 import { createAuthoringStateSources } from './createAuthoringStateSources';
+import { createStackNavigatorStatePath } from './createStackNavigatorStatePath';
 
 const AUTHORING_STATE_PREFIX = ['workspace', 'authoring'] as const;
 
@@ -33,6 +35,8 @@ export function createLiveAuthoringConfiguration(
   projectId: string,
   revisionId: string,
   target: {
+    /** Route names from the root navigator to the Stack; `[]` is the root navigator itself. */
+    readonly navigatorPath?: readonly string[];
     readonly nodeId?: string;
     readonly recipeName?: string;
     readonly screenId?: string;
@@ -77,6 +81,7 @@ export function createLiveAuthoringConfiguration(
             screenCreate: SCREEN_CREATION_CAPABILITY,
             screenRemove: SCREEN_REMOVAL_CAPABILITY,
             theme: THEME_MUTATION_CAPABILITY,
+            masterDetail: MASTER_DETAIL_MUTATION_CAPABILITY,
           },
           mutationContext: {
             input: {
@@ -89,11 +94,22 @@ export function createLiveAuthoringConfiguration(
         }
       : {}),
     screenBrowserPresentation,
+    ...(target.navigatorPath === undefined
+      ? {}
+      : { masterDetail: { manifest, navigatorPath: target.navigatorPath } }),
     screenRegistry: manifest.screens,
     screenSelection: { capability: SCREEN_SELECTION_CAPABILITY },
     statePaths: {
       screenRegistry: [...manifestPath, 'screens'],
       theme: [...manifestPath, 'themes', manifest.activeThemeId],
+      ...(target.navigatorPath === undefined
+        ? {}
+        : {
+            masterDetail: [
+              ...manifestPath,
+              ...createStackNavigatorStatePath(manifest.navigator, target.navigatorPath),
+            ],
+          }),
       ...(screen === undefined
         ? {}
         : {

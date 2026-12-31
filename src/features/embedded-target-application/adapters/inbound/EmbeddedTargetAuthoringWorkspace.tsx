@@ -17,6 +17,7 @@ import type {
 
 import { createAuthoringSurfaces } from '../../domain/createAuthoringSurfaces';
 import { createLiveAuthoringConfiguration } from '../../domain/createLiveAuthoringConfiguration';
+import { listStackNavigatorPaths } from '../../domain/listStackNavigatorPaths';
 import { resolveAuthoringPanelLayout } from '../../domain/resolveAuthoringPanelLayout';
 import { resolveTargetScreenRouteChain } from '../../domain/resolveTargetScreenRouteChain';
 import { selectAuthoringTab } from '../../domain/selectAuthoringTab';
@@ -27,7 +28,14 @@ import { EmbeddedTargetAuthoringTabs } from './EmbeddedTargetAuthoringTabs';
 
 const SHEET_HEIGHT_RATIO = 0.8;
 const SCREEN_TABS = ['screens', 'screen-detail'] as const;
-const INSPECTOR_TABS = ['properties', 'bindings', 'theme', 'media', 'api-admin'] as const;
+const INSPECTOR_TABS = [
+  'properties',
+  'bindings',
+  'navigation',
+  'theme',
+  'media',
+  'api-admin',
+] as const;
 const ALL_TABS = [...SCREEN_TABS, ...INSPECTOR_TABS];
 const styles = StyleSheet.create({
   inspector: { width: 300 },
@@ -70,7 +78,11 @@ export function EmbeddedTargetAuthoringWorkspace({
             createLiveAuthoringConfiguration(manifest, projectId, revisionId, {
               nodeId: selectedComponentId,
             }).routes,
-            { screenId, selectedComponentId },
+            {
+              screenId,
+              selectedComponentId,
+              stackPaths: listStackNavigatorPaths(manifest.navigator),
+            },
           ),
     [authoringExecutor, manifest, projectId, revisionId, screenId, selectedComponentId],
   );

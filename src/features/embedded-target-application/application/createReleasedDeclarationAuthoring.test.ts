@@ -91,6 +91,99 @@ test('edits a drafted federated search and keeps it through submission and reloa
   expect(reloaded.dataBindings?.['create-project']?.events?.press.at(-1)).toEqual(binding as never);
 });
 
+test('starts a federated search and continuation from an ordinary draft with result mappings', async () => {
+  const resolution = resolveManifestUiNode(manifest, nodeId);
+  if (resolution.status !== 'resolved') throw new Error('Expected the fixture node.');
+  const { node, screenId } = resolution.resolved;
+  const stateAdapter = createRuntimeMemoryStateAdapter();
+  const statePath = createAuthoringDraftPath(projectId, revisionId, screenId, nodeId);
+  stateAdapter.set(
+    statePath,
+    reconcileAuthoringDraft(undefined, createAuthoringDraftSeeds(manifest, node)),
+  );
+  const execute = createAuthoringDraftExecutor({
+    manifest,
+    node,
+    projectId,
+    revisionId,
+    screenId,
+    stateAdapter,
+  });
+  const set = (path: readonly string[], value: SerializableValue) =>
+    execute({
+      capability: DRAFT_MUTATION_CAPABILITY,
+      input: {
+        ...request,
+        screenId,
+        draftPath: [...statePath, 'eventBindings', 'press'],
+        kind: 'set',
+        path,
+        value,
+      },
+    });
+  const drafted = () => {
+    const draft = stateAdapter.get<AuthoringDraft>(statePath);
+    return draft.ok ? draft.data?.eventBindings.press : undefined;
+  };
+
+  // The values ZORA writes when the published "Federated search" choice is selected.
+  const started = { identity: { field: '' }, query: { kind: 'literal', value: '' } };
+  expect(await set(['target'], { ...started, result: '', rules: [] })).toMatchObject({ ok: true });
+  for (const [path, value] of [
+    [['target', 'query'], { kind: 'literal', value: 'ada' }],
+    [['target', 'result'], 'search'],
+    [['target', 'identity', 'field'], 'id'],
+    [['target', 'rules'], (search.target as { rules: unknown }).rules as SerializableValue],
+  ] as const) {
+    expect(await set(path, value)).toMatchObject({ ok: true });
+  }
+  const authored = {
+    target: { ...search.target, query: { kind: 'literal', value: 'ada' } },
+  } as EventBinding;
+  expect(drafted()).toEqual(authored as never);
+  const searched = await mutate(manifest, 'append', { binding: drafted() ?? null, screenId });
+  expect(searched.dataBindings?.['create-project']?.events?.press.at(-1)).toEqual(
+    authored as never,
+  );
+
+  expect(await set(['target'], { continueSearch: '' })).toMatchObject({ ok: true });
+  expect(await set(['target', 'continueSearch'], 'search')).toMatchObject({ ok: true });
+  const continued = await mutate(searched, 'append', { binding: drafted() ?? null, screenId });
+  expect(continued.dataBindings?.['create-project']?.events?.press.at(-1)).toEqual(
+    continuation as never,
+  );
+
+  // The query result mapping is a read source only, never an event target.
+  expect(await set(['target'], { capability: 'runtime.search.query' })).toMatchObject({
+    ok: false,
+  });
+});
+
+test('projects the authoring surfaces for a scheduled search', () => {
+  const resolution = resolveManifestUiNode(manifest, nodeId);
+  if (resolution.status !== 'resolved') throw new Error('Expected the fixture node.');
+  const scheduled = {
+    target: { ...search.target, schedule: { delayMs: 300, kind: 'debounce' } },
+  } as EventBinding;
+  const authored: AppManifest = {
+    ...manifest,
+    dataBindings: {
+      ...manifest.dataBindings,
+      [nodeId]: { componentId: nodeId, events: { press: [scheduled] } },
+    },
+  };
+
+  const configuration = createLiveAuthoringConfiguration(
+    authored,
+    projectId,
+    revisionId,
+    { nodeId, screenId: resolution.resolved.screenId },
+    true,
+  );
+
+  expect(configuration.screens.bindings).toBeDefined();
+});
+
 test('reorders authored search actions without rewriting their declarations', async () => {
   const scheduled = {
     target: { ...search.target, schedule: { delayMs: 300, kind: 'debounce' } },
