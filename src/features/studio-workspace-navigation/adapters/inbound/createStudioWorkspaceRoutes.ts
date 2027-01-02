@@ -32,6 +32,7 @@ export function createStudioWorkspaceRoutes(
     { href: null, id: 'project-context', label: 'Project', visible: false },
     chapter('project-studio', 'Workspace', 'desktop-outline', ''),
     chapter('project-build', 'Build', 'hammer-outline', '/build'),
+    chapter('project-packages', 'Packages', 'cube-outline', '/packages'),
     chapter('project-operate', 'Operate', 'pulse-outline', '/operate'),
     chapter('project-process-engine', 'Process Engine', 'git-network-outline', '/process-engine'),
     chapter('project-release', 'Release', 'rocket-outline', '/release'),

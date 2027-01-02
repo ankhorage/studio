@@ -11,12 +11,13 @@ import { TextInput } from '@ankhorage/zora/text-input';
 import { View } from '@ankhorage/zora/view';
 
 import { EmbeddedTargetApplication as GeneratedApplicationComponent0 } from '@/features/embedded-target-application/adapters/inbound/EmbeddedTargetApplication';
-import { StudioAuthoringMode as GeneratedApplicationComponent2 } from '@/features/embedded-target-application/adapters/inbound/StudioAuthoringMode';
-import { StudioRevisionReturn as GeneratedApplicationComponent6 } from '@/features/embedded-target-application/adapters/inbound/StudioRevisionReturn';
+import { StudioAuthoringMode as GeneratedApplicationComponent3 } from '@/features/embedded-target-application/adapters/inbound/StudioAuthoringMode';
+import { StudioRevisionReturn as GeneratedApplicationComponent7 } from '@/features/embedded-target-application/adapters/inbound/StudioRevisionReturn';
+import { ProjectPackages as GeneratedApplicationComponent2 } from '@/features/project-packages/adapters/inbound/ProjectPackages';
 import { PackageUpdater as GeneratedApplicationComponent1 } from '@/features/project-updates/adapters/inbound/PackageUpdater';
-import { StudioProjectContext as GeneratedApplicationComponent3 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
-import { StudioProjectDetailPane as GeneratedApplicationComponent4 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectDetailPane';
-import { StudioProjectTools as GeneratedApplicationComponent5 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectTools';
+import { StudioProjectContext as GeneratedApplicationComponent4 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectContext';
+import { StudioProjectDetailPane as GeneratedApplicationComponent5 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectDetailPane';
+import { StudioProjectTools as GeneratedApplicationComponent6 } from '@/features/studio-workspace-navigation/adapters/inbound/StudioProjectTools';
 
 export const runtimeComponentRegistry = createZoraComponentRegistry({
   Button,
@@ -36,9 +37,10 @@ export const runtimeComponentRegistry = createZoraComponentRegistry({
   View,
   EmbeddedTargetApplication: GeneratedApplicationComponent0,
   PackageUpdater: GeneratedApplicationComponent1,
-  StudioAuthoringMode: GeneratedApplicationComponent2,
-  StudioProjectContext: GeneratedApplicationComponent3,
-  StudioProjectDetailPane: GeneratedApplicationComponent4,
-  StudioProjectTools: GeneratedApplicationComponent5,
-  StudioRevisionReturn: GeneratedApplicationComponent6,
+  ProjectPackages: GeneratedApplicationComponent2,
+  StudioAuthoringMode: GeneratedApplicationComponent3,
+  StudioProjectContext: GeneratedApplicationComponent4,
+  StudioProjectDetailPane: GeneratedApplicationComponent5,
+  StudioProjectTools: GeneratedApplicationComponent6,
+  StudioRevisionReturn: GeneratedApplicationComponent7,
 });

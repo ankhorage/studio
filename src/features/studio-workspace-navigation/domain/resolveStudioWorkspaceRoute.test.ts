@@ -28,6 +28,10 @@ test.each([
     { activeRouteId: 'project-build', projectId: 'example', screenId: 'studio-build' },
   ],
   [
+    '/projects/example/packages',
+    { activeRouteId: 'project-packages', projectId: 'example', screenId: 'studio-packages' },
+  ],
+  [
     '/projects/example/release',
     { activeRouteId: 'project-release', projectId: 'example', screenId: 'studio-release' },
   ],
