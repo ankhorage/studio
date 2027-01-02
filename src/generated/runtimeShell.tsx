@@ -1,7 +1,7 @@
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import {
@@ -232,7 +232,7 @@ function resolveGeneratedRuntimeNodeProps(
       : { web: { styleUrl, workerUrl } }),
   };
 }
-/** Render the generated Runtime providers around the application content. */
+/** Compose the Runtime contexts around the ZORA overlay host so overlay content inherits them. */
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
   const guardRevision = 0;
   const { executeCapability, routeContext, stateAdapter, statePersistenceStatus } =
@@ -251,20 +251,20 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
     [executeCapability, nativeMarkerImages, routeContext],
   );
   return (
-    <ZoraProvider
-      initialMode={manifest.activeThemeMode}
-      themeConfig={manifest.themes[manifest.activeThemeId]}
-    >
-      <GeneratedRuntimeStatusBar route={routeContext.route} />
-      <ExpoRuntimeProviders providers={[]}>
-        <GeneratedRuntimeStatePersistenceBoundary status={statePersistenceStatus}>
-          <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
-            <RuntimeRendererConfigProvider key={guardRevision} value={runtimeConfig}>
-              {children}
-            </RuntimeRendererConfigProvider>
-          </ManifestProvider>
-        </GeneratedRuntimeStatePersistenceBoundary>
-      </ExpoRuntimeProviders>
-    </ZoraProvider>
+    <GeneratedRuntimeStatePersistenceBoundary status={statePersistenceStatus}>
+      <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
+        <RuntimeRendererConfigProvider value={runtimeConfig}>
+          <ZoraProvider
+            initialMode={manifest.activeThemeMode}
+            themeConfig={manifest.themes[manifest.activeThemeId]}
+          >
+            <GeneratedRuntimeStatusBar route={routeContext.route} />
+            <ExpoRuntimeProviders providers={[]}>
+              <Fragment key={guardRevision}>{children}</Fragment>
+            </ExpoRuntimeProviders>
+          </ZoraProvider>
+        </RuntimeRendererConfigProvider>
+      </ManifestProvider>
+    </GeneratedRuntimeStatePersistenceBoundary>
   );
 }

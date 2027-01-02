@@ -11,6 +11,7 @@ describe('createStudioWorkspaceRoutes', () => {
       'templates',
       'project-studio',
       'project-build',
+      'project-packages',
       'project-operate',
       'project-process-engine',
       'project-release',

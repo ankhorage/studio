@@ -116,6 +116,12 @@ test('declares the approved M3 project chapter routes in canonical order', () =>
       screenId: 'studio-build',
     },
     {
+      expoRouterPath: 'projects/[projectId]/packages',
+      name: 'project-packages',
+      path: '/projects/[projectId]/packages',
+      screenId: 'studio-packages',
+    },
+    {
       expoRouterPath: 'projects/[projectId]/release',
       name: 'project-release',
       path: '/projects/[projectId]/release',

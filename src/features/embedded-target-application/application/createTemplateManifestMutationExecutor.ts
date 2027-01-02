@@ -224,7 +224,7 @@ function applyInstancePropertyUpdate(
   const result = updateManifestUiNodeProperty(manifest, {
     nodeId,
     property,
-    screenId: screenId ?? undefined,
+    screenId,
     value: payload.value,
   });
   return result.status === 'updated' ? result.manifest : undefined;
@@ -320,7 +320,7 @@ function resolveMutationNode(manifest: AppManifest, payload: Readonly<Record<str
   const nodeId = readString(payload, 'nodeId');
   const screenId = readOptionalString(payload, 'screenId');
   if (nodeId === undefined || screenId === null) return undefined;
-  const result = resolveManifestUiNode(manifest, nodeId, screenId ?? undefined);
+  const result = resolveManifestUiNode(manifest, nodeId, screenId);
   return result.status === 'resolved' ? result.resolved.node : undefined;
 }
 

@@ -597,6 +597,19 @@
               }
             }
           },
+          "project-update-health": {
+            "id": "project-update-health",
+            "kind": "http",
+            "path": "/projects/:projectId/updates/health",
+            "operations": {
+              "apm.health": {
+                "id": "apm.health",
+                "protocol": "http",
+                "intent": "action",
+                "method": "GET"
+              }
+            }
+          },
           "project-update-plan": {
             "id": "project-update-plan",
             "kind": "http",
@@ -897,6 +910,10 @@
             "operationId": "apm.status",
             "capability": "apm.status"
           },
+          "apm.health": {
+            "operationId": "apm.health",
+            "capability": "apm.health"
+          },
           "apm.plan": {
             "operationId": "apm.plan",
             "capability": "apm.plan"
@@ -946,6 +963,12 @@
         "path": "/projects/[projectId]/build",
         "expoRouterPath": "projects/[projectId]/build",
         "screenId": "studio-build"
+      },
+      {
+        "name": "project-packages",
+        "path": "/projects/[projectId]/packages",
+        "expoRouterPath": "projects/[projectId]/packages",
+        "screenId": "studio-packages"
       },
       {
         "name": "project-release",
@@ -2279,6 +2302,57 @@
         ]
       }
     },
+    "studio-packages": {
+      "id": "studio-packages",
+      "name": "Studio Packages",
+      "title": "Packages",
+      "description": "Direct packages of the open project.",
+      "root": {
+        "id": "studio-packages-root",
+        "type": "Screen",
+        "props": {
+          "width": "wide",
+          "scroll": false
+        },
+        "children": [
+          {
+            "id": "studio-packages-content",
+            "type": "View",
+            "props": {
+              "flex": 1,
+              "minHeight": 0,
+              "p": {
+                "base": "md",
+                "lg": "l"
+              },
+              "gap": "md"
+            },
+            "children": [
+              {
+                "id": "studio-packages-context",
+                "type": "StudioProjectContext",
+                "props": {
+                  "chapter": "Packages"
+                }
+              },
+              {
+                "id": "studio-packages-heading",
+                "type": "Heading",
+                "props": {
+                  "text": "Packages",
+                  "level": 1,
+                  "size": "h1"
+                }
+              },
+              {
+                "id": "studio-packages-inventory",
+                "type": "ProjectPackages"
+              }
+            ]
+          }
+        ]
+      }
+    },
     "studio-release": {
       "id": "studio-release",
       "name": "Studio Release",
@@ -2733,10 +2807,24 @@
                 "capability": "state.workspace.selectedProject",
                 "path": "id"
               },
-              "fallback": { "kind": "literal", "value": "" }
+              "fallback": {
+                "kind": "literal",
+                "value": ""
+              }
             },
-            "cases": [{ "key": "", "value": { "kind": "literal", "value": true } }],
-            "fallback": { "kind": "literal", "value": false }
+            "cases": [
+              {
+                "key": "",
+                "value": {
+                  "kind": "literal",
+                  "value": true
+                }
+              }
+            ],
+            "fallback": {
+              "kind": "literal",
+              "value": false
+            }
           }
         }
       },

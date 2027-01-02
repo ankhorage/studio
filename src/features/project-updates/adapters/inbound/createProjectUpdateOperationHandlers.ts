@@ -1,5 +1,6 @@
 import {
   applyProjectAsync,
+  maximizeProjectAsync,
   planProjectAsync,
   statusProjectAsync,
   verifyProjectAsync,
@@ -39,6 +40,15 @@ export function createProjectUpdateOperationHandlers(access: StudioProjectAccess
         return availability === null
           ? invalidRequest()
           : { body: await statusProjectAsync({ rootPath: context.rootPath, ...availability }) };
+      }),
+    'apm.health': async (request: StudioApiRequest) =>
+      withProjectUpdateContextAsync(access, request, 'project-updates.inspect', async (context) => {
+        // `plan` is APM's read-only mode; this host never maximizes a project.
+        const { blockers, packages } = await maximizeProjectAsync({
+          mode: 'plan',
+          rootPath: context.rootPath,
+        });
+        return { body: { blockers, packages } };
       }),
     'apm.plan': async (request: StudioApiRequest) =>
       withProjectUpdateContextAsync(access, request, 'project-updates.review', async (context) => {

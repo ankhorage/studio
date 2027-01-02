@@ -2,6 +2,7 @@ type StudioWorkspaceRoute = Readonly<{
   activeRouteId:
     | 'project-build'
     | 'project-operate'
+    | 'project-packages'
     | 'project-process-engine'
     | 'project-release'
     | 'project-studio'
@@ -10,6 +11,7 @@ type StudioWorkspaceRoute = Readonly<{
   screenId:
     | 'studio-build'
     | 'studio-operate'
+    | 'studio-packages'
     | 'studio-process-engine'
     | 'studio-project'
     | 'studio-release'
@@ -55,6 +57,7 @@ function resolveStudioWorkspaceScreenId(
   if (routeId === 'project-build') return 'studio-build';
   if (routeId === 'project-release') return 'studio-release';
   if (routeId === 'project-operate') return 'studio-operate';
+  if (routeId === 'project-packages') return 'studio-packages';
   return 'studio-process-engine';
 }
 
@@ -65,5 +68,6 @@ function resolveProjectChapterRouteId(
   if (chapter === 'build') return 'project-build';
   if (chapter === 'release') return 'project-release';
   if (chapter === 'operate') return 'project-operate';
+  if (chapter === 'packages') return 'project-packages';
   return chapter === 'process-engine' ? 'project-process-engine' : undefined;
 }

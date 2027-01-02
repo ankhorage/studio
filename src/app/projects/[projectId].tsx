@@ -1,1 +1,1 @@
-export { ManifestScreen3 as default } from '@/generated/runtimeManifestScreens';
+export { ManifestScreen4 as default } from '@/generated/runtimeManifestScreens';
