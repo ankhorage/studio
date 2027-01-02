@@ -41,12 +41,6 @@ describe('createProjectPackageInventory', () => {
     ]);
   });
 
-  test('keeps every status unknown without target evidence', () => {
-    const rows = createProjectPackageInventory(status)?.rows ?? [];
-
-    expect(new Set(rows.map(({ statusLabel }) => statusLabel))).toEqual(new Set(['Unknown']));
-  });
-
   test('refuses to present an unresolved manifest as empty', () => {
     expect(createProjectPackageInventory({ ...status, installRoots: [] })).toBeUndefined();
     expect(createProjectPackageInventory({ error: 'project_update_failed' })).toBeUndefined();

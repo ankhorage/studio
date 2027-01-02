@@ -1,17 +1,16 @@
 import type { ApmInstalledPackageEvidence, ApmStatusResult } from '@ankhorage/apm/types';
 
-import type { ProjectPackageRow } from '@/types/projectPackages';
+import type { ProjectPackageDeclaration } from '@/types/projectPackages';
 
 /***
  * List the direct dependencies and devDependencies that APM read from the project's root package.json.
  *
  * Returns no inventory when APM did not resolve that manifest, so an unreadable manifest is never
- * presented as a project without packages. Status stays unknown without jointly eligible target
- * evidence.
+ * presented as a project without packages.
  */
 export function createProjectPackageInventory(
   value: unknown,
-): Readonly<{ complete: boolean; rows: readonly ProjectPackageRow[] }> | undefined {
+): Readonly<{ complete: boolean; rows: readonly ProjectPackageDeclaration[] }> | undefined {
   if (!isStatusResult(value)) return undefined;
   const root = value.installRoots.find((candidate) =>
     candidate.packagePaths.includes(value.rootPath),
@@ -33,8 +32,6 @@ export function createProjectPackageInventory(
       return {
         key: `${kind}:${name}`,
         name,
-        statusColor: 'neutral' as const,
-        statusLabel: 'Unknown',
         version: describeVersion(dependency?.installed, dependency?.lockedVersion),
       };
     })

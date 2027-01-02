@@ -597,6 +597,19 @@
               }
             }
           },
+          "project-update-health": {
+            "id": "project-update-health",
+            "kind": "http",
+            "path": "/projects/:projectId/updates/health",
+            "operations": {
+              "apm.health": {
+                "id": "apm.health",
+                "protocol": "http",
+                "intent": "action",
+                "method": "GET"
+              }
+            }
+          },
           "project-update-plan": {
             "id": "project-update-plan",
             "kind": "http",
@@ -896,6 +909,10 @@
           "apm.status": {
             "operationId": "apm.status",
             "capability": "apm.status"
+          },
+          "apm.health": {
+            "operationId": "apm.health",
+            "capability": "apm.health"
           },
           "apm.plan": {
             "operationId": "apm.plan",

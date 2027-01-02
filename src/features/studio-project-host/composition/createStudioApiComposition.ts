@@ -176,6 +176,14 @@ const studioApiDefinition = {
         'apm.status': { id: 'apm.status', protocol: 'http', intent: 'action', method: 'GET' },
       },
     },
+    projectUpdateHealth: {
+      id: 'project-update-health',
+      kind: 'http',
+      path: '/projects/:projectId/updates/health',
+      operations: {
+        'apm.health': { id: 'apm.health', protocol: 'http', intent: 'action', method: 'GET' },
+      },
+    },
     projectUpdatePlan: {
       id: 'project-update-plan',
       kind: 'http',
@@ -249,6 +257,7 @@ const studioApiDefinition = {
       capability: 'projects.materialize',
     },
     'apm.status': { operationId: 'apm.status', capability: 'apm.status' },
+    'apm.health': { operationId: 'apm.health', capability: 'apm.health' },
     'apm.plan': { operationId: 'apm.plan', capability: 'apm.plan' },
     'apm.apply': { operationId: 'apm.apply', capability: 'apm.apply' },
     'apm.verify': { operationId: 'apm.verify', capability: 'apm.verify' },

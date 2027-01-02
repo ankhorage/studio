@@ -10,6 +10,7 @@ import type {
 const applied: unknown[] = [];
 const verified: unknown[] = [];
 const decisions: StudioProjectAction[] = [];
+const maximized: unknown[] = [];
 const reviewedPlan = {
   artifacts: [],
   blockers: [],
@@ -49,6 +50,10 @@ await mock.module('@ankhorage/apm/node', () => ({
       schemaVersion: 1,
       status: 'blocked',
     });
+  },
+  maximizeProjectAsync: (input: unknown) => {
+    maximized.push(input);
+    return Promise.resolve({ blockers: [], packages: [], plan: reviewedPlan, status: 'current' });
   },
   planProjectAsync: () => Promise.resolve(reviewedPlan),
   statusProjectAsync: () => Promise.resolve({ complete: true }),
@@ -119,6 +124,7 @@ beforeEach(() => {
   applied.splice(0);
   verified.splice(0);
   decisions.splice(0);
+  maximized.splice(0);
 });
 
 test('executes only the server-held plan for the resolved project and preserves a blocked owner result', async () => {
@@ -222,4 +228,13 @@ test('rejects undiscriminated, mixed or caller-rooted apply input before applyin
     });
   }
   expect(applied).toEqual([]);
+});
+
+test('reports health through the read-only plan mode under the inspect decision', async () => {
+  const handlers = createProjectUpdateOperationHandlers(createAccess());
+  const response = await handlers['apm.health'](request('project-a'));
+
+  expect(response.body).toEqual({ blockers: [], packages: [] });
+  expect(maximized).toEqual([{ mode: 'plan', rootPath: '/trusted/project-a' }]);
+  expect(decisions).toEqual(['projects.read', 'project-updates.inspect']);
 });
