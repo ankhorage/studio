@@ -59,6 +59,11 @@ const STUDIO_COMPONENT_REGISTRY_ENTRIES = [
     type: 'StudioProjectTools',
   },
   {
+    exportName: 'ProjectPackages',
+    moduleSpecifier: '@/features/project-packages/adapters/inbound/ProjectPackages',
+    type: 'ProjectPackages',
+  },
+  {
     exportName: 'PackageUpdater',
     moduleSpecifier: '@/features/project-updates/adapters/inbound/PackageUpdater',
     type: 'PackageUpdater',
@@ -142,7 +147,7 @@ function replaceRuntimeScreenWithStudioRuntimeScreen(file: {
   readonly source: string;
 }): { readonly relativePath: string; readonly source: string } {
   if (file.relativePath !== 'src/generated/runtimeManifestScreens.tsx') return file;
-  const runtimeImport = "import { RuntimeScreen } from '@ankhorage/runtime';";
+  const runtimeImport = '  RuntimeScreen,\n';
   const studioImport =
     "import { StudioRuntimeScreen } from '@/features/studio-workspace-navigation/adapters/inbound/StudioRuntimeScreen';";
   const runtimeRender =

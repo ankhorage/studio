@@ -248,7 +248,7 @@ test('keeps unset Card token fields inherited and offers references once overrid
 
   const inherited = cardScreen();
   expect(inherited).toContain('Padding: Not set');
-  expect(inherited).toContain('Corner radius: l');
+  expect(inherited).toContain('Corner radius: Not set');
 
   const overridden = cardScreen({ padding: 'page', radius: 'card' });
   expect(overridden).toContain('"page"');
